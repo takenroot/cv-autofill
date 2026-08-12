@@ -378,47 +378,68 @@
   }
 
   async function fillAntSelect(el, value, timeout = 8000) {
+    const wantFull = String(value).trim().toLowerCase();
+    // 公司全称带（内蒙古）这类括号后缀时服务端搜不到 → 降级查询序列
+    const stripped = String(value).replace(/[（(].*$/, '').trim();
+    const wantStripped = stripped.toLowerCase();
+
+    const pollOptions = async (deadline, accept) => {
+      while (Date.now() < deadline) {
+        const options = Array.from(
+          document.querySelectorAll('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option')
+        ).filter((o) => o.getBoundingClientRect().height > 0);
+        const match = accept(options);
+        if (match) {
+          match.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+          await sleep(100);
+          return true;
+        }
+        await sleep(120);
+      }
+      return false;
+    };
+
+    const textOf = (o) => ((o.textContent || '') + ' ' + (o.getAttribute('title') || '')).toLowerCase();
+
     // readOnly 搜索框 = 静态选项下拉（如学历）：点击打开即可，不能输入
     if (el.readOnly) {
       const selector = el.closest('.ant-select')?.querySelector('.ant-select-selector');
       (selector || el).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-    } else {
-      // 搜索型（AutoComplete）：mousedown 会误关已开的下拉。
-      // 先清空重置组件搜索状态，再输入目标值触发服务端搜索
+      const ok = await pollOptions(Date.now() + timeout, (options) =>
+        options.find((o) => textOf(o).includes(wantFull) || textOf(o).includes(wantStripped))
+      );
+      if (ok) console.log('[CV Auto-Fill] antd select filled:', value);
+      else console.log('[CV Auto-Fill] antd select timeout (static), want:', value);
+      return ok;
+    }
+
+    // 搜索型（AutoComplete）：mousedown 会误关已开的下拉；
+    // 每次重试前清空 + input 事件重置组件搜索状态，否则新搜索不触发
+    const queries = [...new Set([String(value).trim(), stripped, stripped.slice(0, 6)].filter((q) => q && q.length >= 2))];
+    for (const query of queries) {
       el.focus();
       setNativeValue(el, '');
       el.dispatchEvent(new Event('input', { bubbles: true }));
       await sleep(200);
-      setNativeValue(el, String(value));
+      setNativeValue(el, query);
       el.dispatchEvent(new Event('input', { bubbles: true }));
-    }
 
-    const want = String(value).trim().toLowerCase();
-    const deadline = Date.now() + timeout;
-    let lastOptionInfo = 'no options seen';
-    while (Date.now() < deadline) {
-      const options = Array.from(
-        document.querySelectorAll('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option')
-      ).filter((o) => o.getBoundingClientRect().height > 0);
-      if (options.length) {
-        lastOptionInfo = `${options.length} options: ${options.slice(0, 3).map((o) => (o.textContent || '').slice(0, 20)).join(' / ')}`;
-        const match =
-          options.find((o) => (o.textContent || '').trim().toLowerCase().includes(want)) ||
-          options.find((o) => (o.getAttribute('title') || '').toLowerCase().includes(want)) ||
-          (options.length === 1 ? options[0] : null);
-        if (!match) {
-          // 可能是旧搜索结果残留，继续等新选项直到超时
-          await sleep(120);
-          continue;
+      const ok = await pollOptions(Date.now() + 3500, (options) => {
+        // 优先按去括号全称匹配（最严），缩短查询后兜底接受唯一选项
+        const strict = options.find((o) => textOf(o).includes(wantFull) || textOf(o).includes(wantStripped));
+        if (strict) return strict;
+        if (query !== queries[0] && options.length === 1 && textOf(options[0]).includes(query.toLowerCase())) {
+          return options[0];
         }
-        match.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-        await sleep(100);
-        console.log('[CV Auto-Fill] antd select filled:', value);
+        return null;
+      });
+      if (ok) {
+        console.log('[CV Auto-Fill] antd select filled:', value, query !== String(value).trim() ? `(via "${query}")` : '');
         return true;
       }
-      await sleep(120);
+      console.log('[CV Auto-Fill] antd select query exhausted:', query);
     }
-    console.log('[CV Auto-Fill] antd select timeout, want:', want, '| input value:', el.value, '|', lastOptionInfo);
+    console.log('[CV Auto-Fill] antd select failed, want:', value);
     return false;
   }
 
@@ -457,11 +478,15 @@
     return '99';
   }
 
-  // "2023.09 - 2025.07" / "2023年9月-2025年7月" → { start: '2023年09月', end: '2025年07月' }
-  // end 为"至今"时返回 null（对应站点一般用 checkbox 表示）
+  // "2023.09 - 2025.07" / "2023年9月-2025年7月" → { start: '2023年09月', end: '2025年07月', current: false }
+  // current=true 表示原文写着"至今"（对应站点的至今 checkbox，而非结束日期）
   function splitPeriod(period) {
     const parts = String(period).split(/\s*[-–—~]\s*/).map((s) => s.trim()).filter(Boolean);
-    return { start: formatCnDate(parts[0]), end: formatCnDate(parts[1]) };
+    return {
+      start: formatCnDate(parts[0]),
+      end: formatCnDate(parts[1]),
+      current: /至今|现在|now/i.test(String(period)),
+    };
   }
 
   function formatCnDate(s) {
@@ -585,7 +610,22 @@
     // 模块页门控：猎聘 eduExp 页只填 education，workExp 页只填 experience，
     // 否则 experience 会抢走 eduExp 页的开始/结束时间框
     const editType = new URLSearchParams(location.search).get('editType') || '';
-    const onlySection = { workExp: 'experience', eduExp: 'education', projectExp: 'projects' }[editType];
+    let onlySection = { workExp: 'experience', eduExp: 'education', projectExp: 'projects' }[editType];
+
+    // 智联等内联面板没有 URL 参数：按可见锚点字段推断当前打开的模块
+    // （看到"公司名称"就是工作经历面板，看到"学校名称"就是教育面板；多个锚点说明是整页表单，不门控）
+    if (!onlySection) {
+      const visibleInputs = Array.from(document.querySelectorAll('input, textarea')).filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      });
+      const has = (re) => visibleInputs.some((el) => re.test(el.placeholder || ''));
+      const anchors = [];
+      if (has(/公司名称|工作单位/)) anchors.push('experience');
+      if (has(/学校名称|院校名称/)) anchors.push('education');
+      if (has(/项目名称/)) anchors.push('projects');
+      if (anchors.length === 1) onlySection = anchors[0];
+    }
 
     // 工作经历：只填第一个 detected company/position/period/highlights 组合
     if ((!onlySection || onlySection === 'experience') && cv.experience.length > 0) {
@@ -623,7 +663,7 @@
         const startEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /开始|入职|入学/));
         const endEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /结束|离职|毕业/));
         if (startEl || endEl) {
-          const { start, end } = splitPeriod(value);
+          const { start, end, current } = splitPeriod(value);
           let any = false;
           if (startEl && start && (await setValue(startEl, start, key))) {
             startEl.classList.add(FILLED_CLASS);
@@ -634,6 +674,24 @@
             endEl.classList.add(FILLED_CLASS);
             report.filled.push({ key: `${label}.period.end`, value: end });
             any = true;
+          }
+          // 原文写"至今" → 勾"至今"checkbox 而不是留空结束时间
+          // （iview 等框架的 checkbox 文本在祖父节点上，getFieldText 摸不到，需放宽一层）
+          if (current) {
+            const zj = inputs.find((el) => {
+              if (el.type !== 'checkbox' || el.classList.contains(FILLED_CLASS)) return false;
+              const text = getFieldText(el) + ' ' + (el.parentElement?.parentElement?.innerText || '');
+              return text.includes('至今');
+            });
+            if (zj && !zj.checked) {
+              zj.click();
+              zj.classList.add(FILLED_CLASS);
+              report.filled.push({ key: `${label}.period.current`, value: '至今' });
+              any = true;
+            } else if (zj) {
+              report.filled.push({ key: `${label}.period.current`, value: '至今（已勾选）' });
+              any = true;
+            }
           }
           if (!any) report.skipped.push({ key: `${label}.period`, reason: 'start/end setValue failed' });
           continue;

@@ -8,6 +8,11 @@ const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playw
 const COOKIES_DIR = path.join(__dirname, 'cookies');
 const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../prototype/cv-autofill.user.js'), 'utf8');
 const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, 'resume/resume-data.json'), 'utf8'));
+// 测试"至今"checkbox: PERIOD_OVERRIDE="2025.08 - 至今" 覆盖第一段工作经历的时间段
+if (process.env.PERIOD_OVERRIDE) {
+  const exp = RESUME.sections.find((s) => s.type === 'experience');
+  if (exp?.items?.[0]) exp.items[0].period = process.env.PERIOD_OVERRIDE;
+}
 
 const SECTIONS = {
   'basic-info': '.profile-pre-edit',

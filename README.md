@@ -58,8 +58,9 @@ node test/e2e.test.js
 - [x] 实现 antd Select 虚拟下拉（`rc_select_*`）填充
 - [x] 猎聘端到端填充验证（eduExp）
 - [x] 智联填充验证（work-experience）
-- [ ] "至今" checkbox 联动（end 为至今时勾选而非填日期）
-- [ ] 猎聘 workExp / selfAssess 模块端到端验证
+- [x] "至今" checkbox 联动（end 为至今时勾选而非填日期）
+- [x] 猎聘 workExp 模块端到端验证（5/5，公司名走降级重试命中）
+- [ ] 猎聘 selfAssess / jobWant 模块端到端验证
 - [ ] 迁移为 Chrome Manifest V3 扩展
 - [ ] 支持多段工作经历和教育经历批量填充（可考虑 Hungarian 二分图匹配）
 - [ ] 简历文件上传提示（不静默上传）

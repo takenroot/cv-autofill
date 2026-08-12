@@ -1,0 +1,110 @@
+[
+  {
+    "ok": true,
+    "name": "liepin",
+    "home": {
+      "url": "https://c.liepin.com/?time=1786496384370",
+      "title": "我的首页_猎聘",
+      "status": 200,
+      "fieldCount": 1
+    },
+    "resumeLinks": [
+      {
+        "text": "简历优化",
+        "href": "https://vas.liepin.com/v/view-intro?utm_content=pcjuhexiala&imscid=R000014437",
+        "tag": "a"
+      },
+      {
+        "text": "编辑简历",
+        "href": "https://c.liepin.com/resume/edit",
+        "tag": "a"
+      },
+      {
+        "text": "0\n\n我的投递",
+        "href": "https://c.liepin.com/job/record/apply",
+        "tag": "a"
+      },
+      {
+        "text": "0\n\n我的收藏",
+        "href": "https://c.liepin.com/job/record/favorite",
+        "tag": "a"
+      },
+      {
+        "text": "附件简历",
+        "href": "",
+        "tag": "a"
+      },
+      {
+        "text": "刷新简历",
+        "href": "",
+        "tag": "a"
+      },
+      {
+        "text": "简历诊断",
+        "href": "https://vas.liepin.com/v/view-diagnosis?imscid=R000063755",
+        "tag": "a"
+      }
+    ],
+    "clicked": [
+      {
+        "text": "简历优化",
+        "href": "https://vas.liepin.com/v/view-intro?utm_content=pcjuhexiala&imscid=R000014437",
+        "title": "liepin",
+        "fieldCount": 0,
+        "fields": []
+      },
+      {
+        "text": "编辑简历",
+        "href": "https://c.liepin.com/resume/edit",
+        "title": "猎聘",
+        "fieldCount": 0,
+        "fields": []
+      },
+      {
+        "text": "0\n\n我的投递",
+        "href": "https://c.liepin.com/job/record/apply",
+        "title": "猎聘",
+        "fieldCount": 0,
+        "fields": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "name": "zhaopin",
+    "home": {
+      "url": "https://www.zhaopin.com/",
+      "title": "招聘网_人才网_2026年最新招聘信息-智联招聘",
+      "status": 200,
+      "fieldCount": 4
+    },
+    "resumeLinks": [
+      {
+        "text": "“离职”心态上班，治好了我的焦虑症",
+        "href": "https://mp.weixin.qq.com/s/5hNZLUfwtep1vNcTPDDGFw",
+        "tag": "a"
+      }
+    ],
+    "clicked": [
+      {
+        "text": "“离职”心态上班，治好了我的焦虑症",
+        "href": "https://mp.weixin.qq.com/s/5hNZLUfwtep1vNcTPDDGFw",
+        "title": "Weixin Official Accounts Platform",
+        "fieldCount": 0,
+        "fields": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "name": "zhipin",
+    "home": {
+      "url": "https://www.zhipin.com/web/passport/zp/verify.html?callbackUrl=https%3A%2F%2Fwww.zhipin.com%2F",
+      "title": "安全验证 - BOSS直聘",
+      "status": 200,
+      "fieldCount": 0
+    },
+    "resumeLinks": [],
+    "clicked": []
+  }
+]

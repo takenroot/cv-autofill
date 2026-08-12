@@ -1,0 +1,4 @@
+node_modules/
+test/cookies/
+test/*.png
+test/resume/

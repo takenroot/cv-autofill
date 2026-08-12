@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Auto-Fill 本地测试表单</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #333; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .subtitle { color: #666; margin-bottom: 24px; }
+    fieldset { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 24px; }
+    legend { font-weight: 600; padding: 0 8px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-weight: 500; }
+    input, textarea, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+    textarea { min-height: 80px; resize: vertical; }
+    .radio-group label { display: inline; font-weight: normal; margin-right: 16px; }
+    .radio-group input { width: auto; }
+    .hint { font-size: 12px; color: #888; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>招聘申请表单（测试页）</h1>
+  <p class="subtitle">模拟国内招聘网站常见字段，用于验证 CV Auto-Fill userscript 的字段识别与填充逻辑。</p>
+
+  <form id="apply-form" onsubmit="event.preventDefault(); alert('不会自动提交，这是测试页。');">
+    <fieldset>
+      <legend>基本信息</legend>
+      <div class="field">
+        <label for="realName">姓名</label>
+        <input id="realName" name="realName" type="text" placeholder="请输入真实姓名" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="emailAddr">邮箱</label>
+        <input id="emailAddr" name="email" type="email" placeholder="请输入邮箱" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="mobile">手机号码</label>
+        <input id="mobile" name="mobile" type="tel" placeholder="请输入手机号" autocomplete="tel">
+      </div>
+      <div class="field">
+        <label>性别</label>
+        <div class="radio-group">
+          <label><input type="radio" name="gender" value="1"> 男</label>
+          <label><input type="radio" name="gender" value="2"> 女</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="birthday">出生日期</label>
+        <input id="birthday" name="birthday" type="date" autocomplete="bday">
+      </div>
+      <div class="field">
+        <label for="city">现居城市</label>
+        <input id="city" name="city" type="text" placeholder="请选择城市" autocomplete="address-level2">
+      </div>
+      <div class="field">
+        <label for="workYears">工作年限</label>
+        <select id="workYears" name="workYears">
+          <option value="">请选择</option>
+          <option value="0">应届生</option>
+          <option value="1">1年以下</option>
+          <option value="3">1-3年</option>
+          <option value="5">3-5年</option>
+          <option value="10">5-10年</option>
+          <option value="99">10年以上</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>求职意向</legend>
+      <div class="field">
+        <label for="expectPosition">期望职位</label>
+        <input id="expectPosition" name="expectPosition" type="text" placeholder="请输入期望职位">
+      </div>
+      <div class="field">
+        <label for="githubUrl">GitHub / 个人主页</label>
+        <input id="githubUrl" name="githubUrl" type="url" placeholder="https://github.com/...">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>自我介绍</legend>
+      <div class="field">
+        <label for="selfIntro">自我评价</label>
+        <textarea id="selfIntro" name="selfIntro" placeholder="请简要介绍自己"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>工作经历（最新一段）</legend>
+      <div class="field">
+        <label for="companyName">公司名称</label>
+        <input id="companyName" name="companyName" type="text" placeholder="请输入公司名称">
+      </div>
+      <div class="field">
+        <label for="jobTitle">职位名称</label>
+        <input id="jobTitle" name="jobTitle" type="text" placeholder="请输入职位名称">
+      </div>
+      <div class="field">
+        <label for="workPeriod">在职时间</label>
+        <input id="workPeriod" name="workPeriod" type="text" placeholder="例如：2020.01 - 2023.06">
+      </div>
+      <div class="field">
+        <label for="workDesc">工作内容</label>
+        <textarea id="workDesc" name="workDesc" placeholder="请描述工作内容"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>教育经历</legend>
+      <div class="field">
+        <label for="schoolName">学校名称</label>
+        <input id="schoolName" name="schoolName" type="text" placeholder="请输入学校名称">
+      </div>
+      <div class="field">
+        <label for="majorName">专业</label>
+        <input id="majorName" name="majorName" type="text" placeholder="请输入专业">
+      </div>
+      <div class="field">
+        <label for="degreeType">学历</label>
+        <select id="degreeType" name="degreeType">
+          <option value="">请选择</option>
+          <option value="1">大专</option>
+          <option value="2">本科</option>
+          <option value="3">硕士</option>
+          <option value="4">博士</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="eduPeriod">在校时间</label>
+        <input id="eduPeriod" name="eduPeriod" type="text" placeholder="例如：2015.09 - 2019.06">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>自定义问题（应留空并标黄）</legend>
+      <div class="field">
+        <label for="customQ1">你对我们公司有什么了解？</label>
+        <textarea id="customQ1" name="customQ1" placeholder="请回答"></textarea>
+        <p class="hint">没有对应 CV 字段，userscript 应高亮此字段等待用户手动填写。</p>
+      </div>
+      <div class="field">
+        <label for="customQ2">请描述一次解决复杂问题的经历</label>
+        <textarea id="customQ2" name="customQ2" placeholder="请回答"></textarea>
+        <p class="hint">同上，留空 + 高亮。</p>
+      </div>
+    </fieldset>
+
+    <button type="submit" id="submitBtn">提交申请（不会自动触发）</button>
+  </form>
+
+  <script>
+    // 测试页辅助：显示字段值变化，便于观察 userscript 是否正确触发事件
+    document.getElementById('apply-form').addEventListener('input', function(e) {
+      console.log('[Test Form] input event:', e.target.name || e.target.id, e.target.value);
+    });
+    document.getElementById('apply-form').addEventListener('change', function(e) {
+      console.log('[Test Form] change event:', e.target.name || e.target.id, e.target.value || e.target.checked);
+    });
+  </script>
+</body>
+</html>

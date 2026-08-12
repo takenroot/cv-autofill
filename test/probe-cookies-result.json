@@ -1,0 +1,239 @@
+[
+  {
+    "ok": true,
+    "name": "zhipin",
+    "pages": [
+      {
+        "url": "https://www.zhipin.com/",
+        "status": 200,
+        "title": "安全验证 - BOSS直聘",
+        "finalUrl": "https://www.zhipin.com/web/passport/zp/verify.html?callbackUrl=https%3A%2F%2Fwww.zhipin.com%2F",
+        "fieldCount": 0,
+        "fields": []
+      },
+      {
+        "url": "https://www.zhipin.com/web/geek/resume",
+        "status": 200,
+        "title": "安全验证 - BOSS直聘",
+        "finalUrl": "https://www.zhipin.com/web/passport/zp/verify.html?callbackUrl=https%3A%2F%2Fwww.zhipin.com%2Fweb%2Fgeek%2Fresume&appName=zhipin_geek_spa_web&code=35",
+        "fieldCount": 0,
+        "fields": []
+      },
+      {
+        "url": "https://www.zhipin.com/web/geek/jobs",
+        "status": 200,
+        "title": "安全验证 - BOSS直聘",
+        "finalUrl": "https://www.zhipin.com/web/passport/zp/verify.html?callbackUrl=https%3A%2F%2Fwww.zhipin.com%2Fweb%2Fgeek%2Fjobs&appName=zhipin_geek_spa_web&code=35",
+        "fieldCount": 0,
+        "fields": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "name": "liepin",
+    "pages": [
+      {
+        "url": "https://www.liepin.com/",
+        "status": 200,
+        "title": "我的首页_猎聘",
+        "finalUrl": "https://c.liepin.com/?time=1786496228875",
+        "fieldCount": 1,
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "搜索职位、公司",
+            "autocomplete": "",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "url": "https://www.liepin.com/cresume/",
+        "status": 404,
+        "title": "猎聘:LiePin.com",
+        "finalUrl": "https://www.liepin.com/cresume/",
+        "fieldCount": 0,
+        "fields": []
+      },
+      {
+        "url": "https://www.liepin.com/zhaopin/",
+        "status": 200,
+        "title": "【招聘信息_人才网招聘信息】-猎聘",
+        "finalUrl": "https://www.liepin.com/zhaopin/",
+        "fieldCount": 7,
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "搜索职位、公司",
+            "autocomplete": "",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "",
+            "id": "rc_select_0",
+            "placeholder": "",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "",
+            "id": "rc_select_1",
+            "placeholder": "",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "",
+            "id": "rc_select_2",
+            "placeholder": "",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "",
+            "id": "rc_select_3",
+            "placeholder": "",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "",
+            "id": "rc_select_4",
+            "placeholder": "",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "",
+            "id": "rc_select_5",
+            "placeholder": "",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "name": "zhaopin",
+    "pages": [
+      {
+        "url": "https://www.zhaopin.com/",
+        "status": 200,
+        "title": "招聘网_人才网_2026年最新招聘信息-智联招聘",
+        "finalUrl": "https://www.zhaopin.com/",
+        "fieldCount": 4,
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "搜索职位、公司",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "tel",
+            "name": "",
+            "id": "register-sms-1_input_1_phone",
+            "placeholder": "手机号",
+            "autocomplete": "",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "name": "",
+            "id": "register-sms-1_input_2_validate_code",
+            "placeholder": "短信验证码",
+            "autocomplete": "off",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": ""
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "name": "accept",
+            "id": "accept",
+            "placeholder": "",
+            "autocomplete": "",
+            "ariaLabel": "",
+            "label": "",
+            "group": "",
+            "value": "on"
+          }
+        ]
+      },
+      {
+        "url": "https://www.zhaopin.com/my/",
+        "status": 404,
+        "title": "找工作，就上智联招聘！【zhaopin.com】-智联招聘",
+        "finalUrl": "https://www.zhaopin.com/my/",
+        "fieldCount": 0,
+        "fields": []
+      },
+      {
+        "url": "https://www.zhaopin.com/resume/",
+        "status": 404,
+        "title": "找工作，就上智联招聘！【zhaopin.com】-智联招聘",
+        "finalUrl": "https://www.zhaopin.com/resume/",
+        "fieldCount": 0,
+        "fields": []
+      }
+    ]
+  }
+]

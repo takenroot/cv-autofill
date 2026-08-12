@@ -1,0 +1,631 @@
+// ==UserScript==
+// @name         CV Auto-Fill (Prototype)
+// @namespace    http://tampermonkey.net/
+// @version      0.1.0
+// @description  用 project/cv 的 JSON 简历自动填充国内招聘网站表单（原型验证版）
+// @author       You
+// @match        *://*/*
+// @grant        GM_setValue
+// @grant        GM_getValue
+// @grant        GM_registerMenuCommand
+// @run-at       document-idle
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  const HIGHLIGHT_CLASS = 'cv-autofill-highlight';
+  const FILLED_CLASS = 'cv-autofill-filled';
+
+  // ===== 1. CV 数据规范化 =====
+
+  function normalizeCv(raw) {
+    const profile = raw.profile || {};
+    const sections = raw.sections || [];
+
+    const getSection = (type) =>
+      sections.find((s) => s.type === type)?.items || [];
+
+    const firstName = '';
+    const lastName = '';
+    const fullName = profile.name || '';
+
+    return {
+      firstName,
+      lastName,
+      fullName,
+      title: profile.title || '',
+      email: profile.email || '',
+      phone: profile.phone || '',
+      location: profile['所在地'] || '',
+      gender: profile.gender || '',
+      birthDate: profile.birthDate || '',
+      experienceYears: profile.experience || '',
+      jobStatus: profile['求职状态'] || '',
+      github: profile.github || '',
+      website: profile.website || '',
+      summary: getSection('summary').join('\n'),
+      experience: getSection('experience').map((i) => ({
+        company: i.company || '',
+        position: i.position || '',
+        period: i.period || '',
+        summary: i.summary || '',
+        highlights: Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights || '',
+      })),
+      education: getSection('education').map((i) => ({
+        school: i.school || '',
+        major: i.major || '',
+        degree: i.degree || '',
+        period: i.period || '',
+      })),
+      projects: getSection('projects').map((i) => ({
+        name: i.name || '',
+        period: i.period || '',
+        summary: i.summary || '',
+        highlights: Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights || '',
+      })),
+      skills: getSection('skills').map((i) => ({
+        name: i.name || '',
+        detail: i.detail || '',
+      })),
+      certificates: getSection('certificate').map((i) => ({
+        name: i.name || '',
+        issuer: i.issuer || '',
+        period: i.period || '',
+      })),
+    };
+  }
+
+  // ===== 2. 字段解析器 =====
+
+  const FIELD_RULES = [
+    {
+      key: 'fullName',
+      labels: ['姓名', '名字', '真实姓名', 'full name', 'name', 'username'],
+      names: [/^name$/i, /^(full[_\-]?name|real[_\-]?name|user[_\-]?name)$/i, /^姓名$/],
+      placeholders: ['请输入姓名', '请输入真实姓名', '姓名', 'name'],
+      autocomplete: ['name', 'full-name'],
+    },
+    {
+      key: 'firstName',
+      labels: ['名', 'first name', 'given name'],
+      names: [/^first[_\-]?name$/i, /^given[_\-]?name$/i, /^名$/],
+      placeholders: ['first name'],
+      autocomplete: ['given-name'],
+    },
+    {
+      key: 'lastName',
+      labels: ['姓', 'last name', 'family name'],
+      names: [/^last[_\-]?name$/i, /^family[_\-]?name$/i, /^姓$/],
+      placeholders: ['last name'],
+      autocomplete: ['family-name'],
+    },
+    {
+      key: 'email',
+      labels: ['邮箱', '电子邮件', '邮箱地址', 'email', 'e-mail'],
+      names: [/^e?mail$/i, /^email[_\-]?address$/i, /^邮箱$/],
+      placeholders: ['请输入邮箱', '邮箱', 'email'],
+      autocomplete: ['email'],
+    },
+    {
+      key: 'phone',
+      labels: ['手机', '手机号', '手机号码', '电话', '联系电话', 'phone', 'mobile', 'tel'],
+      names: [/^phone$/i, /^mobile$/i, /^tel$/i, /phone|mobile|tel/i, /^手机|电话|联系方式$/],
+      placeholders: ['请输入手机号', '手机号码', '联系电话', 'phone'],
+      autocomplete: ['tel', 'mobile'],
+    },
+    {
+      key: 'location',
+      labels: ['所在地', '城市', '现居城市', '工作地点', 'location', 'city'],
+      names: [/^location$/i, /^city$/i, /city|location/i, /^所在地|城市|现居城市|工作地点$/],
+      placeholders: ['请选择城市', '请输入城市', '所在地'],
+      autocomplete: ['address-level2'],
+    },
+    {
+      key: 'gender',
+      labels: ['性别', 'gender', 'sex'],
+      names: [/^gender$/i, /^sex$/i, /^性别$/],
+      placeholders: ['请选择性别'],
+      autocomplete: ['sex'],
+    },
+    {
+      key: 'birthDate',
+      labels: ['出生日期', '生日', '出生年月', 'birthday', 'date of birth'],
+      names: [/^birth[_\-]?(date|day)$/i, /^birthday$/i, /^出生日期|生日|出生年月$/],
+      placeholders: ['请选择出生日期', '出生日期'],
+      autocomplete: ['bday'],
+    },
+    {
+      key: 'experienceYears',
+      labels: ['工作年限', '工作经验', '工龄', 'years of experience'],
+      names: [/experience|years/i, /^工作年限|工作经验|工龄$/],
+      placeholders: ['请选择工作年限'],
+    },
+    {
+      key: 'title',
+      labels: ['职位', '应聘职位', '期望职位', 'job title'],
+      names: [/^title$/i, /title|position/i, /^职位|应聘职位|期望职位$/],
+      placeholders: ['请输入期望职位'],
+    },
+    {
+      key: 'github',
+      labels: ['github', 'git仓库', '个人主页'],
+      names: [/^github$/i, /github/i],
+      placeholders: ['github'],
+    },
+    {
+      key: 'summary',
+      labels: ['自我介绍', '个人介绍', '自我评价', '个人优势', 'summary', 'profile'],
+      names: [/^summary$/i, /^profile$/i, /summary|intro|bio/i, /^自我介绍|个人介绍|自我评价|个人优势$/],
+      placeholders: ['请简要介绍自己', '自我评价'],
+    },
+    {
+      key: 'highlights',
+      labels: ['工作内容', '工作职责', '主要业绩', '工作描述', 'highlights', 'responsibilities'],
+      names: [/highlights|responsibilities|duty|desc/i, /^工作内容|工作职责|主要业绩|工作描述$/],
+      placeholders: ['请描述工作内容', '工作职责'],
+    },
+    {
+      key: 'company',
+      labels: ['公司名称', '公司', '企业名称', 'company', 'employer'],
+      names: [/^company$/i, /^employer$/i, /company|employer/i, /^公司名称|公司|企业名称$/],
+      placeholders: ['请输入公司名称', '公司'],
+    },
+    {
+      key: 'position',
+      labels: ['职位名称', '职位', '岗位', 'job title', 'position'],
+      names: [/^position$/i, /^job[_\-]?title$/i, /position|title/i, /^职位名称|职位|岗位$/],
+      placeholders: ['请输入职位名称', '职位'],
+    },
+    {
+      key: 'period',
+      labels: ['在职时间', '工作时间', '时间', 'period', 'duration'],
+      names: [/^period$/i, /^duration$/i, /period|duration/i, /^在职时间|工作时间|时间$/],
+      placeholders: ['例如：2020.01 - 2023.06'],
+    },
+    {
+      key: 'school',
+      labels: ['学校名称', '学校', '院校', 'school', 'university'],
+      names: [/^school$/i, /^university$/i, /school|university|college/i, /^学校名称|学校|院校$/],
+      placeholders: ['请输入学校名称'],
+    },
+    {
+      key: 'major',
+      labels: ['专业', '专业名称', 'major'],
+      names: [/^major$/i, /major/i, /^专业|专业名称$/],
+      placeholders: ['请输入专业'],
+    },
+    {
+      key: 'degree',
+      labels: ['学历', '学位', 'degree'],
+      names: [/^degree$/i, /degree/i, /^学历|学位$/],
+      placeholders: ['请选择学历'],
+    },
+  ];
+
+  function getFieldText(el) {
+    const texts = [];
+
+    // label[for]
+    if (el.id) {
+      const label = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+      if (label) texts.push(label.innerText);
+    }
+
+    // aria-label
+    if (el.getAttribute('aria-label')) texts.push(el.getAttribute('aria-label'));
+
+    // aria-labelledby
+    const labelledBy = el.getAttribute('aria-labelledby');
+    if (labelledBy) {
+      const labelText = labelledBy
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.innerText)
+        .filter(Boolean)
+        .join(' ');
+      if (labelText) texts.push(labelText);
+    }
+
+    // placeholder
+    if (el.placeholder) texts.push(el.placeholder);
+
+    // name / id
+    if (el.name) texts.push(el.name);
+    if (el.id) texts.push(el.id);
+
+    // 父级 label / fieldset legend / 附近标题
+    const parentLabel = el.closest('label');
+    if (parentLabel) texts.push(parentLabel.innerText);
+
+    const fieldset = el.closest('fieldset');
+    if (fieldset) {
+      const legend = fieldset.querySelector('legend');
+      if (legend) texts.push(legend.innerText);
+    }
+
+    // 前一个兄弟或父级前的标题
+    let prev = el.previousElementSibling;
+    if (prev) texts.push(prev.innerText);
+
+    const parent = el.parentElement;
+    if (parent) {
+      const firstText = parent.innerText?.split('\n')[0];
+      if (firstText) texts.push(firstText);
+    }
+
+    return texts.filter(Boolean).join(' ').toLowerCase();
+  }
+
+  function matchScore(el, rule) {
+    let score = 0;
+    const text = getFieldText(el);
+
+    // autocomplete 最强信号
+    const auto = (el.getAttribute('autocomplete') || '').toLowerCase();
+    if (rule.autocomplete && rule.autocomplete.some((a) => auto.includes(a))) {
+      score += 100;
+    }
+
+    // name/id 正则（去除首尾空白，避免 undefined 字符串）
+    const nameId = ((el.name || '') + ' ' + (el.id || '')).trim().toLowerCase();
+    if (rule.names && rule.names.some((re) => re.test(nameId))) {
+      score += 60;
+    }
+
+    // label/placeholder/上下文 关键词匹配
+    if (rule.labels) {
+      for (const kw of rule.labels) {
+        if (text.includes(kw.toLowerCase())) {
+          score += 40;
+          break;
+        }
+      }
+    }
+
+    if (rule.placeholders) {
+      for (const kw of rule.placeholders) {
+        if (text.includes(kw.toLowerCase())) {
+          score += 30;
+          break;
+        }
+      }
+    }
+
+    return score;
+  }
+
+  function detectFields() {
+    const inputs = Array.from(
+      document.querySelectorAll('input, textarea, select')
+    ).filter((el) => {
+      const type = el.type;
+      if (type === 'hidden' || type === 'submit' || type === 'button' || type === 'image') return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+
+    const result = {};
+    const used = new Set();
+
+    for (const rule of FIELD_RULES) {
+      let bestEl = null;
+      let bestScore = 0;
+
+      for (const el of inputs) {
+        if (used.has(el)) continue;
+        const score = matchScore(el, rule);
+        if (score > bestScore) {
+          bestScore = score;
+          bestEl = el;
+        }
+      }
+
+      if (bestEl && bestScore >= 50) {
+        result[rule.key] = { el: bestEl, score: bestScore };
+        used.add(bestEl);
+      }
+    }
+
+    return result;
+  }
+
+  // ===== 3. 填充器 =====
+
+  // 用原生 setter 绕过 React/Vue 受控组件对 .value 的拦截
+  // （直接 el.value = x 会被框架内部状态覆盖回去）
+  function setNativeValue(el, value) {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+    setter.call(el, value);
+  }
+
+  function dispatchEvents(el) {
+    el.dispatchEvent(new Event('focus', { bubbles: true }));
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    el.dispatchEvent(new Event('blur', { bubbles: true }));
+  }
+
+  const SELECT_MAPS = {
+    workYears: {
+      '应届生': ['0', '应届'],
+      '1年以下': ['1'],
+      '1-3年': ['3'],
+      '3-5年': ['5'],
+      '5-10年': ['10'],
+      '10年以上': ['99'],
+    },
+    degree: {
+      '大专': ['1'],
+      '本科': ['2'],
+      '硕士': ['3'],
+      '博士': ['4'],
+    },
+  };
+
+  function normalizeYears(yearsText) {
+    const m = String(yearsText).match(/(\d+)/);
+    if (!m) return '';
+    const y = parseInt(m[1], 10);
+    if (y < 1) return '0';
+    if (y < 3) return '1';
+    if (y < 5) return '3';
+    if (y < 10) return '5';
+    return '99';
+  }
+
+  function setValue(el, value, key) {
+    if (!value && value !== 0) return false;
+
+    const tag = el.tagName.toLowerCase();
+    const type = el.type;
+
+    if (tag === 'select') {
+      const options = Array.from(el.options);
+      const want = String(value).toLowerCase();
+
+      // 1. 直接文本或 value 包含匹配
+      let matchIndex = options.findIndex((opt) =>
+        [opt.value, opt.text].some((t) => t && t.toLowerCase().includes(want))
+      );
+
+      // 2. 使用预定义映射表（CV 文本 -> option value）
+      if (matchIndex < 0 && key && SELECT_MAPS[key]) {
+        const map = SELECT_MAPS[key];
+        for (const [labelText, candidates] of Object.entries(map)) {
+          if (labelText.includes(value) || String(value).includes(labelText)) {
+            matchIndex = options.findIndex((opt) =>
+              candidates.some((c) => opt.value === c || opt.text.includes(c))
+            );
+            if (matchIndex >= 0) break;
+          }
+        }
+      }
+
+      // 3. 工作年限特殊解析：从 "5年" 推导 select value
+      if (matchIndex < 0 && key === 'experienceYears') {
+        const code = normalizeYears(value);
+        matchIndex = options.findIndex((opt) => opt.value === code);
+      }
+
+      if (matchIndex >= 0) {
+        el.selectedIndex = matchIndex;
+        dispatchEvents(el);
+        return true;
+      }
+      return false;
+    }
+
+    if (type === 'radio' || type === 'checkbox') {
+      if (el.name && /gender|sex|性别/.test(el.name)) {
+        const v = String(value);
+        const radios = type === 'radio' ? document.getElementsByName(el.name) : [el];
+        for (const r of Array.from(radios)) {
+          const label = getFieldText(r);
+          if (
+            (v.includes('男') && (label.includes('男') || r.value === '1' || r.value === 'male')) ||
+            (v.includes('女') && (label.includes('女') || r.value === '2' || r.value === 'female'))
+          ) {
+            r.checked = true;
+            dispatchEvents(r);
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    if (tag === 'input' || tag === 'textarea') {
+      el.focus();
+      setNativeValue(el, String(value));
+      dispatchEvents(el);
+      return true;
+    }
+
+    return false;
+  }
+
+  // ===== 4. 主填充逻辑 =====
+
+  function fillForm(cv) {
+    const fields = detectFields();
+    const report = { filled: [], skipped: [], unknown: [] };
+
+    const mappings = {
+      fullName: cv.fullName,
+      firstName: cv.firstName,
+      lastName: cv.lastName,
+      email: cv.email,
+      phone: cv.phone,
+      location: cv.location,
+      gender: cv.gender,
+      birthDate: cv.birthDate,
+      experienceYears: cv.experienceYears,
+      title: cv.title,
+      github: cv.github,
+      summary: cv.summary,
+    };
+
+    for (const [key, value] of Object.entries(mappings)) {
+      const field = fields[key];
+      if (field && value) {
+        const ok = setValue(field.el, value, key);
+        if (ok) {
+          field.el.classList.add(FILLED_CLASS);
+          report.filled.push({ key, value: String(value).slice(0, 50) });
+        } else {
+          report.skipped.push({ key, reason: 'setValue failed' });
+        }
+      } else if (value) {
+        report.unknown.push({ key, value: String(value).slice(0, 50) });
+      }
+    }
+
+    // 工作经历：只填第一个 detected company/position/period/highlights 组合
+    if (cv.experience.length > 0) {
+      const exp = cv.experience[0];
+      fillRepeatedSection(['company', 'position', 'period', 'highlights'], exp, report, 'experience[0]');
+    }
+
+    // 教育背景
+    if (cv.education.length > 0) {
+      const edu = cv.education[0];
+      fillRepeatedSection(['school', 'major', 'degree', 'period'], edu, report, 'education[0]');
+    }
+
+    // 高亮未匹配字段
+    highlightUnknown(fields, report);
+
+    console.log('[CV Auto-Fill] Report:', report);
+    return report;
+  }
+
+  function fillRepeatedSection(keys, data, report, label) {
+    const inputs = Array.from(document.querySelectorAll('input, textarea, select')).filter((el) => {
+      const type = el.type;
+      return type !== 'hidden' && type !== 'submit' && type !== 'button';
+    });
+
+    for (const key of keys) {
+      const value = data[key];
+      if (!value) continue;
+
+      // 找一个未填充且匹配的字段
+      for (const el of inputs) {
+        if (el.classList.contains(FILLED_CLASS)) continue;
+        const score = matchScore(el, FIELD_RULES.find((r) => r.key === key) || { labels: [key], names: [new RegExp(key, 'i')] });
+        if (score >= 30) {
+          const ok = setValue(el, value, key);
+          if (ok) {
+            el.classList.add(FILLED_CLASS);
+            report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  function highlightUnknown(fields, report) {
+    // 所有可见输入中未被填充的，且不是按钮/隐藏字段的，标黄
+    const allInputs = document.querySelectorAll('input, textarea, select');
+    for (const el of allInputs) {
+      if (el.classList.contains(FILLED_CLASS)) continue;
+      const type = el.type;
+      if (type === 'hidden' || type === 'submit' || type === 'button' || type === 'image') continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      el.classList.add(HIGHLIGHT_CLASS);
+    }
+  }
+
+  // ===== 5. UI =====
+
+  function injectStyles() {
+    if (document.getElementById('cv-autofill-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'cv-autofill-styles';
+    style.textContent = `
+      .${HIGHLIGHT_CLASS} {
+        outline: 2px dashed #f59e0b !important;
+        background-color: rgba(245, 158, 11, 0.08) !important;
+      }
+      .${FILLED_CLASS} {
+        outline: 2px solid #10b981 !important;
+        background-color: rgba(16, 185, 129, 0.05) !important;
+      }
+      #cv-autofill-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 999999;
+        padding: 10px 16px;
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      }
+      #cv-autofill-btn:hover {
+        background: #1d4ed8;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function createButton() {
+    if (document.getElementById('cv-autofill-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'cv-autofill-btn';
+    btn.textContent = '自动填充简历';
+    btn.addEventListener('click', onFillClick);
+    document.body.appendChild(btn);
+  }
+
+  function onFillClick() {
+    const saved = GM_getValue('cv_json', '');
+    const json = prompt('请粘贴 project/cv/site/data.json 的内容：', saved);
+    if (!json) return;
+
+    let raw;
+    try {
+      raw = JSON.parse(json);
+    } catch (e) {
+      alert('JSON 解析失败：' + e.message);
+      return;
+    }
+
+    GM_setValue('cv_json', json);
+
+    const cv = normalizeCv(raw);
+    const report = fillForm(cv);
+
+    const msg = `已填充 ${report.filled.length} 个字段，${report.unknown.length} 个字段未匹配（已标黄）。\n详见控制台。`;
+    alert(msg);
+  }
+
+  function init() {
+    injectStyles();
+    createButton();
+    GM_registerMenuCommand('CV Auto-Fill: 填充当前页面', onFillClick);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  // 暴露核心 API，便于测试和扩展迁移
+  window.__cvAutofill = {
+    normalizeCv,
+    detectFields,
+    setValue,
+    fillForm,
+    fillRepeatedSection,
+    highlightUnknown,
+    FIELD_RULES,
+  };
+})();

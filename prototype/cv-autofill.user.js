@@ -203,6 +203,34 @@
     },
   ];
 
+  // 平台已知选择器覆盖（真机实测）：rc_select_* 这类零文本信号的字段通用打分摸不到，
+  // 按 host + editType(猎聘模块参数)直接指定。MV3 迁移时由 platforms/*.js 取代。
+  const PLATFORM_OVERRIDES = {
+    'c.liepin.com': {
+      eduExp: {
+        school: '#rc_select_0',
+        degree: '#degree',
+        major: '#rc_select_2',
+      },
+      workExp: {
+        company: '#rc_select_0',
+        position: '#rc_select_2',
+        highlights: '#duty',
+      },
+      selfAssess: {
+        summary: '#selfAssess',
+      },
+    },
+  };
+
+  function getPlatformOverride(key) {
+    const byHost = PLATFORM_OVERRIDES[location.hostname];
+    if (!byHost) return null;
+    const editType = new URLSearchParams(location.search).get('editType') || '';
+    const section = byHost[editType] || byHost['*'];
+    return section?.[key] || null;
+  }
+
   function getFieldText(el) {
     const texts = [];
 
@@ -339,6 +367,61 @@
     setter.call(el, value);
   }
 
+  // antd Select 虚拟下拉（rc_select_*）填充：click 打开 → 输入触发搜索 → 点匹配选项
+  // 公司/学校/职位这类是服务端搜索，选项异步出现，必须轮询等待
+  function isAntSelectInput(el) {
+    return el.tagName === 'INPUT' && !!el.closest('.ant-select');
+  }
+
+  function sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  async function fillAntSelect(el, value, timeout = 8000) {
+    // readOnly 搜索框 = 静态选项下拉（如学历）：点击打开即可，不能输入
+    if (el.readOnly) {
+      const selector = el.closest('.ant-select')?.querySelector('.ant-select-selector');
+      (selector || el).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    } else {
+      // 搜索型（AutoComplete）：mousedown 会误关已开的下拉。
+      // 先清空重置组件搜索状态，再输入目标值触发服务端搜索
+      el.focus();
+      setNativeValue(el, '');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(200);
+      setNativeValue(el, String(value));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    const want = String(value).trim().toLowerCase();
+    const deadline = Date.now() + timeout;
+    let lastOptionInfo = 'no options seen';
+    while (Date.now() < deadline) {
+      const options = Array.from(
+        document.querySelectorAll('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option')
+      ).filter((o) => o.getBoundingClientRect().height > 0);
+      if (options.length) {
+        lastOptionInfo = `${options.length} options: ${options.slice(0, 3).map((o) => (o.textContent || '').slice(0, 20)).join(' / ')}`;
+        const match =
+          options.find((o) => (o.textContent || '').trim().toLowerCase().includes(want)) ||
+          options.find((o) => (o.getAttribute('title') || '').toLowerCase().includes(want)) ||
+          (options.length === 1 ? options[0] : null);
+        if (!match) {
+          // 可能是旧搜索结果残留，继续等新选项直到超时
+          await sleep(120);
+          continue;
+        }
+        match.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        await sleep(100);
+        console.log('[CV Auto-Fill] antd select filled:', value);
+        return true;
+      }
+      await sleep(120);
+    }
+    console.log('[CV Auto-Fill] antd select timeout, want:', want, '| input value:', el.value, '|', lastOptionInfo);
+    return false;
+  }
+
   function dispatchEvents(el) {
     el.dispatchEvent(new Event('focus', { bubbles: true }));
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -374,8 +457,26 @@
     return '99';
   }
 
+  // "2023.09 - 2025.07" / "2023年9月-2025年7月" → { start: '2023年09月', end: '2025年07月' }
+  // end 为"至今"时返回 null（对应站点一般用 checkbox 表示）
+  function splitPeriod(period) {
+    const parts = String(period).split(/\s*[-–—~]\s*/).map((s) => s.trim()).filter(Boolean);
+    return { start: formatCnDate(parts[0]), end: formatCnDate(parts[1]) };
+  }
+
+  function formatCnDate(s) {
+    if (!s) return null;
+    if (/至今|现在|今|now/i.test(s)) return null;
+    const m = String(s).match(/(\d{4})\D*(\d{1,2})/);
+    if (!m) return null;
+    return `${m[1]}年${m[2].padStart(2, '0')}月`;
+  }
+
   function setValue(el, value, key) {
     if (!value && value !== 0) return false;
+
+    // antd Select 虚拟下拉：返回 Promise，调用方需 await
+    if (isAntSelectInput(el)) return fillAntSelect(el, value);
 
     const tag = el.tagName.toLowerCase();
     const type = el.type;
@@ -447,7 +548,7 @@
 
   // ===== 4. 主填充逻辑 =====
 
-  function fillForm(cv) {
+  async function fillForm(cv) {
     const fields = detectFields();
     const report = { filled: [], skipped: [], unknown: [] };
 
@@ -469,7 +570,7 @@
     for (const [key, value] of Object.entries(mappings)) {
       const field = fields[key];
       if (field && value) {
-        const ok = setValue(field.el, value, key);
+        const ok = await setValue(field.el, value, key);
         if (ok) {
           field.el.classList.add(FILLED_CLASS);
           report.filled.push({ key, value: String(value).slice(0, 50) });
@@ -481,16 +582,21 @@
       }
     }
 
+    // 模块页门控：猎聘 eduExp 页只填 education，workExp 页只填 experience，
+    // 否则 experience 会抢走 eduExp 页的开始/结束时间框
+    const editType = new URLSearchParams(location.search).get('editType') || '';
+    const onlySection = { workExp: 'experience', eduExp: 'education', projectExp: 'projects' }[editType];
+
     // 工作经历：只填第一个 detected company/position/period/highlights 组合
-    if (cv.experience.length > 0) {
+    if ((!onlySection || onlySection === 'experience') && cv.experience.length > 0) {
       const exp = cv.experience[0];
-      fillRepeatedSection(['company', 'position', 'period', 'highlights'], exp, report, 'experience[0]');
+      await fillRepeatedSection(['company', 'position', 'period', 'highlights'], exp, report, 'experience[0]');
     }
 
     // 教育背景
-    if (cv.education.length > 0) {
+    if ((!onlySection || onlySection === 'education') && cv.education.length > 0) {
       const edu = cv.education[0];
-      fillRepeatedSection(['school', 'major', 'degree', 'period'], edu, report, 'education[0]');
+      await fillRepeatedSection(['school', 'major', 'degree', 'period'], edu, report, 'education[0]');
     }
 
     // 高亮未匹配字段
@@ -500,7 +606,7 @@
     return report;
   }
 
-  function fillRepeatedSection(keys, data, report, label) {
+  async function fillRepeatedSection(keys, data, report, label) {
     const inputs = Array.from(document.querySelectorAll('input, textarea, select')).filter((el) => {
       const type = el.type;
       return type !== 'hidden' && type !== 'submit' && type !== 'button';
@@ -510,12 +616,52 @@
       const value = data[key];
       if (!value) continue;
 
+      // 时间段拆分填：开始/结束是独立日期框，整段字符串塞进去是错的；
+      // 找不到成对日期框时回退通用单框匹配
+      if (key === 'period') {
+        const isDateInput = (el, re) => re.test(el.placeholder || '') && /时间|日期/.test(el.placeholder || '');
+        const startEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /开始|入职|入学/));
+        const endEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /结束|离职|毕业/));
+        if (startEl || endEl) {
+          const { start, end } = splitPeriod(value);
+          let any = false;
+          if (startEl && start && (await setValue(startEl, start, key))) {
+            startEl.classList.add(FILLED_CLASS);
+            report.filled.push({ key: `${label}.period.start`, value: start });
+            any = true;
+          }
+          if (endEl && end && (await setValue(endEl, end, key))) {
+            endEl.classList.add(FILLED_CLASS);
+            report.filled.push({ key: `${label}.period.end`, value: end });
+            any = true;
+          }
+          if (!any) report.skipped.push({ key: `${label}.period`, reason: 'start/end setValue failed' });
+          continue;
+        }
+      }
+
+      // 平台覆盖选择器优先（rc_select_* 等零文本信号字段）
+      const overrideSel = getPlatformOverride(key);
+      if (overrideSel) {
+        const el = document.querySelector(overrideSel);
+        if (el && !el.classList.contains(FILLED_CLASS)) {
+          const ok = await setValue(el, value, key);
+          if (ok) {
+            el.classList.add(FILLED_CLASS);
+            report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
+          } else {
+            report.skipped.push({ key: `${label}.${key}`, reason: 'override setValue failed' });
+          }
+          continue;
+        }
+      }
+
       // 找一个未填充且匹配的字段
       for (const el of inputs) {
         if (el.classList.contains(FILLED_CLASS)) continue;
         const score = matchScore(el, FIELD_RULES.find((r) => r.key === key) || { labels: [key], names: [new RegExp(key, 'i')] });
         if (score >= 30) {
-          const ok = setValue(el, value, key);
+          const ok = await setValue(el, value, key);
           if (ok) {
             el.classList.add(FILLED_CLASS);
             report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
@@ -584,7 +730,7 @@
     document.body.appendChild(btn);
   }
 
-  function onFillClick() {
+  async function onFillClick() {
     const saved = GM_getValue('cv_json', '');
     const json = prompt('请粘贴 project/cv/site/data.json 的内容：', saved);
     if (!json) return;
@@ -600,7 +746,7 @@
     GM_setValue('cv_json', json);
 
     const cv = normalizeCv(raw);
-    const report = fillForm(cv);
+    const report = await fillForm(cv);
 
     const msg = `已填充 ${report.filled.length} 个字段，${report.unknown.length} 个字段未匹配（已标黄）。\n详见控制台。`;
     alert(msg);
@@ -625,6 +771,7 @@
     setValue,
     fillForm,
     fillRepeatedSection,
+    fillAntSelect,
     highlightUnknown,
     FIELD_RULES,
   };

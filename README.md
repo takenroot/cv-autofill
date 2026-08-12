@@ -45,18 +45,21 @@ node test/e2e.test.js
 ## 当前状态
 
 - ✅ 本地测试表单通过（18/18 字段正确填充）
-- ✅ 填充器已升级为原生 setter 注入（绕过 React/Vue 受控组件的 `.value` 拦截）
+- ✅ 填充器：原生 setter 注入（绕过 React/Vue 受控组件）+ antd Select 虚拟下拉填充 + 时间段自动拆分
+- ✅ **猎聘 eduExp 端到端验证通过（5/5）**：学校/专业/学历/起止时间，真实登录页面（未提交保存）
+- ✅ **智联 work-experience 端到端验证通过（5/5）**：公司/职位/在职时间/工作描述，纯通用匹配
 - ✅ 已用你提供的 cookies 探测目标网站
-  - 猎聘：登录态可用，**7 个简历编辑模块全部摸清**（basicInfo / selfAssess / jobWant / workExp / eduExp / labels / language），字段与 URL 模式详见 `extension/content/platforms/liepin.js`
-  - 智联招聘：登录态可用，已确认真实姓名、生日、参加工作时间、公司名称、工作内容、项目名称、项目描述、学校名称、专业名称、入学/毕业时间、证书名称
-  - Boss 直聘：cookies 触发二次安全验证（滑块/短信），暂缓（用户决定）
-- 📝 已创建三个平台的初始适配器 stub（`extension/content/platforms/`），猎聘/智联已写入实测选择器
-- 📚 已调研 GitHub 同类项目（FormFilla / auto-form-filler / easy_resume），采纳了 native setter 与 UI 框架适配器分层思路
+  - 猎聘：7 个简历编辑模块全部摸清（basicInfo / selfAssess / jobWant / workExp / eduExp / labels / language），详见 `extension/content/platforms/liepin.js`
+  - 智联招聘：主要字段选择器已验证，详见 `extension/content/platforms/zhaopin.js`
+  - Boss 直聘：cookies 触发二次安全验证，暂缓（用户决定）
 
 ## 后续计划
 
-- [ ] 实现 antd Select 虚拟下拉（`rc_select_*`）填充：click 打开 → 匹配选项 → click 选中（猎聘适配的核心难点）
-- [ ] 猎聘端到端填充验证（eduExp / workExp 模块）
+- [x] 实现 antd Select 虚拟下拉（`rc_select_*`）填充
+- [x] 猎聘端到端填充验证（eduExp）
+- [x] 智联填充验证（work-experience）
+- [ ] "至今" checkbox 联动（end 为至今时勾选而非填日期）
+- [ ] 猎聘 workExp / selfAssess 模块端到端验证
 - [ ] 迁移为 Chrome Manifest V3 扩展
 - [ ] 支持多段工作经历和教育经历批量填充（可考虑 Hungarian 二分图匹配）
 - [ ] 简历文件上传提示（不静默上传）

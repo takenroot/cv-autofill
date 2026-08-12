@@ -2,6 +2,34 @@
 
 本项目所有重要变更记录于此。
 
+## [0.4.0] - 2026-08-12
+
+Boss直聘突破：离线 DOM 分析 + 本地夹具 E2E 通过（全程未触真站反爬）。
+
+### 反爬对抗记录（为什么走离线路线）
+
+- warlock SDK 把 Playwright 实例（headless/headful+xvfb/webdriver 补丁均无效）和 **CDP 驱动的导航**重定向到 about:blank
+- 用户真实浏览器手动打开会触发 `_security_check` 挑战页（风险评分制，非二元封禁）
+- F12、Ctrl+S 均会杀标签；SingleFile 扩展保存 DOM 成功（扩展行为不受页面 JS 管辖）
+
+### 新增
+
+- **Boss 三模块 DOM 夹具**（`test/dom/boss/`，SingleFile 保存，已 gitignore）：工作/教育/项目经历编辑页
+- **Boss 平台覆盖选择器**：字段无 id/name，全靠独特 placeholder（公司"华品博睿"、学校"例如：北京大学"等）
+- **日期处理两个泛化**：
+  - YYYY-MM 格式（Boss）vs 中文年月（猎聘/智联），按 hostname 区分
+  - 共用 placeholder 日期对（"选择在职时间"/"选择年月"）按 DOM 顺序分开始/结束
+- **测试钩子** `window.__cvAutofillHostname`：file:// 夹具测试可强制平台身份
+- **`test/e2e-boss.test.js`**：真实 DOM 夹具 E2E，5/5 通过（公司/职位/起止日期/工作内容）—— 校验含"必须是我们填的"反蒙混断言
+- **API 备用通道发现**：`/wapi/zpgeek/resume/{baseinfo,workexp,eduexp,projectexp}/{query,save}.json`;baseinfo query 已用 curl+新 cookie 验证可读完整档案；其余 query 缺未知参数（200016),save 预计需 warlock 运行时签名
+
+### Boss 表单特点（与另两站的关键差异）
+
+- 字段零 id/name，纯 placeholder 匹配
+- 日期 YYYY-MM，两框共用 placeholder
+- 工作/项目均有"内容+业绩"双 textarea(3000/1000 字上限）
+- 学历是"本科 / 全日制"组合选择器，纯文本填入可能不生效（已知未做）
+
 ## [0.3.0] - 2026-08-12
 
 猎聘 workExp（最复杂模块）攻克 + "至今"checkbox 联动。

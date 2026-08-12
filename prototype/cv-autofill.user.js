@@ -221,10 +221,23 @@
         summary: '#selfAssess',
       },
     },
+    // Boss直聘: 字段无 id/name，全靠独特 placeholder 区分（离线 DOM 实测）
+    'www.zhipin.com': {
+      '*': {
+        company: 'input[placeholder*="华品博睿"]',
+        position: 'input[placeholder*="选择职位名称"]',
+        highlights: 'textarea[placeholder*="新员工入职培训"]', // 工作内容(3000字)
+        school: 'input[placeholder*="例如：北京大学"]',
+        major: 'input[placeholder*="例如：计算机科学与技术"]',
+        degree: 'input[placeholder*="选择学历/学制类型"]', // 组合选择器 "本科 / 全日制"，纯文本填入可能不生效
+      },
+    },
   };
 
   function getPlatformOverride(key) {
-    const byHost = PLATFORM_OVERRIDES[location.hostname];
+    // file:// 本地测试无 hostname，可用 window.__cvAutofillHostname 强制指定
+    const host = window.__cvAutofillHostname || location.hostname;
+    const byHost = PLATFORM_OVERRIDES[host];
     if (!byHost) return null;
     const editType = new URLSearchParams(location.search).get('editType') || '';
     const section = byHost[editType] || byHost['*'];
@@ -494,6 +507,12 @@
     if (/至今|现在|今|now/i.test(s)) return null;
     const m = String(s).match(/(\d{4})\D*(\d{1,2})/);
     if (!m) return null;
+    // Boss直聘日期框用 YYYY-MM，猎聘/智联用中文年月
+    // （file:// 本地测试无 hostname，用 window.__cvAutofillHostname 强制指定）
+    const host = window.__cvAutofillHostname || location.hostname;
+    if (host.includes('zhipin.com')) {
+      return `${m[1]}-${m[2].padStart(2, '0')}`;
+    }
     return `${m[1]}年${m[2].padStart(2, '0')}月`;
   }
 
@@ -621,9 +640,9 @@
       });
       const has = (re) => visibleInputs.some((el) => re.test(el.placeholder || ''));
       const anchors = [];
-      if (has(/公司名称|工作单位/)) anchors.push('experience');
-      if (has(/学校名称|院校名称/)) anchors.push('education');
-      if (has(/项目名称/)) anchors.push('projects');
+      if (has(/公司名称|工作单位|华品博睿/)) anchors.push('experience');
+      if (has(/学校名称|院校名称|例如：北京大学/)) anchors.push('education');
+      if (has(/项目名称|直聘网/)) anchors.push('projects');
       if (anchors.length === 1) onlySection = anchors[0];
     }
 
@@ -659,9 +678,16 @@
       // 时间段拆分填：开始/结束是独立日期框，整段字符串塞进去是错的；
       // 找不到成对日期框时回退通用单框匹配
       if (key === 'period') {
-        const isDateInput = (el, re) => re.test(el.placeholder || '') && /时间|日期/.test(el.placeholder || '');
-        const startEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /开始|入职|入学/));
-        const endEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /结束|离职|毕业/));
+        const isDateInput = (el, re) => re.test(el.placeholder || '') && /时间|日期|年月/.test(el.placeholder || '');
+        let startEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /开始|入职|入学/));
+        let endEl = inputs.find((el) => !el.classList.contains(FILLED_CLASS) && isDateInput(el, /结束|离职|毕业/));
+        // Boss直聘：开始/结束共用同一 placeholder("选择在职时间"/"选择年月")，按 DOM 顺序区分
+        if (!startEl && !endEl) {
+          const shared = inputs.filter(
+            (el) => !el.classList.contains(FILLED_CLASS) && /选择在职时间|选择年月/.test(el.placeholder || '')
+          );
+          if (shared.length >= 2) [startEl, endEl] = shared;
+        }
         if (startEl || endEl) {
           const { start, end, current } = splitPeriod(value);
           let any = false;

@@ -6,33 +6,43 @@
 
 ```
 project/cv-autofill/
+├── extension/                # Chrome MV3 扩展(主形态)
+│   ├── manifest.json
+│   ├── popup/                # 上传 CV JSON + 校验 + 预览
+│   └── content/content.js    # ⚠️ 生成物,勿手改(见 scripts/build-extension.js)
 ├── prototype/
-│   └── cv-autofill.user.js   # Tampermonkey 原型脚本
+│   └── cv-autofill.user.js   # 引擎单一事实源(Tampermonkey 原型)
+├── scripts/
+│   └── build-extension.js    # 从 userscript 生成 content.js
 ├── test/
 │   ├── test-form.html        # 本地回归测试表单
-│   └── e2e.test.js           # Playwright E2E 测试
+│   ├── e2e.test.js           # 基础 E2E
+│   ├── e2e-boss.test.js      # Boss 真实 DOM 夹具 E2E
+│   ├── e2e-extension.test.js # 扩展 content script 全链路
+│   └── e2e-popup.test.js     # popup 上传/校验
 └── package.json
 ```
 
-## 快速开始
+## 快速开始(扩展)
 
-1. 安装 Tampermonkey 扩展。
-2. 新建用户脚本，把 `prototype/cv-autofill.user.js` 的内容粘贴进去。
-3. 打开任意招聘网站的申请表单，点击右下角「自动填充简历」按钮。
-4. 粘贴 `project/cv/site/data.json` 的内容，确认后脚本会自动填充已知字段。
-5. 标黄的字段是没有对应 CV 数据的自定义问题，需要手动填写。
-6. **脚本不会自动提交表单**，填完后请人工检查再提交。
+1. `node scripts/build-extension.js`(如 userscript 有改动)
+2. Edge/Chrome 打开 `edge://extensions` 或 `chrome://extensions`,开"开发人员模式",**加载已解压的扩展** → 选 `extension/` 目录
+3. 点工具栏 CV Auto-Fill 图标 → **上传 CV JSON 文件**(自动校验+预览)
+4. 打开 Boss/猎聘/智联任意模块的编辑页(如工作经历→编辑)
+5. 点页面右下角「自动填充简历」→ **只填当前模块**,标黄的是需手动填的
+6. **扩展不会自动提交表单**,填完人工检查再提交
 
 ## 本地测试
 
 ```bash
 cd project/cv-autofill
-python3 -m http.server 8765 &
 npm install
-node test/e2e.test.js
+python3 -m http.server 8765 &
+node test/e2e.test.js            # 基础回归
+node test/e2e-boss.test.js       # Boss 夹具
+node test/e2e-extension.test.js  # 扩展 content
+node test/e2e-popup.test.js      # popup
 ```
-
-测试会用 Playwright 打开 `test/test-form.html`，注入 userscript，验证字段是否正确填充。
 
 ## 目标平台
 
@@ -63,7 +73,7 @@ node test/e2e.test.js
 - [x] Boss 直聘编辑页选择器离线分析 + 夹具 E2E
 - [ ] **真实使用一次**：userscript 装进你浏览器的 Tampermonkey，在真实页面上验证（Boss 必须走这条路 —— 自动化实例进不去）
 - [ ] Boss 学历组合选择器（"本科 / 全日制"点选）
-- [ ] 迁移为 Chrome Manifest V3 扩展
+- [x] 迁移为 Chrome Manifest V3 扩展(popup 上传+校验,content 由 userscript 构建)
 - [ ] 支持多段工作经历和教育经历批量填充（可考虑 Hungarian 二分图匹配）
 - [ ] 简历文件上传提示（不静默上传）
 

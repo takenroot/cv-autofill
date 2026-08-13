@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 320px; padding: 16px; font: 14px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color: #1f2937; }
+    h1 { font-size: 16px; margin-bottom: 12px; }
+    .upload-btn {
+      display: block; width: 100%; padding: 10px; text-align: center;
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      cursor: pointer; font-size: 14px;
+    }
+    .upload-btn:hover { background: #1d4ed8; }
+    #file-input { display: none; }
+    .status { margin-top: 10px; padding: 8px 10px; border-radius: 6px; font-size: 13px; display: none; }
+    .status.ok { display: block; background: #ecfdf5; color: #047857; }
+    .status.err { display: block; background: #fef2f2; color: #b91c1c; }
+    .preview { margin-top: 10px; font-size: 13px; display: none; }
+    .preview.show { display: block; }
+    .preview ul { margin: 6px 0 0 18px; color: #4b5563; }
+    .clear-btn {
+      margin-top: 12px; width: 100%; padding: 6px; background: none;
+      border: 1px solid #d1d5db; border-radius: 6px; color: #6b7280; cursor: pointer; font-size: 12px;
+    }
+    .clear-btn:hover { border-color: #ef4444; color: #ef4444; }
+    .hint { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <h1>📄 CV Auto-Fill</h1>
+  <label class="upload-btn" for="file-input">上传 CV JSON 文件</label>
+  <input id="file-input" type="file" accept=".json,application/json">
+  <div id="status" class="status"></div>
+  <div id="preview" class="preview"></div>
+  <button id="clear-btn" class="clear-btn">清除已存简历</button>
+  <div class="hint">
+    用法:上传一次完整 CV → 打开任意模块的编辑页(如工作经历)→ 点页面右下角「自动填充简历」→ 只填当前模块,不会动其他部分。脚本永不自动提交。
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

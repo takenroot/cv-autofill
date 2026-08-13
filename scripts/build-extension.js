@@ -1,0 +1,62 @@
+// 从 prototype/cv-autofill.user.js 生成 extension/content/content.js
+// 引擎单一事实源在 userscript,此处只做:剥头 + 替换 UI 层(GM/prompt → chrome.storage)
+// 用法: node scripts/build-extension.js
+const fs = require('fs');
+const path = require('path');
+
+const SRC = path.join(__dirname, '../prototype/cv-autofill.user.js');
+const OUT = path.join(__dirname, '../extension/content/content.js');
+
+let src = fs.readFileSync(SRC, 'utf8');
+
+// 1. 剥掉 userscript 元数据头
+src = src.replace(/\/\/ ==UserScript==[\s\S]*?\/\/ ==\/UserScript==\s*/, '');
+
+// 2. 替换 onFillClick:GM + prompt/粘贴 → chrome.storage 读取
+const UI_START = '  async function onFillClick() {';
+const UI_END = '  function init() {';
+const startIdx = src.indexOf(UI_START);
+const endIdx = src.indexOf(UI_END);
+if (startIdx < 0 || endIdx < 0 || endIdx <= startIdx) {
+  console.error('❌ 找不到 onFillClick/init 边界,userscript 结构变了,构建脚本需要同步');
+  process.exit(1);
+}
+
+const extensionUI = `  async function onFillClick() {
+    const { cv_json } = await chrome.storage.local.get('cv_json');
+    if (!cv_json) {
+      alert('还没有简历数据。\\n请点击浏览器工具栏的 CV Auto-Fill 图标,上传 CV JSON 文件。');
+      return;
+    }
+
+    let raw;
+    try {
+      raw = JSON.parse(cv_json);
+    } catch (e) {
+      alert('存储的简历数据已损坏,请重新上传:' + e.message);
+      return;
+    }
+
+    const cv = normalizeCv(raw);
+    const report = await fillForm(cv);
+
+    const msg = \`已填充 \${report.filled.length} 个字段,\${report.unknown.length} 个字段未匹配(已标黄)。\\n详见控制台。\`;
+    alert(msg);
+  }
+
+`;
+
+src = src.slice(0, startIdx) + extensionUI + src.slice(endIdx);
+
+// 3. init 去掉 GM_registerMenuCommand
+src = src.replace(/\s*GM_registerMenuCommand\('CV Auto-Fill: 填充当前页面', onFillClick\);/, '');
+
+// 4. 加生成标记头
+const header = `// ⚠️ 本文件由 scripts/build-extension.js 自动生成,请勿手改。
+// 引擎事实源: prototype/cv-autofill.user.js
+// 生成时间标记见 git 提交。
+`;
+src = header + src;
+
+fs.writeFileSync(OUT, src);
+console.log('✅ 生成', path.relative(process.cwd(), OUT), `(${(src.length / 1024).toFixed(1)}KB)`);

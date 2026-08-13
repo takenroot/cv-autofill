@@ -2,6 +2,32 @@
 
 本项目所有重要变更记录于此。
 
+## [0.5.0] - 2026-08-13
+
+MV3 扩展落地，取代 userscript 成为主形态。动机：Boss 反爬要求执行层寄生在真实浏览器内，且用户反馈粘贴 JSON 的 UX 不可接受。
+
+### 新增
+
+- **`extension/manifest.json`**(MV3)：仅 `storage` 权限 + 三平台 host 权限，content script 自动注入
+- **popup 上传流程**(`extension/popup/`)：
+  - 文件选择器上传 CV JSON（取代粘贴）
+  - 结构化校验：JSON 语法 → profile.name → sections[].type/items，错误中文逐条报
+  - 解析预览：姓名·头衔 + 各模块条数（工作经历 × 2 等）
+  - 存 `chrome.storage.local`，一次上传全站通用
+- **`scripts/build-extension.js`**：从 userscript 生成 `extension/content/content.js` —— 引擎保持单一事实源，构建只做剥头 + UI 层替换（GM/prompt → chrome.storage）。**content.js 是生成物，勿手改**
+- 浮动按钮点击 → 读 storage → 只填当前打开模块（锚点门控）→ alert 汇报
+
+### 测试（4 套全绿）
+
+- `e2e.test.js` 本地表单回归 18/18
+- `e2e-boss.test.js` Boss 真实 DOM 夹具 5/5
+- `e2e-extension.test.js` content script 全链路：mock storage → 点真实浮动按钮 → 填充 + alert 验证
+- `e2e-popup.test.js` popup 三场景：有效 JSON 保存+预览 / 损坏 JSON 报解析失败 / 结构错误逐条报错
+
+### UX 流程（回答"全量数据 vs 单个模块"）
+
+上传一次完整 CV → 打开任意模块编辑页 → 点按钮只填当前模块，其他部分不动。永不自动提交。
+
 ## [0.4.0] - 2026-08-12
 
 Boss直聘突破：离线 DOM 分析 + 本地夹具 E2E 通过（全程未触真站反爬）。

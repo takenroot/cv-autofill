@@ -57,12 +57,40 @@ async function run() {
     alertText.includes('已填充') &&
     values.company?.includes('乾岳驭空') &&
     values.dates[0] === '2025-08';
-  if (!ok) {
-    console.log('❌ Extension content test failed');
-    process.exit(1);
-  }
-  console.log('✅ Extension content test passed');
+  console.log(ok ? '✅ Extension content test passed' : '❌ Extension content test failed');
+
+  // 场景 2:自动填充开关打开时,不点按钮也应自动填
+  const page2 = await browser.newPage();
+  await page2.goto('file://' + DOM_FILE);
+  await page2.waitForTimeout(1200);
+  await page2.evaluate((resume) => {
+    window.chrome = {
+      storage: {
+        local: {
+          get: async (key) => {
+            if (key === 'cv_json') return { cv_json: JSON.stringify(resume) };
+            if (key === 'cv_autofill_auto') return { cv_autofill_auto: true };
+            return { [key]: undefined };
+          },
+          set: async () => {},
+          remove: async () => {},
+        },
+      },
+    };
+    window.__cvAutofillHostname = 'www.zhipin.com';
+  }, RESUME);
+  page2.on('dialog', (d) => d.accept());
+  await page2.addScriptTag({ content: CONTENT_JS });
+  await page2.waitForTimeout(4500); // 等 MutationObserver debounce + 填充
+  const auto = await page2.evaluate(() => ({
+    company: document.querySelector('input[placeholder*="华品博睿"]')?.value,
+  }));
+  console.log('auto-fill company:', auto.company);
+  const ok2 = auto.company?.includes('乾岳驭空');
+  console.log(ok2 ? '✅ Auto-fill test passed' : '❌ Auto-fill test failed');
+
   await browser.close();
+  process.exit(ok && ok2 ? 0 : 1);
 }
 
 run().catch((err) => {

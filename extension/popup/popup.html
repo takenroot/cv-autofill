@@ -24,6 +24,10 @@
       border: 1px solid #d1d5db; border-radius: 6px; color: #6b7280; cursor: pointer; font-size: 12px;
     }
     .clear-btn:hover { border-color: #ef4444; color: #ef4444; }
+    .auto-toggle {
+      display: flex; align-items: center; gap: 8px; margin-top: 12px;
+      font-size: 13px; color: #374151; cursor: pointer;
+    }
     .hint { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; }
   </style>
 </head>
@@ -33,6 +37,10 @@
   <input id="file-input" type="file" accept=".json,application/json">
   <div id="status" class="status"></div>
   <div id="preview" class="preview"></div>
+  <label class="auto-toggle">
+    <input type="checkbox" id="auto-fill-toggle">
+    打开编辑页时自动填充(不用点按钮)
+  </label>
   <button id="clear-btn" class="clear-btn">清除已存简历</button>
   <div class="hint">
     用法:上传一次完整 CV → 打开任意模块的编辑页(如工作经历)→ 点页面右下角「自动填充简历」→ 只填当前模块,不会动其他部分。脚本永不自动提交。

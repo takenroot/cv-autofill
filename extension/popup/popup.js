@@ -89,9 +89,16 @@ document.getElementById('clear-btn').addEventListener('click', async () => {
   showPreview(null);
 });
 
+// 自动填充开关
+const toggleEl = document.getElementById('auto-fill-toggle');
+toggleEl.addEventListener('change', async () => {
+  await chrome.storage.local.set({ cv_autofill_auto: toggleEl.checked });
+});
+
 // 打开弹窗时展示当前已存状态
 (async () => {
-  const { cv_json } = await chrome.storage.local.get('cv_json');
+  const { cv_json, cv_autofill_auto } = await chrome.storage.local.get(['cv_json', 'cv_autofill_auto']);
+  toggleEl.checked = !!cv_autofill_auto;
   if (!cv_json) return;
   try {
     const raw = JSON.parse(cv_json);

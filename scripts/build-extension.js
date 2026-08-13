@@ -22,24 +22,29 @@ if (startIdx < 0 || endIdx < 0 || endIdx <= startIdx) {
   process.exit(1);
 }
 
-const extensionUI = `  async function onFillClick() {
+const extensionUI = `  async function loadCv() {
     const { cv_json } = await chrome.storage.local.get('cv_json');
-    if (!cv_json) {
+    if (!cv_json) return null;
+    try {
+      return normalizeCv(JSON.parse(cv_json));
+    } catch {
+      return null;
+    }
+  }
+
+  async function getAutoFillEnabled() {
+    const { cv_autofill_auto } = await chrome.storage.local.get('cv_autofill_auto');
+    return !!cv_autofill_auto;
+  }
+
+  async function onFillClick() {
+    const cv = await loadCv();
+    if (!cv) {
       alert('还没有简历数据。\\n请点击浏览器工具栏的 CV Auto-Fill 图标,上传 CV JSON 文件。');
       return;
     }
 
-    let raw;
-    try {
-      raw = JSON.parse(cv_json);
-    } catch (e) {
-      alert('存储的简历数据已损坏,请重新上传:' + e.message);
-      return;
-    }
-
-    const cv = normalizeCv(raw);
     const report = await fillForm(cv);
-
     const msg = \`已填充 \${report.filled.length} 个字段,\${report.unknown.length} 个字段未匹配(已标黄)。\\n详见控制台。\`;
     alert(msg);
   }

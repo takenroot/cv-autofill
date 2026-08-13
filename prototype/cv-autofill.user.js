@@ -769,6 +769,38 @@
     }
   }
 
+  // ===== 4b. 编辑面板自动填充监听 =====
+  // 打开编辑面板(新锚点字段出现)即自动填充,无需点按钮。
+  // loadCv/getAutoFillEnabled 由各环境 UI 层提供(userscript: GM,扩展: chrome.storage)
+  let lastAutoFill = 0;
+
+  function hasUnfilledAnchor() {
+    return Array.from(document.querySelectorAll('input[placeholder]')).some((el) => {
+      if (el.classList.contains(FILLED_CLASS)) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return false;
+      return /华品博睿|公司名称|工作单位|例如：北京大学|学校名称|院校名称|直聘网|项目名称/.test(el.placeholder || '');
+    });
+  }
+
+  function watchPanels() {
+    let timer = null;
+    const observer = new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        if (Date.now() - lastAutoFill < 10000) return; // 冷却,防止填充失败时死循环
+        if (!(await getAutoFillEnabled())) return;
+        if (!hasUnfilledAnchor()) return;
+        lastAutoFill = Date.now();
+        const cv = await loadCv();
+        if (!cv) return;
+        const report = await fillForm(cv);
+        console.log('[CV Auto-Fill] auto filled:', report.filled.length, 'fields');
+      }, 800);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   // ===== 5. UI =====
 
   function injectStyles() {
@@ -836,9 +868,24 @@
     alert(msg);
   }
 
+  async function loadCv() {
+    const json = GM_getValue('cv_json', '');
+    if (!json) return null;
+    try {
+      return normalizeCv(JSON.parse(json));
+    } catch {
+      return null;
+    }
+  }
+
+  async function getAutoFillEnabled() {
+    return !!GM_getValue('cv_autofill_auto', false);
+  }
+
   function init() {
     injectStyles();
     createButton();
+    watchPanels();
     GM_registerMenuCommand('CV Auto-Fill: 填充当前页面', onFillClick);
   }
 

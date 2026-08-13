@@ -759,6 +759,38 @@
     }
   }
 
+  // ===== 4b. 编辑面板自动填充监听 =====
+  // 打开编辑面板(新锚点字段出现)即自动填充,无需点按钮。
+  // loadCv/getAutoFillEnabled 由各环境 UI 层提供(userscript: GM,扩展: chrome.storage)
+  let lastAutoFill = 0;
+
+  function hasUnfilledAnchor() {
+    return Array.from(document.querySelectorAll('input[placeholder]')).some((el) => {
+      if (el.classList.contains(FILLED_CLASS)) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return false;
+      return /华品博睿|公司名称|工作单位|例如：北京大学|学校名称|院校名称|直聘网|项目名称/.test(el.placeholder || '');
+    });
+  }
+
+  function watchPanels() {
+    let timer = null;
+    const observer = new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        if (Date.now() - lastAutoFill < 10000) return; // 冷却,防止填充失败时死循环
+        if (!(await getAutoFillEnabled())) return;
+        if (!hasUnfilledAnchor()) return;
+        lastAutoFill = Date.now();
+        const cv = await loadCv();
+        if (!cv) return;
+        const report = await fillForm(cv);
+        console.log('[CV Auto-Fill] auto filled:', report.filled.length, 'fields');
+      }, 800);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   // ===== 5. UI =====
 
   function injectStyles() {
@@ -804,24 +836,29 @@
     document.body.appendChild(btn);
   }
 
-  async function onFillClick() {
+  async function loadCv() {
     const { cv_json } = await chrome.storage.local.get('cv_json');
-    if (!cv_json) {
+    if (!cv_json) return null;
+    try {
+      return normalizeCv(JSON.parse(cv_json));
+    } catch {
+      return null;
+    }
+  }
+
+  async function getAutoFillEnabled() {
+    const { cv_autofill_auto } = await chrome.storage.local.get('cv_autofill_auto');
+    return !!cv_autofill_auto;
+  }
+
+  async function onFillClick() {
+    const cv = await loadCv();
+    if (!cv) {
       alert('还没有简历数据。\n请点击浏览器工具栏的 CV Auto-Fill 图标,上传 CV JSON 文件。');
       return;
     }
 
-    let raw;
-    try {
-      raw = JSON.parse(cv_json);
-    } catch (e) {
-      alert('存储的简历数据已损坏,请重新上传:' + e.message);
-      return;
-    }
-
-    const cv = normalizeCv(raw);
     const report = await fillForm(cv);
-
     const msg = `已填充 ${report.filled.length} 个字段,${report.unknown.length} 个字段未匹配(已标黄)。\n详见控制台。`;
     alert(msg);
   }
@@ -829,6 +866,7 @@
   function init() {
     injectStyles();
     createButton();
+    watchPanels();
   }
 
   if (document.readyState === 'loading') {

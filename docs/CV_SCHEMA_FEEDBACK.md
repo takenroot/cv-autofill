@@ -112,10 +112,56 @@ cv-autofill 填充时会把"标黄未匹配"的字段记录下来。建议定期
 
 猎聘有"英文简历"tab。如果 cv 项目计划支持英文版 data.json,建议 sections 结构不变、仅内容翻译,填充引擎无需改动。
 
-## 三、优先级建议
+## 三、字段评分与采纳建议(2026-08-14 全量重评)
 
-1. **P0**:`experience[].achievements`(双 textarea 是 Boss/猎聘的硬结构,当前必有一个框填不上)
-2. **P1**:`expectSalary`、`education[].degreeType`(都是必填选择器,缺了就只能留黄)
-3. **P1**:`experience[].isIntern`(checkbox 误判比不填更糟)
-4. **P2**:industry / department / role / link / thesis / wechat(锦上添花)
-5. **P2**:构建时校验、缺口反馈环(机制建设)
+> 评分维度:平台覆盖面、必填/选填、CV 数据可得性、维护成本。5=必加,4=建议加,3=可加,≤2=暂不加(填充时留黄兜底)。
+> 全量字段盘点见 [PLATFORM_FIELDS.md](PLATFORM_FIELDS.md),机器可读版见 `schema/cv-superset.schema.json`。
+
+### 建议加(4-5 分)
+
+| 字段 | 分 | 理由 |
+|---|---|---|
+| `experience[].achievements` | **5** | Boss 必填独立框(1000字)+猎聘合并框;当前 highlights 双角色,必有一个框填不上。P0 |
+| `profile.expectSalary {low,high,months}` | **5** | 猎聘+智联必填,三框联动,不补就只能留黄 |
+| `education[].degreeType` | **4** | Boss"本科/全日制"组合选择器必填;固定枚举,维护成本一行 |
+| `experience[].isIntern` | **4** | 猎聘+智联 checkbox;boolean,且能防"误勾比不填更糟" |
+| `education[].campus` 拓宽口径 | **4** | Boss+猎聘都要"在校经历"(职务/荣誉/活动/课程);现有字段改口径,零新字段成本 |
+| `languages[]`(整段新增) | **4** | 三平台都有该模块;⚠️ 两平台字段模型不同(猎聘:熟练程度+等级;智联:听说+读写),schema 取并集 |
+| `profile.expectJobs[]`(简化版) | **4** | 三平台均多条目(职位+性质+薪资+城市)。建议 CV 先只支持**单条目**(title/jobType/salary/cities),复用现有 `title`,避免重结构 |
+
+### 可加(3 分)——成本低、价值中等
+
+| 字段 | 分 | 理由 |
+|---|---|---|
+| `experience[].industry` | 3 | 仅 Boss,但必填下拉且值域固定("互联网"等),一行搞定 |
+| `education[].isUnified` | 3 | 仅猎聘 checkbox;boolean 成本极低 |
+| `education[].overseasEdu` | 3 | 仅智联 checkbox;同上 |
+| `projects[].role` | 3 | 仅 Boss 选填;但几乎每段项目都有角色,数据现成 |
+| `projects[].link` | 3 | 仅 Boss 选填;GitHub 链接现成 |
+| `profile.wechat` | 3 | 仅猎聘选填;一行成本 |
+| `profile.firstWorkDate` | 3 | 智联必填;虽可由最早工作经历推导,显式存一个更稳 |
+
+### 暂不加(≤2 分)——留黄兜底即可
+
+| 字段 | 分 | 理由 |
+|---|---|---|
+| `profile.currentSalary` | 2 | 两平台但均选填;**敏感数据**,写进 CV JSON 泄露面变大 |
+| `projects[].achievements` | 2 | 仅 Boss 选填;与 highlights 重叠度高 |
+| `experience[].department` | 2 | 仅 Boss 选填;价值低 |
+| `experience[].skillTags` | 2 | 仅 Boss 选填;与 `projects[].tags`/skills 重叠 |
+| `education[].thesisTitle`/`thesis` | 2 | 仅 Boss 选填;应届生向字段,对已工作数年者边际价值低 |
+| `profile.expectIndustry` | 2 | 仅猎聘;被 `expectJobs[].industries` 覆盖,不单列 |
+| `profile.expectPreference` | 2 | 仅智联选填,语义模糊 |
+| `profile.politicalStatus` | 2 | 仅猎聘选填;适用面窄 |
+| `training[]`(整段) | 2 | 仅智联;有培训经历再补不迟 |
+
+### 不收录(平台设置,非简历数据)
+
+猎聘"对该公司屏蔽简历"/"显示先生女士"/"薪资保密"checkbox、智联"国外"checkbox、头像/附件 file 上传 —— 这些是账号隐私设置,不属于 CV 数据。
+
+### 落地顺序
+
+1. **P0**:`experience[].achievements` + `expectSalary` —— 不加就有必填框永远填不上
+2. **P1**:degreeType、isIntern、campus 拓宽、languages[]、expectJobs(单条目)
+3. **P2**:3 分字段按需批量补
+4. ≤2 分字段不进 CV schema,填充引擎继续留黄

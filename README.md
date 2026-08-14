@@ -14,6 +14,12 @@ project/cv-autofill/
 │   └── cv-autofill.user.js   # 引擎单一事实源(Tampermonkey 原型)
 ├── scripts/
 │   └── build-extension.js    # 从 userscript 生成 content.js
+├── schema/
+│   └── cv-superset.schema.json # 三平台字段超集(JSON Schema,含 x-platforms 元数据)
+├── docs/
+│   ├── PLATFORM_FIELDS.md    # 字段×平台矩阵(命名对照见 cv 项目 SCHEMA_NAMING.md)
+│   ├── CV_SCHEMA_FEEDBACK.md # CV schema 缺口与优先级建议
+│   └── STAGE_SUMMARY.md      # 阶段性总结
 ├── test/
 │   ├── test-form.html        # 本地回归测试表单
 │   ├── e2e.test.js           # 基础 E2E

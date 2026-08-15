@@ -1,5 +1,7 @@
 // 从 schema/cv-superset.schema.json 生成 schema/fields.json
-// fields.json 是 CV 项目的唯一上游接口(点路径 key + platforms + tier + status + 版本戳)
+// fields.json 是下游项目(如 CV)的唯一上游接口:点路径 key + platforms + tier + 版本戳
+// 本项目只维护平台事实(字段存不存在/几个平台要/评分分层),不维护下游实现状态——
+// "下游是否已吸收某字段"由下游自己 diff fields.json 得出,接口里不放 status,永不滞后
 // 规则: fields.json 是生成物,从不手改;schema 变了跑一遍本脚本,git diff 即变更审查
 // 用法: node scripts/build-fields.js
 const fs = require('fs');
@@ -20,21 +22,16 @@ const SECTION_DEFS = {
   summary: 'summaryItem',
 };
 
-// x-status → fields.json status。merged = 已并入其他字段(历史,不是候选),不输出
-const STATUS_MAP = { current: 'current', proposed: 'proposed' };
-
 function buildFields(schema) {
   const fields = {};
 
   const put = (dotKey, def) => {
-    const status = STATUS_MAP[def['x-status']];
     const platforms = def['x-platforms'];
-    // x-platforms: [] = CV 自有字段(如 timeline),平台无此字段,不进 fields.json(归 CV 侧白名单管)
-    if (!status || !Array.isArray(platforms) || platforms.length === 0) return;
+    // x-platforms: [] = 平台无此字段(纯下游自有,如 timeline),不进 fields.json
+    if (!Array.isArray(platforms) || platforms.length === 0) return;
     fields[dotKey] = {
       platforms,
       tier: def['x-tier'] || 'longtail',
-      status,
     };
   };
 

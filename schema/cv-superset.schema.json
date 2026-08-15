@@ -3,7 +3,7 @@
   "$id": "cv-superset.schema.json",
   "version": "2026-08-15",
   "title": "CV 数据超集 schema(Boss/猎聘/智联三平台字段并集)",
-  "comment": "命名以 cv 项目 docs/SCHEMA_NAMING.md 为准。x-platforms=该字段在哪些平台出现;x-tier=core(三平台必填)/common(≥2平台)/longtail(单平台);x-status=current(CV已有)/proposed(待新增)。全部 proposed 字段均为可选,不破坏现有 data.json。文档表: docs/PLATFORM_FIELDS.md 命名规则: schema key 一律英文 camelCase,中文只属于平台 label/UI 展示层;老 key 迁移期 adapter 双读兼容.",
+  "comment": "本平台字段事实源:x-platforms=字段在哪些平台出现;x-tier=评分分层(core 三平台必填/common ≥2 平台/longtail 单平台)。不记录任何下游项目的实现状态——某字段是否被吸收,由下游自己 diff fields.json 得出。文档表: docs/PLATFORM_FIELDS.md;命名规则: key 一律英文 camelCase,中文只属于平台 label。",
   "type": "object",
   "required": [
     "profile",
@@ -23,8 +23,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "phone": {
           "type": "string",
@@ -33,8 +32,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "email": {
           "type": "string",
@@ -43,8 +41,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "title": {
           "type": "string",
@@ -53,8 +50,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "experience": {
           "type": "string",
@@ -64,7 +60,6 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "工作年限,如 '5年'"
         },
         "gender": {
@@ -74,8 +69,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "longtail",
-          "x-status": "current"
+          "x-tier": "longtail"
         },
         "birthDate": {
           "type": "string",
@@ -84,8 +78,7 @@
             "boss",
             "liepin"
           ],
-          "x-tier": "longtail",
-          "x-status": "current"
+          "x-tier": "longtail"
         },
         "github": {
           "type": "string",
@@ -93,8 +86,7 @@
             "boss",
             "liepin"
           ],
-          "x-tier": "longtail",
-          "x-status": "current"
+          "x-tier": "longtail"
         },
         "avatar": {
           "type": "string",
@@ -104,13 +96,11 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "file 上传,引擎永不自动传;导出 JSON 时清空"
         },
         "timeline": {
           "type": "string",
           "x-platforms": [],
-          "x-status": "current",
           "comment": "CV 自有字段,平台无"
         },
         "expectSalary": {
@@ -120,8 +110,7 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "merged",
-          "comment": "三框联动,单位 K。2026-08 CV 侧已删, 并入 expectJobs[].salary (months 无去向)",
+          "comment": "期望薪资三框联动(低/高/月数)。⚠️ 单位分歧:猎聘是 K,智联选项N千是元/月",
           "properties": {
             "low": {
               "type": "number"
@@ -150,16 +139,14 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "merged",
-          "comment": "2026-08 CV 侧已删, 并入 expectJobs[].cities"
+          "comment": "期望城市多选;也常作为 expectJobs 条目内子字段出现"
         },
         "expectIndustry": {
           "type": "string",
           "x-platforms": [
             "liepin"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "expectJobs": {
           "type": "array",
@@ -169,7 +156,6 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "期望职位多条目结构。⚠️ 单位分歧:猎聘薪资是 K,智联选项'N千'是元/月。智联上限:职位≤5/行业≤3/城市≤5。Boss 条目含 面议 选项",
           "items": {
             "type": "object",
@@ -215,7 +201,6 @@
             "zhaopin"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "求职偏好(智联)"
         },
         "wechat": {
@@ -223,8 +208,7 @@
           "x-platforms": [
             "liepin"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "politicalStatus": {
           "type": "string",
@@ -232,7 +216,6 @@
             "liepin"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "政治面貌"
         },
         "currentSalary": {
@@ -242,7 +225,6 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "当前薪资:猎聘 nowSalary+nowSalaryMonths+保密checkbox;智联单框",
           "properties": {
             "salary": {
@@ -265,7 +247,6 @@
             "zhaopin"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "参加工作时间;profile.experience('5年')是它的派生值"
         },
         "location": {
@@ -276,8 +257,7 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
-          "comment": "原中文 key「所在地」2026-08 英文化;平台别名:现居地/居住地/所在城市"
+          "comment": "平台别名:现居地/居住地/所在城市"
         },
         "jobStatus": {
           "type": "string",
@@ -286,8 +266,7 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "current",
-          "comment": "原中文 key「求职状态」2026-08 英文化"
+          "comment": "求职状态 select"
         }
       }
     },
@@ -335,8 +314,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "position": {
           "type": "string",
@@ -345,8 +323,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "period": {
           "type": "string",
@@ -356,7 +333,6 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "字符串 '2023.09 - 2025.07'/'至今',引擎 splitPeriod 拆双框"
         },
         "summary": {
@@ -367,7 +343,6 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "平台别名:工作内容/职责描述/工作简介"
         },
         "achievements": {
@@ -380,7 +355,6 @@
             "liepin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "原 highlights + P0 工作业绩独立框, 2026-08 合并为 canonical (adapter 双读老 key)"
         },
         "industry": {
@@ -388,16 +362,14 @@
           "x-platforms": [
             "boss"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "department": {
           "type": "string",
           "x-platforms": [
             "boss"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "isIntern": {
           "type": "boolean",
@@ -406,7 +378,6 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "误勾比不填更糟,引擎只读不猜"
         },
         "currentSalary": {
@@ -416,7 +387,6 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "段级当前薪资(选填);profile 级同名字段优先",
           "properties": {
             "salary": {
@@ -435,8 +405,7 @@
           "x-platforms": [
             "boss"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         }
       }
     },
@@ -455,8 +424,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "major": {
           "type": "string",
@@ -465,8 +433,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "degree": {
           "type": "string",
@@ -475,8 +442,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "degreeType": {
           "type": "string",
@@ -490,7 +456,6 @@
             "boss"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "P1:Boss 学历是 本科/全日制 组合选择器"
         },
         "period": {
@@ -500,8 +465,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "courses": {
           "type": "string",
@@ -510,8 +474,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "longtail",
-          "x-status": "current"
+          "x-tier": "longtail"
         },
         "campus": {
           "type": "string",
@@ -520,7 +483,6 @@
             "liepin"
           ],
           "x-tier": "common",
-          "x-status": "current",
           "comment": "⚠️ 平台口径更宽(职务/荣誉/活动/课程);猎聘字段名就叫 experience"
         },
         "thesisTitle": {
@@ -529,7 +491,6 @@
             "boss"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "毕设/论文题目(Boss 与描述是两个框)"
         },
         "thesis": {
@@ -538,7 +499,6 @@
             "boss"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "毕设/论文描述(600 字)"
         },
         "isUnified": {
@@ -546,8 +506,7 @@
           "x-platforms": [
             "liepin"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "overseasEdu": {
           "type": "boolean",
@@ -555,7 +514,6 @@
             "zhaopin"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "海外学习经历 checkbox"
         },
         "_periodNote": {
@@ -577,8 +535,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "period": {
           "type": "string",
@@ -587,8 +544,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "tags": {
           "type": "array",
@@ -601,7 +557,6 @@
             "zhaopin"
           ],
           "x-tier": "longtail",
-          "x-status": "current",
           "comment": "⚠️ 平台叫 技术栈/技能标签,从不叫 tags"
         },
         "summary": {
@@ -611,8 +566,7 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core",
-          "x-status": "current"
+          "x-tier": "core"
         },
         "achievements": {
           "type": "array",
@@ -624,24 +578,21 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "common",
-          "x-status": "current"
+          "x-tier": "common"
         },
         "role": {
           "type": "string",
           "x-platforms": [
             "boss"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "link": {
           "type": "string",
           "x-platforms": [
             "boss"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         }
       },
       "not": {
@@ -665,7 +616,6 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "证书名称/资格证书"
         },
         "issuer": {
@@ -673,8 +623,7 @@
           "x-platforms": [
             "liepin"
           ],
-          "x-tier": "longtail",
-          "x-status": "current"
+          "x-tier": "longtail"
         },
         "period": {
           "type": "string",
@@ -683,7 +632,6 @@
             "liepin"
           ],
           "x-tier": "longtail",
-          "x-status": "current",
           "comment": "获得时间"
         }
       }
@@ -693,8 +641,7 @@
       "required": [
         "name"
       ],
-      "x-status": "proposed",
-      "comment": "整段新增:CV 当前无 languages section。⚠️ 命名分歧:猎聘=语言+熟练程度(proficiency)+等级(level);智联=语种(name)+听说(listeningSpeaking)+读写(readingWriting)。超集取并集,按平台填子集。智联语种选项:英语/汉语/日语/法语/德语/俄语/韩语(朝鲜语)/西班牙语…",
+      "comment": "语言能力。⚠️ 平台间命名分歧:猎聘=语言+熟练程度(proficiency)+等级(level);智联=语种(name)+听说(listeningSpeaking)+读写(readingWriting)。超集取并集,按平台填子集。智联语种选项:英语/汉语/日语/法语/德语/俄语/韩语(朝鲜语)/西班牙语…",
       "properties": {
         "name": {
           "type": "string",
@@ -704,7 +651,6 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "语种,如 英语"
         },
         "proficiency": {
@@ -713,7 +659,6 @@
             "liepin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "熟练程度:一般/良好/熟练/精通"
         },
         "level": {
@@ -722,7 +667,6 @@
             "liepin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "语言等级:如 CET-6"
         },
         "listeningSpeaking": {
@@ -731,7 +675,6 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "听说能力(智联拆分)"
         },
         "readingWriting": {
@@ -740,7 +683,6 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
           "comment": "读写能力(智联拆分)"
         }
       }
@@ -751,7 +693,6 @@
         "institution",
         "course"
       ],
-      "x-status": "proposed",
       "comment": "整段新增:培训经历。智联实测:培训机构(必填)+培训课程(必填)+培训时间(双date+至今)",
       "properties": {
         "institution": {
@@ -759,16 +700,14 @@
           "x-platforms": [
             "zhaopin"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "course": {
           "type": "string",
           "x-platforms": [
             "zhaopin"
           ],
-          "x-tier": "longtail",
-          "x-status": "proposed"
+          "x-tier": "longtail"
         },
         "period": {
           "type": "string",
@@ -776,7 +715,6 @@
             "zhaopin"
           ],
           "x-tier": "longtail",
-          "x-status": "proposed",
           "comment": "支持至今"
         }
       }
@@ -795,7 +733,6 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "技能名称/技能关键词(猎聘 labels 模块)"
         },
         "detail": {
@@ -806,7 +743,6 @@
             "zhaopin"
           ],
           "x-tier": "longtail",
-          "x-status": "current",
           "comment": "掌握程度/技能描述"
         }
       }
@@ -826,7 +762,6 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "x-status": "current",
           "comment": "每行一条"
         }
       }

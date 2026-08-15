@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### 变更
+
+- **fields.json 接口去下游耦合(定位纠偏)**:删除 status 字段与 schema 全部 `x-status`(66 处)。"下游项目是否已吸收某字段"是下游侧知识,写进上游接口必然滞后(CV 已实现的 expectJobs/language.* 还标 proposed 即为例证)。现在 fields.json 只含平台事实(platforms + tier),吸收状态由下游自己 diff 得出,永不滞后。expectSalary/expectCities 作为平台事实回归字段全集(62 个字段)。
+- **docs 去下游评估**:PLATFORM_FIELDS.md 删除"CV 状态"列与相关措辞(矩阵回归纯平台事实);CV_SCHEMA_FEEDBACK.md 加范围声明转为打分快照(评分是我们的,实现状态不跟踪)。
+
 ### 新增
 
 - **`schema/fields.json` + `scripts/build-fields.js`**:CV 项目字段治理方案的上游接口。从 cv-superset.schema.json 拍平生成点路径字段全集(key + platforms + tier + status + version),CV 侧 vendor 拷贝即用,取代"手工转换"。状态映射 current/proposed;`merged`(已并入他字段)与 `x-platforms: []`(CV 自有)不输出。

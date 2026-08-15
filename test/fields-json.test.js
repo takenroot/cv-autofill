@@ -35,13 +35,13 @@ for (const key of Object.keys(fields)) {
   }
 }
 
-// status 只许两态(current/proposed),merged 等历史态不进 fields.json
+// tier 只许三态(core/common/longtail)——这是本项目对字段的唯一判断,实现状态不归我们管
 for (const [key, def] of Object.entries(fields)) {
-  if (!['current', 'proposed'].includes(def.status)) {
+  if (!['core', 'common', 'longtail'].includes(def.tier)) {
     failed = true;
-    console.error(`❌ ${key} status 非法: ${def.status}`);
+    console.error(`❌ ${key} tier 非法: ${def.tier}`);
   }
 }
 
 if (failed) process.exit(1);
-console.log(`✅ fields.json 与 schema 同步,${Object.keys(fields).length} 个字段,命名/状态规则全过`);
+console.log(`✅ fields.json 与 schema 同步,${Object.keys(fields).length} 个字段,命名/分层规则全过`);

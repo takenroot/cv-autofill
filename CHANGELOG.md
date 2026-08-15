@@ -2,6 +2,13 @@
 
 本项目所有重要变更记录于此。
 
+## [Unreleased]
+
+### 变更
+
+- **schema key 全量英文化**: `所在地`→`location`、`求职状态`→`jobStatus`(cv-superset.schema.json + PLATFORM_FIELDS.md). adapter(content.js / cv-autofill.user.js)迁移期双读中文老 key 兜底. 命名规则确立: schema key 一律英文 camelCase, 中文只属于平台 label/UI 展示层.
+- **experience/projects `highlights`→`achievements`**: 对齐 CV canonical (CV 侧早已改名, adapter 还在读 highlights → 真实数据工作业绩丢失). schema 里原 highlights 块与 P0 提议的 achievements 块合并为单个 current/core 块; adapter + e2e 测试迁移期双读老 key 兜底.
+
 ## [0.5.0] - 2026-08-13
 
 MV3 扩展落地，取代 userscript 成为主形态。动机：Boss 反爬要求执行层寄生在真实浏览器内，且用户反馈粘贴 JSON 的 UX 不可接受。

@@ -79,7 +79,7 @@ async function run() {
     genderMale: cv.profile.gender === '男',
     genderFemale: cv.profile.gender === '女',
     birthday: cv.profile.birthDate,
-    city: cv.profile['所在地'],
+    city: cv.profile.location || cv.profile['所在地'],
     workYears: '5',
     expectPosition: cv.profile.title,
     githubUrl: cv.profile.github,
@@ -87,7 +87,7 @@ async function run() {
     company: cv.sections.find((s) => s.type === 'experience')?.items[0]?.company,
     position: cv.sections.find((s) => s.type === 'experience')?.items[0]?.position,
     workPeriod: cv.sections.find((s) => s.type === 'experience')?.items[0]?.period,
-    workDesc: cv.sections.find((s) => s.type === 'experience')?.items[0]?.highlights.join('\n'),
+    workDesc: ((cv.sections.find((s) => s.type === 'experience')?.items[0]?.achievements) || (cv.sections.find((s) => s.type === 'experience')?.items[0]?.highlights) || []).join('\n'), // 双读: CV 已改名 achievements
     school: cv.sections.find((s) => s.type === 'education')?.items[0]?.school,
     major: cv.sections.find((s) => s.type === 'education')?.items[0]?.major,
     degree: '2',

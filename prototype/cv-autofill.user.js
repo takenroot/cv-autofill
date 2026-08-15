@@ -37,11 +37,11 @@
       title: profile.title || '',
       email: profile.email || '',
       phone: profile.phone || '',
-      location: profile['所在地'] || '',
+      location: profile.location || profile['所在地'] || '', // 迁移期双读: 中文老 key 兜底
       gender: profile.gender || '',
       birthDate: profile.birthDate || '',
       experienceYears: profile.experience || '',
-      jobStatus: profile['求职状态'] || '',
+      jobStatus: profile.jobStatus || profile['求职状态'] || '', // 迁移期双读: 中文老 key 兜底
       github: profile.github || '',
       website: profile.website || '',
       summary: getSection('summary').join('\n'),
@@ -50,7 +50,7 @@
         position: i.position || '',
         period: i.period || '',
         summary: i.summary || '',
-        highlights: Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights || '',
+        highlights: (Array.isArray(i.achievements) ? i.achievements.join('\n') : i.achievements) || (Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights) || '', // 迁移期双读: highlights 老 key 兜底 (CV 已改名 achievements)
       })),
       education: getSection('education').map((i) => ({
         school: i.school || '',
@@ -62,7 +62,7 @@
         name: i.name || '',
         period: i.period || '',
         summary: i.summary || '',
-        highlights: Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights || '',
+        highlights: (Array.isArray(i.achievements) ? i.achievements.join('\n') : i.achievements) || (Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights) || '', // 迁移期双读: highlights 老 key 兜底 (CV 已改名 achievements)
       })),
       skills: getSection('skills').map((i) => ({
         name: i.name || '',

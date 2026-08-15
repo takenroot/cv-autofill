@@ -1,5 +1,7 @@
 # 招聘平台字段超集(字段 × 平台矩阵)
 
+> **命名规则(2026-08 起)**: schema key 一律英文 camelCase; 中文只属于平台 label / UI 展示层, 不进数据契约. 新增字段先查三平台 label, 取语义对应的英文 camelCase; 老 key 迁移期 adapter 双读兼容.
+
 > 与 cv 项目 [SCHEMA_NAMING.md](../../cv/docs/SCHEMA_NAMING.md) 互补:
 > 那份是"CV 字段 ↔ 平台输入框"的命名对照,这份是**全量字段盘点** —— 每个平台有哪些字段、是否必填、输入类型、CV 覆盖状态。
 > 命名以 cv 项目为准(canonical),平台叫法列为别名。同义不同名的坑见各表 ⚠️ 行。
@@ -15,8 +17,7 @@
 | `position` | 职位名称 | ✅ | ✅ | ✅ | text/select | 有 |
 | `period` | 在职时间/起止时间 | ✅ | ✅ | ✅ | 双 date | 有(字符串,需 splitPeriod) |
 | `summary` | 工作内容/职责描述/工作简介 | ✅ | ✅ | ✅ | textarea | 有 |
-| `highlights` | 工作业绩/业绩成果 | ✅(独立框) | ○(合并框) | — | textarea | ⚠️ 一份字段承担两个角色 |
-| `achievements` | 工作业绩 | ✅ | ○ | — | textarea | ❌ 提议新增(P0) |
+| `achievements` | 工作业绩/业绩成果 | ✅(独立框) | ○(合并框) | — | textarea | ✅ 2026-08 原 highlights 与 P0 achievements 合并为此名 (adapter 双读老 key) |
 | `industry` | 所属行业 | ✅ | — | — | select | ❌ |
 | `department` | 部门 | ○ | — | — | text | ❌ |
 | `isIntern` | 是否实习 | — | ○ | ○ | checkbox | ❌ |
@@ -51,7 +52,7 @@
 | `period` | 项目时间 | ✅ | ✅ | ✅ | 双 date | 有 |
 | `tags` | ⚠️ 技术栈/技能标签(平台从不叫 tags) | ○ | ○ | ○ | text/标签 | 有 |
 | `summary` | 项目描述/项目介绍 | ✅ | ✅ | ✅ | textarea | 有 |
-| `highlights` | 项目亮点/项目职责 | ○ | ○ | ○ | textarea | 有 |
+| `achievements` | 项目亮点/项目职责 | ○ | ○ | ○ | textarea | 有 (原 highlights, 2026-08 改名) |
 | `role` | 担任角色 | ○ | — | — | text | ❌ |
 | `link` | 项目链接 | ○ | — | — | url | ❌ |
 | `achievements` | 项目业绩 | ○ | — | — | textarea | ❌ |
@@ -86,10 +87,10 @@
 | `name` | 姓名 | ✅ | ✅ | ✅ | text | 有 |
 | `phone` | 手机号/联系电话 | ✅ | ✅ | ✅ | text | 有 |
 | `email` | 邮箱 | ✅ | ✅ | ✅ | text | 有 |
-| `所在地` | 现居地/居住地/所在城市(⚠️ 中文 key) | ✅ | ✅ | ✅ | select | 有 |
+| `location` | 现居地/居住地/所在城市 | ✅ | ✅ | ✅ | select | 有 |
 | `title` | 期望岗位/求职意向 | ✅ | ✅ | ✅ | text | 有 |
 | `experience` | 工作年限 | ✅ | ✅ | ✅ | select | 有 |
-| `求职状态` | 求职状态(⚠️ 中文 key) | ✅ | — | ✅ | select | 有 |
+| `jobStatus` | 求职状态 | ✅ | — | ✅ | select | 有 |
 | `gender` | 性别 | ○ | ○ | ○ | select | 有 |
 | `birthDate` | 出生日期 | ○ | ○ | — | date | 有 |
 | `github` | GitHub/个人主页 | ○ | ○ | — | url | 有 |
@@ -109,8 +110,8 @@
 
 ## 分层结论
 
-- **核心公共**(三平台全要,CV 必须稳):company/position/period/summary/highlights、school/major/degree、name/period/summary(projects)、skills、自我评价、name/phone/email/所在地/title
-- **多数平台**(≥2 平台要,强烈建议补):expectSalary、isIntern、achievements(工作)、campus(拓宽)、currentSalary、expectCities
+- **核心公共**(三平台全要,CV 必须稳):company/position/period/summary/achievements、school/major/degree、name/period/summary(projects)、skills、自我评价、name/phone/email/location/title
+- **多数平台**(≥2 平台要,强烈建议补):expectSalary、isIntern、campus(拓宽)、currentSalary、expectCities
 - **长尾独有**(单平台,可选,标黄兜底):degreeType/industry/department/skillTags/thesisTitle/thesis/isUnified/overseasEdu/role/link/expectIndustry/wechat/politicalStatus/firstWorkDate/birthDate/github
 - **整段缺失**:languages[](三平台都有,但猎聘=熟练程度+等级、智联=听说+读写,字段模型不同);training[](培训经历,智联:机构+课程+时间)
 
@@ -120,6 +121,6 @@
 
 1. `tags` ↔ 技术栈/技能标签 —— 平台从不叫 tags
 2. `campus` ↔ 校园经历/在校经历 —— 平台口径更宽
-3. `highlights` ↔ 工作内容补充 + 工作业绩 —— 一份字段两个去向
-4. `所在地` / `求职状态` 是中文 key,其余是英文
+3. ~~`highlights` ↔ 工作内容补充 + 工作业绩~~ → 2026-08 已改名 `achievements` (原 highlights 与提议的 achievements 合并)
+4. ~~`所在地` / `求职状态` 是中文 key~~ → 2026-08 已英文化为 `location` / `jobStatus`(adapter 迁移期双读中文老 key)
 5. 平台"工作业绩"与"工作内容"是两个框,不是同一个东西的两种叫法

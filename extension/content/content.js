@@ -786,6 +786,7 @@
         if (!cv) return;
         const report = await fillForm(cv);
         console.log('[CV Auto-Fill] auto filled:', report.filled.length, 'fields');
+        showReportPanel(report);
       }, 800);
     });
     observer.observe(document.body, { childList: true, subtree: true });
@@ -823,8 +824,91 @@
       #cv-autofill-btn:hover {
         background: #1d4ed8;
       }
+      #cv-autofill-report {
+        position: fixed;
+        bottom: 76px;
+        right: 24px;
+        z-index: 999999;
+        width: 340px;
+        max-height: 65vh;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+        font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+        color: #1f2937;
+        overflow: hidden;
+      }
+      #cv-autofill-report .cvr-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        background: #2563eb;
+        color: #fff;
+        font-weight: 600;
+      }
+      #cv-autofill-report .cvr-close {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 18px;
+        cursor: pointer;
+        padding: 0 4px;
+      }
+      #cv-autofill-report .cvr-body {
+        padding: 10px 14px;
+        overflow-y: auto;
+      }
+      #cv-autofill-report .cvr-sec { margin-bottom: 10px; }
+      #cv-autofill-report .cvr-sec ul { margin: 4px 0 0 18px; color: #4b5563; }
+      #cv-autofill-report .cvr-ok { color: #047857; }
+      #cv-autofill-report .cvr-warn { color: #b45309; }
+      #cv-autofill-report .cvr-foot {
+        border-top: 1px solid #e5e7eb;
+        padding-top: 8px;
+        color: #9ca3af;
+        font-size: 12px;
+      }
     `;
     document.head.appendChild(style);
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // 页面内填充报告浮层:Boss 杀 DevTools,console 明细看不到,报告必须在页面里
+  function showReportPanel(report) {
+    document.getElementById('cv-autofill-report')?.remove();
+
+    const filledItems = report.filled.map((f) => `<li><b>${escHtml(f.key)}</b> = ${escHtml(f.value)}</li>`).join('');
+    const skippedItems = report.skipped.map((s) => `<li><b>${escHtml(s.key)}</b>(${escHtml(s.reason)})</li>`).join('');
+    const unknownItems = report.unknown.map((u) => `<li><b>${escHtml(u.key)}</b> = ${escHtml(u.value)}</li>`).join('');
+
+    // 被标黄的页面字段 = 需要人工处理(空着的必填/自定义问题/没匹配上的)
+    const manualLabels = new Set();
+    document.querySelectorAll('.' + HIGHLIGHT_CLASS).forEach((el) => {
+      const label = (getFieldText(el) || el.placeholder || el.name || el.id || el.type || '?')
+        .trim().replace(/\s+/g, ' ').slice(0, 30);
+      if (label) manualLabels.add(label);
+    });
+    const manualItems = [...manualLabels].slice(0, 15).map((t) => `<li>${escHtml(t)}</li>`).join('');
+
+    const panel = document.createElement('div');
+    panel.id = 'cv-autofill-report';
+    panel.innerHTML = `
+      <div class="cvr-head"><span>📋 填充报告</span><button class="cvr-close" title="关闭">×</button></div>
+      <div class="cvr-body">
+        <div class="cvr-sec cvr-ok">✅ 已填充 ${report.filled.length} 项<ul>${filledItems}</ul></div>
+        ${manualLabels.size ? `<div class="cvr-sec cvr-warn">🟡 需你手动处理 ${manualLabels.size} 处(页面已标黄)<ul>${manualItems}</ul></div>` : ''}
+        ${report.skipped.length ? `<div class="cvr-sec cvr-warn">⚠️ 匹配到但填入失败 ${report.skipped.length} 项<ul>${skippedItems}</ul></div>` : ''}
+        ${report.unknown.length ? `<div class="cvr-sec">ℹ️ CV 有数据但本页没有对应框 ${report.unknown.length} 项<ul>${unknownItems}</ul></div>` : ''}
+        <div class="cvr-foot">检查无误后请手动点保存 —— 扩展永远不会自动提交</div>
+      </div>`;
+    panel.querySelector('.cvr-close').addEventListener('click', () => panel.remove());
+    document.body.appendChild(panel);
   }
 
   function createButton() {
@@ -859,8 +943,7 @@
     }
 
     const report = await fillForm(cv);
-    const msg = `已填充 ${report.filled.length} 个字段,${report.unknown.length} 个字段未匹配(已标黄)。\n详见控制台。`;
-    alert(msg);
+    showReportPanel(report);
   }
 
   function init() {

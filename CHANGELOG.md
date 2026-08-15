@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### 新增
+
+- **页面内填充报告浮层**(`#cv-autofill-report`):填充结束后在页面右下角列出 已填字段/需手动处理(标黄)项/填入失败项/CV 有数据但页面无框项,替代 alert + console 明细。动机:Boss 开 DevTools 即杀标签页,console 报告在主力平台上不可见。按钮填充与自动填充两条路径都展示。
+
+### 修复
+
+- **e2e-extension 自动填充场景空转**:Boss 夹具自带已保存数据,锚点门控正确跳过 → 测试此前一直空转假通过。现在先清空夹具字段 + 注入后人为触发 DOM 变动,自动填充路径首次被真实测试。
+
 ### 变更
 
 - **schema key 全量英文化**: `所在地`→`location`、`求职状态`→`jobStatus`(cv-superset.schema.json + PLATFORM_FIELDS.md). adapter(content.js / cv-autofill.user.js)迁移期双读中文老 key 兜底. 命名规则确立: schema key 一律英文 camelCase, 中文只属于平台 label/UI 展示层.

@@ -32,12 +32,6 @@ async function run() {
     window.__cvAutofillHostname = 'www.zhipin.com';
   }, RESUME);
 
-  let alertText = '';
-  page.on('dialog', async (d) => {
-    alertText = d.message();
-    await d.accept();
-  });
-
   await page.addScriptTag({ content: CONTENT_JS });
   await page.waitForTimeout(500);
 
@@ -50,11 +44,18 @@ async function run() {
     dates: Array.from(document.querySelectorAll('input[placeholder="选择在职时间"]')).map((e) => e.value),
   }));
 
-  console.log('alert:', alertText);
+  // 报告浮层(替代 alert,Boss 杀 DevTools 后页面内唯一可见报告)
+  const panel = await page.evaluate(() => {
+    const el = document.getElementById('cv-autofill-report');
+    return el ? el.innerText : null;
+  });
+
+  console.log('panel:', panel ? panel.slice(0, 120).replace(/\n/g, ' | ') : '(missing)');
   console.log('values:', JSON.stringify(values));
 
   const ok =
-    alertText.includes('已填充') &&
+    panel?.includes('已填充') &&
+    panel?.includes('手动处理') &&
     values.company?.includes('乾岳驭空') &&
     values.dates[0] === '2025-08';
   console.log(ok ? '✅ Extension content test passed' : '❌ Extension content test failed');
@@ -78,15 +79,25 @@ async function run() {
       },
     };
     window.__cvAutofillHostname = 'www.zhipin.com';
+    // 夹具自带用户已保存的数据,先清空才能模拟"空表单等填充"(否则门控正确跳过,测试空转)
+    document.querySelectorAll('input, textarea').forEach((el) => {
+      if (el.type !== 'hidden' && el.type !== 'checkbox') el.value = '';
+    });
   }, RESUME);
-  page2.on('dialog', (d) => d.accept());
   await page2.addScriptTag({ content: CONTENT_JS });
+  // 夹具是静态页面,注入后没有 DOM 变化,MutationObserver 不会触发 —— 人为制造一次变动模拟"面板打开"
+  await page2.evaluate(() => {
+    const bump = document.createElement('div');
+    document.body.appendChild(bump);
+    bump.remove();
+  });
   await page2.waitForTimeout(4500); // 等 MutationObserver debounce + 填充
   const auto = await page2.evaluate(() => ({
     company: document.querySelector('input[placeholder*="华品博睿"]')?.value,
+    panel: !!document.getElementById('cv-autofill-report'),
   }));
-  console.log('auto-fill company:', auto.company);
-  const ok2 = auto.company?.includes('乾岳驭空');
+  console.log('auto-fill company:', auto.company, '| panel:', auto.panel);
+  const ok2 = auto.company?.includes('乾岳驭空') && auto.panel;
   console.log(ok2 ? '✅ Auto-fill test passed' : '❌ Auto-fill test failed');
 
   await browser.close();

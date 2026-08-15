@@ -119,8 +119,8 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed",
-          "comment": "三框联动,单位 K",
+          "x-status": "merged",
+          "comment": "三框联动,单位 K。2026-08 CV 侧已删, 并入 expectJobs[].salary (months 无去向)",
           "properties": {
             "low": {
               "type": "number"
@@ -149,7 +149,8 @@
             "zhaopin"
           ],
           "x-tier": "common",
-          "x-status": "proposed"
+          "x-status": "merged",
+          "comment": "2026-08 CV 侧已删, 并入 expectJobs[].cities"
         },
         "expectIndustry": {
           "type": "string",

@@ -45,8 +45,7 @@ const extensionUI = `  async function loadCv() {
     }
 
     const report = await fillForm(cv);
-    const msg = \`已填充 \${report.filled.length} 个字段,\${report.unknown.length} 个字段未匹配(已标黄)。\\n详见控制台。\`;
-    alert(msg);
+    showReportPanel(report);
   }
 
 `;

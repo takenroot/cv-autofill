@@ -1,6 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "cv-superset.schema.json",
+  "version": "2026-08-15",
   "title": "CV 数据超集 schema(Boss/猎聘/智联三平台字段并集)",
   "comment": "命名以 cv 项目 docs/SCHEMA_NAMING.md 为准。x-platforms=该字段在哪些平台出现;x-tier=core(三平台必填)/common(≥2平台)/longtail(单平台);x-status=current(CV已有)/proposed(待新增)。全部 proposed 字段均为可选,不破坏现有 data.json。文档表: docs/PLATFORM_FIELDS.md 命名规则: schema key 一律英文 camelCase,中文只属于平台 label/UI 展示层;老 key 迁移期 adapter 双读兼容.",
   "type": "object",
@@ -777,6 +778,56 @@
           "x-tier": "longtail",
           "x-status": "proposed",
           "comment": "支持至今"
+        }
+      }
+    },
+    "skillItem": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-platforms": [
+            "boss",
+            "liepin",
+            "zhaopin"
+          ],
+          "x-tier": "core",
+          "x-status": "current",
+          "comment": "技能名称/技能关键词(猎聘 labels 模块)"
+        },
+        "detail": {
+          "type": "string",
+          "x-platforms": [
+            "boss",
+            "liepin",
+            "zhaopin"
+          ],
+          "x-tier": "longtail",
+          "x-status": "current",
+          "comment": "掌握程度/技能描述"
+        }
+      }
+    },
+    "summaryItem": {
+      "type": "object",
+      "comment": "自我评价:section items 是字符串数组,无子字段;fields.json 里登记为 summary.items",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-platforms": [
+            "boss",
+            "liepin",
+            "zhaopin"
+          ],
+          "x-tier": "core",
+          "x-status": "current",
+          "comment": "每行一条"
         }
       }
     }

@@ -6,6 +6,9 @@
 
 ### 新增
 
+- **`schema/fields.json` + `scripts/build-fields.js`**:CV 项目字段治理方案的上游接口。从 cv-superset.schema.json 拍平生成点路径字段全集(key + platforms + tier + status + version),CV 侧 vendor 拷贝即用,取代"手工转换"。状态映射 current/proposed;`merged`(已并入他字段)与 `x-platforms: []`(CV 自有)不输出。
+- **`test/fields-json.test.js`**:fields.json 新鲜度测试(内存重生成 vs 已提交文件)+ 命名规则机检(与 CV fields-sync 同一条 camelCase 点路径正则)+ status 两态校验。
+- schema 补 `skillItem`/`summaryItem` $defs + 顶层 `version` 字段。
 - **页面内填充报告浮层**(`#cv-autofill-report`):填充结束后在页面右下角列出 已填字段/需手动处理(标黄)项/填入失败项/CV 有数据但页面无框项,替代 alert + console 明细。动机:Boss 开 DevTools 即杀标签页,console 报告在主力平台上不可见。按钮填充与自动填充两条路径都展示。
 
 ### 修复

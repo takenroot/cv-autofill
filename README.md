@@ -15,7 +15,8 @@ project/cv-autofill/
 ├── scripts/
 │   └── build-extension.js    # 从 userscript 生成 content.js
 ├── schema/
-│   └── cv-superset.schema.json # 三平台字段超集(JSON Schema,含 x-platforms 元数据)
+│   ├── cv-superset.schema.json # 三平台字段超集(JSON Schema,含 x-platforms 元数据)
+│   └── fields.json             # ⚠️ 生成物,勿手改(scripts/build-fields.js);CV 项目的上游字段接口
 ├── docs/
 │   ├── PLATFORM_FIELDS.md    # 字段×平台矩阵(命名对照见 cv 项目 SCHEMA_NAMING.md)
 │   ├── CV_SCHEMA_FEEDBACK.md # CV schema 缺口与优先级建议

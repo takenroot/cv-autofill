@@ -6,6 +6,8 @@
 
 ### 新增
 
+- **国家能源集团招聘(chn)字段抽取**:第五平台,央企校招/社招。实扫 11 个模块 URL(服务端渲染多页应用)+ 4 个新增弹层 + 社招变体。29 个新字段,含**家庭成员 family[] 全新模块**(姓名/关系/单位/职务/是否集团职工,国企背调特色)和深度个人信息组(证件号码/婚姻/身高体重/健康/紧急联系人/亲属回避/对口支援县/入党时间/籍贯)。校招/社招两套表单差异已记录。fields.json 76→105 字段。
+- 探测脚本 test/probe-chenergy*.js(JSESSIONID 多页应用,模块=独立 URL)。
 - **公考雷达(gkld)字段抽取**:第四平台,央国企/公务员/事业单位向。实扫登录态简历全页(整页内联表单)。体制内字段组 14 个新字段:examRegion/ethnicity/hukou/originPlace/specialIdentity/grassrootsProject/honors(profile)、degreeLevel(学位,与学历分离!)/majorCatalog/admissionBatch/freshGraduateStatus(education)、practitionerType/yearsText(experience,无起止日期用年限 select)、certificate.category(资格/职称拆分)。结构性差异:雷达砍掉 projects/自我评价/languages/薪资/求职意向,姓名电话邮箱账号绑定不在表单。tier 规则改为 core=≥3 平台;degreeType/politicalStatus/gender/birthDate 升 common。fields.json 62→76 字段。
 - 探测脚本 test/probe-gkld.js / probe-gkld-dialogs.js(阿里云 WAF JS 挑战 headless 可过)。
 

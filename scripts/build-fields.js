@@ -20,6 +20,7 @@ const SECTION_DEFS = {
   language: 'languageItem',
   training: 'trainingItem',
   summary: 'summaryItem',
+  family: 'familyItem',
 };
 
 function buildFields(schema) {

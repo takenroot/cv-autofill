@@ -21,7 +21,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -30,7 +31,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -39,7 +41,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -69,9 +72,11 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
-          "x-tier": "common"
+          "x-tier": "common",
+          "comment": "国能必填"
         },
         "birthDate": {
           "type": "string",
@@ -79,9 +84,11 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
-          "x-tier": "common"
+          "x-tier": "common",
+          "comment": "国能必填"
         },
         "github": {
           "type": "string",
@@ -217,10 +224,11 @@
           "type": "string",
           "x-platforms": [
             "liepin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
           "x-tier": "common",
-          "comment": "政治面貌;雷达职位匹配的硬过滤字段"
+          "comment": "政治面貌;雷达职位匹配的硬过滤字段;国能必填"
         },
         "currentSalary": {
           "type": "object",
@@ -248,10 +256,11 @@
           "type": "string",
           "pattern": "^\\d{4}(-\\d{2})?$",
           "x-platforms": [
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
-          "x-tier": "longtail",
-          "comment": "参加工作时间;profile.experience('5年')是它的派生值"
+          "x-tier": "common",
+          "comment": "参加工作时间;profile.experience('5年')是它的派生值;国能社招必填(校招无)"
         },
         "location": {
           "type": "string",
@@ -283,26 +292,29 @@
         "ethnicity": {
           "type": "string",
           "x-platforms": [
-            "gkld"
+            "gkld",
+            "chn"
           ],
-          "x-tier": "longtail",
-          "comment": "民族 select"
+          "x-tier": "common",
+          "comment": "民族 select;国能必填"
         },
         "hukou": {
           "type": "string",
           "x-platforms": [
-            "gkld"
+            "gkld",
+            "chn"
           ],
-          "x-tier": "longtail",
-          "comment": "户籍地址,省市区三级联动"
+          "x-tier": "common",
+          "comment": "户籍地址,省市区三级联动;国能叫\"现户口所在\"(必填,二级联动)"
         },
         "originPlace": {
           "type": "string",
           "x-platforms": [
-            "gkld"
+            "gkld",
+            "chn"
           ],
-          "x-tier": "longtail",
-          "comment": "生源地,省市区三级联动"
+          "x-tier": "common",
+          "comment": "生源地,省市区三级联动;国能叫\"生源所在地\"(校招必填,社招无)"
         },
         "specialIdentity": {
           "type": "string",
@@ -330,6 +342,169 @@
           "items": {
             "type": "string"
           }
+        },
+        "nativePlace": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "籍贯(二级联动,必填)。⚠️ 籍贯≠户籍(hukou)≠生源地(originPlace),三个不同字段"
+        },
+        "marriage": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "婚姻状况(必填)"
+        },
+        "idType": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "证件类型(必填)。⚠️ 敏感"
+        },
+        "idNumber": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "证件号码(必填)。⚠️ 敏感"
+        },
+        "joinPartyDate": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "入党时间(选填)"
+        },
+        "emergencyContact": {
+          "type": "object",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "紧急联系人(必填)",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            }
+          }
+        },
+        "health": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "健康状况(校招必填)。⚠️ 敏感"
+        },
+        "height": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "身高 cm(校招必填)。⚠️ 敏感"
+        },
+        "weight": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "体重 kg(校招必填)。⚠️ 敏感"
+        },
+        "isCaredCounty": {
+          "type": "boolean",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "是否国家能源集团乡村振兴对口支援县困难家庭毕业生(校招必填)。⚠️ 集团特有"
+        },
+        "hasRelativeAvoidance": {
+          "type": "boolean",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "是否存在亲属回避情况(必填)"
+        },
+        "isEmployedIn2Years": {
+          "type": "boolean",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "是否存在两年择业期已就业(校招必填)"
+        },
+        "relativeInGroup": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "国家能源亲属(选填 text)"
+        },
+        "otherSupplement": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "其他需要说明(选填 textarea)"
+        },
+        "preferExamCities": {
+          "type": "array",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "首选考试城市,两个志愿(place1/place2)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "professionalAchievements": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "取得成果(独立模块 textarea)"
+        },
+        "rewardsAndPunishments": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "奖惩情况(独立模块 textarea)"
+        },
+        "hobby": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "爱好(独立模块,与特长是两个 textarea)"
+        },
+        "specialty": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "特长(独立模块)"
         }
       }
     },
@@ -351,7 +526,8 @@
               "skills",
               "certificate",
               "language",
-              "training"
+              "training",
+              "family"
             ]
           },
           "items": {
@@ -376,7 +552,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -386,7 +563,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -395,7 +573,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
           "x-tier": "core",
           "comment": "字符串 '2023.09 - 2025.07'/'至今',引擎 splitPeriod 拆双框"
@@ -405,10 +584,11 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
           "x-tier": "core",
-          "comment": "平台别名:工作内容/职责描述/工作简介"
+          "comment": "平台别名:工作内容/职责描述/工作简介;国能叫\"主要工作内容\"(必填)"
         },
         "achievements": {
           "type": "array",
@@ -487,6 +667,14 @@
           ],
           "x-tier": "longtail",
           "comment": "在职年限 select(\"一年\"…)。⚠️ 雷达不用起止日期,用年限(雷达必填)"
+        },
+        "jobNature": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "工作性质 select(必填)"
         }
       }
     },
@@ -504,7 +692,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -514,7 +703,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -524,7 +714,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -538,17 +729,19 @@
           ],
           "x-platforms": [
             "boss",
-            "gkld"
+            "gkld",
+            "chn"
           ],
-          "x-tier": "common",
-          "comment": "学制类型(Boss)/学历性质(雷达):全日制/非全日制/自考/成考"
+          "x-tier": "core",
+          "comment": "学制类型(Boss)/学历性质(雷达):全日制/非全日制/自考/成考;国能叫\"学习形式\"(必填)"
         },
         "period": {
           "type": "string",
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
           "x-tier": "core"
         },
@@ -596,10 +789,11 @@
         "overseasEdu": {
           "type": "boolean",
           "x-platforms": [
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
-          "x-tier": "longtail",
-          "comment": "海外学习经历 checkbox"
+          "x-tier": "common",
+          "comment": "海外学习经历 checkbox;国能 radio 是否海外"
         },
         "_periodNote": {
           "comment": "Boss 教育时间段是仅年份选择器(2023 至 2025),与工作/项目的年月格式不同"
@@ -607,10 +801,11 @@
         "degreeLevel": {
           "type": "string",
           "x-platforms": [
-            "gkld"
+            "gkld",
+            "chn"
           ],
-          "x-tier": "longtail",
-          "comment": "学位(学士/硕士)。⚠️ 与 degree(学历)是两个字段,雷达都要,职位匹配按学位过滤"
+          "x-tier": "common",
+          "comment": "学位(学士/硕士)。⚠️ 与 degree(学历)是两个字段,雷达都要,职位匹配按学位过滤;国能选填"
         },
         "majorCatalog": {
           "type": "string",
@@ -635,6 +830,14 @@
           ],
           "x-tier": "longtail",
           "comment": "择业期应届生。⚠️ 雷达据社保缴纳记录自动推导,页面只读,不可手填"
+        },
+        "classRank": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "班级或年级综合排名(排名/总人数,必填)"
         }
       }
     },
@@ -739,18 +942,21 @@
         "issuer": {
           "type": "string",
           "x-platforms": [
-            "liepin"
+            "liepin",
+            "chn"
           ],
-          "x-tier": "longtail"
+          "x-tier": "common",
+          "comment": "国能叫\"颁发单位\"(必填)"
         },
         "period": {
           "type": "string",
           "x-platforms": [
             "boss",
-            "liepin"
+            "liepin",
+            "chn"
           ],
-          "x-tier": "longtail",
-          "comment": "获得时间"
+          "x-tier": "common",
+          "comment": "获得时间;国能叫\"取得时间\"(必填)"
         },
         "category": {
           "type": "string",
@@ -759,6 +965,22 @@
           ],
           "x-tier": "longtail",
           "comment": "类别:资格证书/职称(雷达拆分两类)"
+        },
+        "certLevel": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "资格等级(必填)"
+        },
+        "certNumber": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "文号(必填)"
         }
       }
     },
@@ -774,26 +996,29 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
-          "x-tier": "common",
-          "comment": "语种,如 英语"
+          "x-tier": "core",
+          "comment": "语种,如 英语;国能\"外国语种\"(校招语种1必填+语种2选填)"
         },
         "proficiency": {
           "type": "string",
           "x-platforms": [
-            "liepin"
+            "liepin",
+            "chn"
           ],
           "x-tier": "common",
-          "comment": "熟练程度:一般/良好/熟练/精通"
+          "comment": "熟练程度:一般/良好/熟练/精通;国能社招\"熟练程度\""
         },
         "level": {
           "type": "string",
           "x-platforms": [
-            "liepin"
+            "liepin",
+            "chn"
           ],
           "x-tier": "common",
-          "comment": "语言等级:如 CET-6"
+          "comment": "语言等级:如 CET-6;国能\"外语水平\""
         },
         "listeningSpeaking": {
           "type": "string",
@@ -886,10 +1111,69 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "chn"
           ],
           "x-tier": "core",
-          "comment": "每行一条"
+          "comment": "每行一条;国能 selfEvaluate"
+        }
+      }
+    },
+    "familyItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "relationship"
+      ],
+      "comment": "家庭成员(国能必填模块,国企背调特色)",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "姓名(必填)"
+        },
+        "birthDate": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "出生日期(必填)"
+        },
+        "relationship": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "与本人关系(必填)"
+        },
+        "unit": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "工作单位(必填)"
+        },
+        "position": {
+          "type": "string",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "职务(必填)"
+        },
+        "isGroupStaff": {
+          "type": "boolean",
+          "x-platforms": [
+            "chn"
+          ],
+          "x-tier": "longtail",
+          "comment": "是否国家能源集团职工(必填)"
         }
       }
     }

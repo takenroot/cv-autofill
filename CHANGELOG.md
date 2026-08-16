@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### 新增
+
+- **公考雷达(gkld)字段抽取**:第四平台,央国企/公务员/事业单位向。实扫登录态简历全页(整页内联表单)。体制内字段组 14 个新字段:examRegion/ethnicity/hukou/originPlace/specialIdentity/grassrootsProject/honors(profile)、degreeLevel(学位,与学历分离!)/majorCatalog/admissionBatch/freshGraduateStatus(education)、practitionerType/yearsText(experience,无起止日期用年限 select)、certificate.category(资格/职称拆分)。结构性差异:雷达砍掉 projects/自我评价/languages/薪资/求职意向,姓名电话邮箱账号绑定不在表单。tier 规则改为 core=≥3 平台;degreeType/politicalStatus/gender/birthDate 升 common。fields.json 62→76 字段。
+- 探测脚本 test/probe-gkld.js / probe-gkld-dialogs.js(阿里云 WAF JS 挑战 headless 可过)。
+
 ### 变更
 
 - **fields.json 接口去下游耦合(定位纠偏)**:删除 status 字段与 schema 全部 `x-status`(66 处)。"下游项目是否已吸收某字段"是下游侧知识,写进上游接口必然滞后(CV 已实现的 expectJobs/language.* 还标 proposed 即为例证)。现在 fields.json 只含平台事实(platforms + tier),吸收状态由下游自己 diff 得出,永不滞后。expectSalary/expectCities 作为平台事实回归字段全集(62 个字段)。

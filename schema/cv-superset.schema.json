@@ -57,28 +57,31 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core",
-          "comment": "工作年限,如 '5年'"
+          "comment": "工作年限;雷达叫\"总工作年限(含基层项目和私企经历)\""
         },
         "gender": {
           "type": "string",
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
-          "x-tier": "longtail"
+          "x-tier": "common"
         },
         "birthDate": {
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
           "x-platforms": [
             "boss",
-            "liepin"
+            "liepin",
+            "gkld"
           ],
-          "x-tier": "longtail"
+          "x-tier": "common"
         },
         "github": {
           "type": "string",
@@ -213,10 +216,11 @@
         "politicalStatus": {
           "type": "string",
           "x-platforms": [
-            "liepin"
+            "liepin",
+            "gkld"
           ],
-          "x-tier": "longtail",
-          "comment": "政治面貌"
+          "x-tier": "common",
+          "comment": "政治面貌;雷达职位匹配的硬过滤字段"
         },
         "currentSalary": {
           "type": "object",
@@ -267,6 +271,65 @@
           ],
           "x-tier": "common",
           "comment": "求职状态 select"
+        },
+        "examRegion": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "报考地区(雷达必填,地区 picker)"
+        },
+        "ethnicity": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "民族 select"
+        },
+        "hukou": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "户籍地址,省市区三级联动"
+        },
+        "originPlace": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "生源地,省市区三级联动"
+        },
+        "specialIdentity": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "特殊身份:无特殊身份/退役士兵…"
+        },
+        "grassrootsProject": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "服务基层项目:三支一扶/西部计划/退役士兵…"
+        },
+        "honors": {
+          "type": "array",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "重要荣誉成就",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -312,7 +375,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core"
         },
@@ -321,7 +385,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core"
         },
@@ -406,6 +471,22 @@
             "boss"
           ],
           "x-tier": "longtail"
+        },
+        "practitionerType": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "从业人员类型:三资/民营等企业工作人员、机关、事业…(雷达必填)"
+        },
+        "yearsText": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "在职年限 select(\"一年\"…)。⚠️ 雷达不用起止日期,用年限(雷达必填)"
         }
       }
     },
@@ -422,7 +503,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core"
         },
@@ -431,7 +513,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core"
         },
@@ -440,7 +523,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core"
         },
@@ -453,10 +537,11 @@
             "成考"
           ],
           "x-platforms": [
-            "boss"
+            "boss",
+            "gkld"
           ],
-          "x-tier": "longtail",
-          "comment": "P1:Boss 学历是 本科/全日制 组合选择器"
+          "x-tier": "common",
+          "comment": "学制类型(Boss)/学历性质(雷达):全日制/非全日制/自考/成考"
         },
         "period": {
           "type": "string",
@@ -518,6 +603,38 @@
         },
         "_periodNote": {
           "comment": "Boss 教育时间段是仅年份选择器(2023 至 2025),与工作/项目的年月格式不同"
+        },
+        "degreeLevel": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "学位(学士/硕士)。⚠️ 与 degree(学历)是两个字段,雷达都要,职位匹配按学位过滤"
+        },
+        "majorCatalog": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "专业目录三级(如 工学-计算机类-物联网工程),级联 select"
+        },
+        "admissionBatch": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "学校招生批次:本科第一批次…"
+        },
+        "freshGraduateStatus": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "择业期应届生。⚠️ 雷达据社保缴纳记录自动推导,页面只读,不可手填"
         }
       }
     },
@@ -613,7 +730,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core",
           "comment": "证书名称/资格证书"
@@ -633,6 +751,14 @@
           ],
           "x-tier": "longtail",
           "comment": "获得时间"
+        },
+        "category": {
+          "type": "string",
+          "x-platforms": [
+            "gkld"
+          ],
+          "x-tier": "longtail",
+          "comment": "类别:资格证书/职称(雷达拆分两类)"
         }
       }
     },
@@ -730,7 +856,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gkld"
           ],
           "x-tier": "core",
           "comment": "技能名称/技能关键词(猎聘 labels 模块)"

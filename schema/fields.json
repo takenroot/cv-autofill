@@ -1,6 +1,12 @@
 {
   "version": "2026-08-15",
   "fields": {
+    "certificate.category": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
+    },
     "certificate.issuer": {
       "platforms": [
         "liepin"
@@ -11,7 +17,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
     },
@@ -19,6 +26,12 @@
       "platforms": [
         "boss",
         "liepin"
+      ],
+      "tier": "longtail"
+    },
+    "education.admissionBatch": {
+      "platforms": [
+        "gkld"
       ],
       "tier": "longtail"
     },
@@ -41,13 +54,27 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
     },
+    "education.degreeLevel": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
+    },
     "education.degreeType": {
       "platforms": [
-        "boss"
+        "boss",
+        "gkld"
+      ],
+      "tier": "common"
+    },
+    "education.freshGraduateStatus": {
+      "platforms": [
+        "gkld"
       ],
       "tier": "longtail"
     },
@@ -61,9 +88,16 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
+    },
+    "education.majorCatalog": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
     },
     "education.overseasEdu": {
       "platforms": [
@@ -83,7 +117,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
     },
@@ -110,7 +145,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
     },
@@ -152,9 +188,16 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
+    },
+    "experience.practitionerType": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
     },
     "experience.skillTags": {
       "platforms": [
@@ -169,6 +212,12 @@
         "zhaopin"
       ],
       "tier": "core"
+    },
+    "experience.yearsText": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
     },
     "language.level": {
       "platforms": [
@@ -213,9 +262,10 @@
     "profile.birthDate": {
       "platforms": [
         "boss",
-        "liepin"
+        "liepin",
+        "gkld"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "profile.currentSalary": {
       "platforms": [
@@ -231,6 +281,18 @@
         "zhaopin"
       ],
       "tier": "core"
+    },
+    "profile.ethnicity": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
+    },
+    "profile.examRegion": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
     },
     "profile.expectCities": {
       "platforms": [
@@ -271,7 +333,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
     },
@@ -285,14 +348,33 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "profile.github": {
       "platforms": [
         "boss",
         "liepin"
+      ],
+      "tier": "longtail"
+    },
+    "profile.grassrootsProject": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
+    },
+    "profile.honors": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
+    },
+    "profile.hukou": {
+      "platforms": [
+        "gkld"
       ],
       "tier": "longtail"
     },
@@ -319,6 +401,12 @@
       ],
       "tier": "core"
     },
+    "profile.originPlace": {
+      "platforms": [
+        "gkld"
+      ],
+      "tier": "longtail"
+    },
     "profile.phone": {
       "platforms": [
         "boss",
@@ -329,7 +417,14 @@
     },
     "profile.politicalStatus": {
       "platforms": [
-        "liepin"
+        "liepin",
+        "gkld"
+      ],
+      "tier": "common"
+    },
+    "profile.specialIdentity": {
+      "platforms": [
+        "gkld"
       ],
       "tier": "longtail"
     },
@@ -411,7 +506,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gkld"
       ],
       "tier": "core"
     },

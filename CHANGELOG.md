@@ -6,6 +6,28 @@
 
 ### 新增
 
+- **多段经历填充(#5,用户指出的大头)**:
+  - `pickEntry`:按 公司+职位/学校+专业/项目名 识别页面已有条目,自动填"CV 有而页面没有"的第一段;全已存在则整段报告跳过
+  - **提前快照数据源**(96d3dc5):Boss 是内联编辑,点开面板后该段已存列表从 DOM 消失——填充瞬间扫页面永远扫不到。改为面板未开时 MutationObserver 持续快照主页文本(内存 + sessionStorage 双层,后者覆盖猎聘主页→editType 跨导航),填充时读 快照∪当前文本
+  - **占用保护**:非空输入框一律不覆盖——同值报"已是该值,未改动",异值进 skipped;radio/checkbox 不参与(value 是固有属性)
+  - **面板绑定检查**:编辑面板身份框+内容框已有≠CV 选中段的内容 → 整段跳过,防止把下一段串进旧条目(智联编辑面板公司/职位是自定义组件读不到 value,只看身份框会漏)
+  - **手动选段箭头**(69ae53a):悬浮按钮上方选段条,工作/教育/项目多段各一行 ‹ › 切换,实时显示当前将填段;默认=自动选段结果,拨过即手动指定(蓝字),sessionStorage 持久。定位:自动选段不智能时的用户补救通道
+  - 有值但全场找不到输入框的字段报 skipped,不静默丢(如 Boss 教育时间段仅年份选择器)
+- **真实站点回归测试**(需 cookies):`test/e2e-zhaopin.test.js`(智联工作/项目)、`test/e2e-liepin.test.js`(猎聘三模块,直达 editType URL 避开逐个点编辑按钮触发的滑块)
+- `docs/KNOWN_ISSUES.md`:三平台真实页面实测问题清单(11 个,P0-P3 分级)及修复状态
+
+### 修复(2026-08-18 实测问题修复轮,均进 5444311)
+
+- **#1 猎聘日期垃圾值**:日期控件写入后回读校验,出现 Invalid/凌晨 类垃圾 → 清空并进失败报告(填错不如不填)
+- **#2/#3 猎聘跨模块串扰**:editType 独立模块页整组跳过 profile 映射(姓名不再进项目页 #name、工作年限不再进教育页 #experience);projectName 规则去掉裸 `/^name$/`
+- **#4 Boss 内容/业绩合并错误**:Boss 拆框(工作内容←summary、业绩←achievements),猎聘/智联保持合并一块
+- **#6 Boss 项目页零填充**:projects section 进入 fillForm(Boss 6 字段拆分/其他平台 3 字段合并)
+- **#8 智联项目页只填上时间**:项目面板 placeholder 无信号("必填"),改容器级覆盖选择器 + `.project-exp-edit-wrapper` 锚点门控,修复 EXPERIENCE 误填进项目搜索框
+- **#9 Boss 学历组合选择器**:fillBossDegree 点开双列面板依次点"学历/学制",缺学制默认全日制(用户决策);夹具无面板 JS,真站复验待定
+- **猎聘实测路线报废记录**:猎聘安全中心对 HeadlessChrome UA+IP 做行为验证(captchaPage_ip_PC),自动化实例整组被拦;猎聘后续只能用户手动验证
+
+### 新增(字段采集自动化)
+
 - **字段采集工作流自动化(去 AI 依赖)**:加新平台从"AI 读输出归纳"变成"词典查表 + 人审 diff"。
   - `schema/labels.json`:别名词典 + 每平台事实(必填/备注/输入类型),从矩阵播种 105 keys;`_ignore` 收不收录的平台噪音字段
   - `scripts/probe.js` + `platforms.config.json`:通用 probe 取代散装脚本(配置驱动 URL/夹具列表,支持新增弹层转储);**转储只采结构不采字段值**,可提交为回归夹具(test/probes/boss.json)
@@ -23,9 +45,6 @@
 ### 变更
 
 - schema version → 2026-08-18;title 更正为五平台
-
-### 变更
-
 - **fields.json 接口去下游耦合(定位纠偏)**:删除 status 字段与 schema 全部 `x-status`(66 处)。"下游项目是否已吸收某字段"是下游侧知识,写进上游接口必然滞后(CV 已实现的 expectJobs/language.* 还标 proposed 即为例证)。现在 fields.json 只含平台事实(platforms + tier),吸收状态由下游自己 diff 得出,永不滞后。expectSalary/expectCities 作为平台事实回归字段全集(62 个字段)。
 - **docs 去下游评估**:PLATFORM_FIELDS.md 删除"CV 状态"列与相关措辞(矩阵回归纯平台事实);CV_SCHEMA_FEEDBACK.md 加范围声明转为打分快照(评分是我们的,实现状态不跟踪)。
 

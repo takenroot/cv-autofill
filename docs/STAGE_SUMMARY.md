@@ -1,5 +1,7 @@
 # 阶段性总结（2026-08-12,v0.3.0)
 
+> ⚠️ 本文是 2026-08-12 的快照。最新状态见 README「当前状态」、实测问题与修复见 `docs/KNOWN_ISSUES.md`、逐日变更见 CHANGELOG.md。
+
 ## 目标
 
 用 `project/cv/site/data.json` 的结构化简历自动填充国内招聘网站申请表单。

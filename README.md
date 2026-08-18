@@ -44,8 +44,11 @@ project/cv-autofill/
 2. Edge/Chrome 打开 `edge://extensions` 或 `chrome://extensions`,开"开发人员模式",**加载已解压的扩展** → 选 `extension/` 目录
 3. 点工具栏 CV Auto-Fill 图标 → **上传 CV JSON 文件**(自动校验+预览)
 4. 打开 Boss/猎聘/智联任意模块的编辑页(如工作经历→编辑)
-5. 点页面右下角「自动填充简历」→ **只填当前模块**,标黄的是需手动填的
-6. **扩展不会自动提交表单**,填完人工检查再提交
+5. **多段经历先在选段条上拨 ‹ › 选段**(悬浮按钮上方,如"工作 2/3 运维开发工程师 · 某公司";不拨则自动选"页面上还没有的第一段")
+6. 点页面右下角「自动填充简历」→ **只填当前模块**,标黄的是需手动填的
+7. **扩展不会自动提交表单**,填完人工检查再提交
+
+安全铁律:**已有内容的输入框一律不覆盖**——同值报"已是该值",异值报"已有不同内容,未覆盖";编辑面板身份/内容不符时整段跳过。选段记录存 sessionStorage,刷新不丢。
 
 ## 本地测试
 
@@ -53,11 +56,15 @@ project/cv-autofill/
 cd project/cv-autofill
 npm install
 npm test                       # 数据链四个测试(fields/labels/matrix/suggest)
-python3 -m http.server 8765 &
+# 静态服务器必须禁缓存,否则验证的是旧文件;python3 -m http.server 不带 no-store,用:
+npx serve -l 8765 . &          # 或任意带 Cache-Control: no-store 的服务
 node test/e2e.test.js            # 基础回归
-node test/e2e-boss.test.js       # Boss 夹具
+node test/e2e-boss.test.js       # Boss 夹具(10 场景:占用保护/空面板/多段/快照/手动选段)
 node test/e2e-extension.test.js  # 扩展 content
 node test/e2e-popup.test.js      # popup
+# 真实站点回归(需 test/cookies/ 有效登录态):
+node test/e2e-zhaopin.test.js    # 智联工作/项目
+node test/e2e-liepin.test.js     # 猎聘三模块(⚠️ 猎聘对自动化实例有 IP 级封控,可能整组跳过)
 ```
 
 ## 加新平台(字段采集,无需 AI)
@@ -82,9 +89,12 @@ npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待�
 
 - ✅ 本地测试表单通过（18/18 字段正确填充）
 - ✅ 填充器：原生 setter 注入 + antd Select 虚拟下拉填充 + 时间段拆分（YYYY-MM 与中文年月双格式）
-- ✅ **Boss 直聘工作/教育/项目编辑页选择器全部摸清**（离线 DOM 分析），本地夹具 E2E 5/5 通过；反爬对抗记录见 CHANGELOG
-- ✅ **猎聘 eduExp / workExp 端到端验证通过（各 5/5）**，真实登录页面（未提交保存）
-- ✅ **智联 work-experience 端到端验证通过（5/5）** + 至今 checkbox 联动，纯通用匹配
+- ✅ **2026-08-18 三平台真实页面实测 + 当晚修复轮**(详见 `docs/KNOWN_ISSUES.md`,11 个问题全部处置):日期垃圾值回读拦截、跨模块串扰门控、Boss 内容/业绩拆框、项目页字段组、智联项目面板覆盖
+- ✅ **多段经历**:页面已有条目快照识别(Boss 内联编辑会隐藏列表,必须提前快照) + 已有内容不覆盖 + **手动选段箭头**兜底
+- ✅ **Boss 直聘工作/教育/项目编辑页选择器全部摸清**（离线 DOM 分析），本地夹具 E2E 10 场景通过；反爬对抗记录见 CHANGELOG
+- ✅ **猎聘 eduExp / workExp 端到端验证通过（各 5/5）**，真实登录页面（未提交保存）;⚠️ 08-18 起猎聘对自动化实例 IP 级封控，后续只能手动验证
+- ✅ **智联 work/project 端到端验证通过**，真实登录页面(08-18 复测)
+- ⚠️ Boss 学历组合选择器(本科/全日制)已实现,待真站验证(夹具无面板 JS)
 - ✅ 已用你提供的 cookies 探测目标网站
   - 猎聘：7 个简历编辑模块全部摸清，详见 `extension/content/platforms/liepin.js`
   - 智联招聘：主要字段选择器已验证，详见 `extension/content/platforms/zhaopin.js`
@@ -97,10 +107,10 @@ npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待�
 - [x] 智联填充验证（work-experience + 至今）
 - [x] "至今" checkbox 联动
 - [x] Boss 直聘编辑页选择器离线分析 + 夹具 E2E
-- [ ] **真实使用一次**：userscript 装进你浏览器的 Tampermonkey，在真实页面上验证（Boss 必须走这条路 —— 自动化实例进不去）
-- [ ] Boss 学历组合选择器（"本科 / 全日制"点选）
+- [x] **真实使用一轮**:三平台真实页面实测(2026-08-18),问题清单见 `docs/KNOWN_ISSUES.md`
+- [x] Boss 学历组合选择器("本科 / 全日制"点选,缺学制默认全日制;待真站复验)
 - [x] 迁移为 Chrome Manifest V3 扩展(popup 上传+校验,content 由 userscript 构建)
-- [ ] 支持多段工作经历和教育经历批量填充（可考虑 Hungarian 二分图匹配）
+- [x] 多段经历填充(快照识别已存条目 + 手动选段箭头;未采用 Hungarian——数据源问题更根本)
 - [ ] 简历文件上传提示（不静默上传）
 
 ## 如何提供登录态

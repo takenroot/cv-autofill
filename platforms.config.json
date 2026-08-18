@@ -1,0 +1,109 @@
+{
+  "comment": "通用 probe 的平台配置。modules: 静态 URL 列表;fixtures: 离线 DOM 夹具(warlock 平台);section: 模块对应的 schema section,suggest-fields 用它做 section 内优先匹配消歧;dialog: true 表示点'新增/添加'按钮后转储弹层字段。liepin/zhaopin 的模块 URL 需动态发现(editId)/交互复杂,保留在 test/probe-archive/ 的专用脚本里。",
+  "platforms": {
+    "chn": {
+      "name": "国家能源集团招聘",
+      "base": "https://zhaopin.chnenergy.com.cn",
+      "cookies": "chenergy.json",
+      "modules": [
+        {
+          "name": "个人信息",
+          "url": "/resume/editResume?type=1",
+          "section": "profile"
+        },
+        {
+          "name": "教育经历",
+          "url": "/resume/eduList",
+          "section": "education",
+          "dialog": true
+        },
+        {
+          "name": "资格证书",
+          "url": "/resume/qualiList",
+          "section": "certificate",
+          "dialog": true
+        },
+        {
+          "name": "工作经历",
+          "url": "/resume/workList",
+          "section": "experience",
+          "dialog": true
+        },
+        {
+          "name": "家庭成员",
+          "url": "/resume/familyList",
+          "section": "family",
+          "dialog": true
+        },
+        {
+          "name": "取得成果",
+          "url": "/resume/eidtAchiev",
+          "section": "profile"
+        },
+        {
+          "name": "奖惩情况",
+          "url": "/resume/eidtReward",
+          "section": "profile"
+        },
+        {
+          "name": "爱好特长",
+          "url": "/resume/eidtHobby",
+          "section": "profile"
+        },
+        {
+          "name": "自我评价",
+          "url": "/resume/eidtSelfEvaluate",
+          "section": "summary"
+        },
+        {
+          "name": "首选考试城市",
+          "url": "/resume/editFacePlace",
+          "section": "profile"
+        }
+      ]
+    },
+    "gkld": {
+      "name": "公考雷达",
+      "base": "https://www.gongkaoleida.com",
+      "cookies": "leida.json",
+      "modules": [
+        {
+          "name": "简历",
+          "url": "/user/profile/index"
+        }
+      ]
+    },
+    "boss": {
+      "name": "Boss直聘",
+      "comment": "warlock 杀自动化,只能抓用户手动保存的离线 DOM(test/dom/boss/ 需自行用 SingleFile 保存,gitignored)",
+      "fixtures": [
+        {
+          "path": "test/dom/boss/BOSS直聘_工作经历(2026_8_12 18：47：32).html",
+          "section": "experience"
+        },
+        {
+          "path": "test/dom/boss/BOSS直聘_教育经历(2026_8_12 18：48：06).html",
+          "section": "education"
+        },
+        {
+          "path": "test/dom/boss/BOSS直聘_项目经历 (2026_8_12 18：48：48).html",
+          "section": "projects"
+        },
+        {
+          "path": "test/dom/boss/BOSS直聘 (2026_8_12 18：46：55).html",
+          "section": "profile"
+        }
+      ]
+    },
+    "liepin": {
+      "name": "猎聘",
+      "archived": "test/probe-archive/probe-liepin-all-sections.js",
+      "reason": "模块 URL 的 editId 需从简历页动态发现,通用静态列表覆盖不了"
+    },
+    "zhaopin": {
+      "name": "智联招聘",
+      "archived": "test/probe-archive/probe-zhaopin-sections.js",
+      "reason": "url 模式双域 cookie + 悬停编辑交互,通用 probe 覆盖不了"
+    }
+  }
+}

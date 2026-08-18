@@ -6,10 +6,23 @@
 
 ### 新增
 
+- **字段采集工作流自动化(去 AI 依赖)**:加新平台从"AI 读输出归纳"变成"词典查表 + 人审 diff"。
+  - `schema/labels.json`:别名词典 + 每平台事实(必填/备注/输入类型),从矩阵播种 105 keys;`_ignore` 收不收录的平台噪音字段
+  - `scripts/probe.js` + `platforms.config.json`:通用 probe 取代散装脚本(配置驱动 URL/夹具列表,支持新增弹层转储);**转储只采结构不采字段值**,可提交为回归夹具(test/probes/boss.json)
+  - `scripts/suggest-fields.js`:probe 转储 → 命中/🆕新平台/❓待起名/📈tier 变化四段报告;section 内优先匹配消歧(Boss "技能标签"同名两字段);"本科 / 全日制"组合选择器一对多命中;`--apply` 只做增量安全操作,新 key 永不自动创建
+  - `scripts/build-matrix.js`:PLATFORM_FIELDS.md 六个表格区间(`<!-- matrix:* -->` 标记)从 schema+labels.json 生成,散文不动
+  - 旧 probe 脚本 git mv 至 test/probe-archive/ 备份(liepin 动态 editId、zhaopin 双域 cookie 等特异逻辑保留可查)
+- 三个新测试:labels-json(词典↔schema 一致性/label 撞车)、suggest-fields(boss 夹具全命中回归)、build-matrix(文档新鲜度 byte-diff);`npm test` 一把跑
+- **tier 改为规则计算**(build-fields.js):core=≥3 平台必填/common=≥2 出现/longtail=单平台,必填性取自 labels.json;x-tier 仅作人工 override(与计算值不同会告警)。7 处历史 tier 纠偏:expectJobs→core,github/courses/projects.tags/skills.detail→common,languages 听说/读写→longtail;`experience.achievements` 保留 core override(重要性,见 schema comment)
+- 顺带修 schema 三处漏标:certificate.name +chn、language.level/proficiency +boss
 - **国家能源集团招聘(chn)字段抽取**:第五平台,央企校招/社招。实扫 11 个模块 URL(服务端渲染多页应用)+ 4 个新增弹层 + 社招变体。29 个新字段,含**家庭成员 family[] 全新模块**(姓名/关系/单位/职务/是否集团职工,国企背调特色)和深度个人信息组(证件号码/婚姻/身高体重/健康/紧急联系人/亲属回避/对口支援县/入党时间/籍贯)。校招/社招两套表单差异已记录。fields.json 76→105 字段。
-- 探测脚本 test/probe-chenergy*.js(JSESSIONID 多页应用,模块=独立 URL)。
+- 探测脚本 test/probe-archive/probe-chenergy*.js(JSESSIONID 多页应用,模块=独立 URL)。
 - **公考雷达(gkld)字段抽取**:第四平台,央国企/公务员/事业单位向。实扫登录态简历全页(整页内联表单)。体制内字段组 14 个新字段:examRegion/ethnicity/hukou/originPlace/specialIdentity/grassrootsProject/honors(profile)、degreeLevel(学位,与学历分离!)/majorCatalog/admissionBatch/freshGraduateStatus(education)、practitionerType/yearsText(experience,无起止日期用年限 select)、certificate.category(资格/职称拆分)。结构性差异:雷达砍掉 projects/自我评价/languages/薪资/求职意向,姓名电话邮箱账号绑定不在表单。tier 规则改为 core=≥3 平台;degreeType/politicalStatus/gender/birthDate 升 common。fields.json 62→76 字段。
-- 探测脚本 test/probe-gkld.js / probe-gkld-dialogs.js(阿里云 WAF JS 挑战 headless 可过)。
+- 探测脚本 test/probe-archive/probe-gkld.js / probe-gkld-dialogs.js(阿里云 WAF JS 挑战 headless 可过)。
+
+### 变更
+
+- schema version → 2026-08-18;title 更正为五平台
 
 ### 变更
 

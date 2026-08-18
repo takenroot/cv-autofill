@@ -1,5 +1,5 @@
 {
-  "version": "2026-08-15",
+  "version": "2026-08-18",
   "fields": {
     "certificate.category": {
       "platforms": [
@@ -31,7 +31,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gkld"
+        "gkld",
+        "chn"
       ],
       "tier": "core"
     },
@@ -68,7 +69,7 @@
         "liepin",
         "zhaopin"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "education.degree": {
       "platforms": [
@@ -294,6 +295,7 @@
     },
     "language.level": {
       "platforms": [
+        "boss",
         "liepin",
         "chn"
       ],
@@ -303,7 +305,7 @@
       "platforms": [
         "zhaopin"
       ],
-      "tier": "common"
+      "tier": "longtail"
     },
     "language.name": {
       "platforms": [
@@ -316,6 +318,7 @@
     },
     "language.proficiency": {
       "platforms": [
+        "boss",
         "liepin",
         "chn"
       ],
@@ -325,7 +328,7 @@
       "platforms": [
         "zhaopin"
       ],
-      "tier": "common"
+      "tier": "longtail"
     },
     "profile.avatar": {
       "platforms": [
@@ -399,7 +402,7 @@
         "liepin",
         "zhaopin"
       ],
-      "tier": "common"
+      "tier": "core"
     },
     "profile.expectPreference": {
       "platforms": [
@@ -445,7 +448,7 @@
         "boss",
         "liepin"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "profile.grassrootsProject": {
       "platforms": [
@@ -692,7 +695,7 @@
         "liepin",
         "zhaopin"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "skills.detail": {
       "platforms": [
@@ -700,7 +703,7 @@
         "liepin",
         "zhaopin"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "skills.name": {
       "platforms": [

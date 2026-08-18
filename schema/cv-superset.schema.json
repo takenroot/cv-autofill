@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "cv-superset.schema.json",
-  "version": "2026-08-15",
-  "title": "CV 数据超集 schema(Boss/猎聘/智联三平台字段并集)",
+  "version": "2026-08-18",
+  "title": "CV 数据超集 schema(Boss/猎聘/智联/雷达/国能五平台字段并集)",
   "comment": "本平台字段事实源:x-platforms=字段在哪些平台出现;x-tier=评分分层(core 三平台必填/common ≥2 平台/longtail 单平台)。不记录任何下游项目的实现状态——某字段是否被吸收,由下游自己 diff fields.json 得出。文档表: docs/PLATFORM_FIELDS.md;命名规则: key 一律英文 camelCase,中文只属于平台 label。",
   "type": "object",
   "required": [
@@ -95,8 +95,7 @@
           "x-platforms": [
             "boss",
             "liepin"
-          ],
-          "x-tier": "longtail"
+          ]
         },
         "avatar": {
           "type": "string",
@@ -165,7 +164,6 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "common",
           "comment": "期望职位多条目结构。⚠️ 单位分歧:猎聘薪资是 K,智联选项'N千'是元/月。智联上限:职位≤5/行业≤3/城市≤5。Boss 条目含 面议 选项",
           "items": {
             "type": "object",
@@ -600,7 +598,7 @@
             "liepin"
           ],
           "x-tier": "core",
-          "comment": "原 highlights + P0 工作业绩独立框, 2026-08 合并为 canonical (adapter 双读老 key)"
+          "comment": "x-tier=core 是重要性 override(平台事实=common: 仅 boss 必填+liepin 选填), 业绩是简历核心卖点, 见 CV_SCHEMA_FEEDBACK 5 分评级"
         },
         "industry": {
           "type": "string",
@@ -751,8 +749,7 @@
             "boss",
             "liepin",
             "zhaopin"
-          ],
-          "x-tier": "longtail"
+          ]
         },
         "campus": {
           "type": "string",
@@ -876,7 +873,6 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "longtail",
           "comment": "⚠️ 平台叫 技术栈/技能标签,从不叫 tags"
         },
         "summary": {
@@ -934,7 +930,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "chn"
           ],
           "x-tier": "core",
           "comment": "证书名称/资格证书"
@@ -1005,6 +1002,7 @@
         "proficiency": {
           "type": "string",
           "x-platforms": [
+            "boss",
             "liepin",
             "chn"
           ],
@@ -1014,6 +1012,7 @@
         "level": {
           "type": "string",
           "x-platforms": [
+            "boss",
             "liepin",
             "chn"
           ],
@@ -1025,7 +1024,6 @@
           "x-platforms": [
             "zhaopin"
           ],
-          "x-tier": "common",
           "comment": "听说能力(智联拆分)"
         },
         "readingWriting": {
@@ -1033,7 +1031,6 @@
           "x-platforms": [
             "zhaopin"
           ],
-          "x-tier": "common",
           "comment": "读写能力(智联拆分)"
         }
       }
@@ -1094,7 +1091,6 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "longtail",
           "comment": "掌握程度/技能描述"
         }
       }

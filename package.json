@@ -1,5 +1,13 @@
 {
   "devDependencies": {
     "playwright": "^1.62.1"
+  },
+  "scripts": {
+    "probe": "node scripts/probe.js",
+    "suggest": "node scripts/suggest-fields.js",
+    "build:fields": "node scripts/build-fields.js",
+    "build:matrix": "node scripts/build-matrix.js",
+    "build:extension": "node scripts/build-extension.js",
+    "test": "node test/fields-json.test.js && node test/labels-json.test.js && node test/build-matrix.test.js && node test/suggest-fields.test.js"
   }
 }

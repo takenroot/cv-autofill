@@ -1,0 +1,1757 @@
+{
+  "experience.company": {
+    "boss": {
+      "labels": [
+        "公司名称",
+        "例如： 北京华品博睿网络技术有限公司"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "公司名称",
+        "工作单位"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "公司名称",
+        "工作单位"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "工作单位"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "工作单位"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "experience.position": {
+    "boss": {
+      "labels": [
+        "职位名称",
+        "岗位"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "职位名称",
+        "岗位"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "职位名称",
+        "岗位"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "职位名称",
+        "岗位"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "职位名称",
+        "岗位"
+      ],
+      "required": true
+    },
+    "inputType": "text/select"
+  },
+  "experience.period": {
+    "boss": {
+      "labels": [
+        "在职时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "在职时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "在职时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "在职时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "inputType": "双 date"
+  },
+  "experience.summary": {
+    "boss": {
+      "labels": [
+        "工作内容",
+        "1、主要负责新员工入职培训；"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "工作内容",
+        "职责描述",
+        "主要工作内容"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "工作内容",
+        "职责描述",
+        "主要工作内容"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "工作内容",
+        "职责描述",
+        "主要工作内容"
+      ],
+      "required": true
+    },
+    "inputType": "textarea"
+  },
+  "experience.achievements": {
+    "boss": {
+      "labels": [
+        "工作业绩",
+        "填写完整、有吸引力的工作业绩，有助于您更多地吸引Boss的关注"
+      ],
+      "required": true,
+      "note": "独立框"
+    },
+    "liepin": {
+      "labels": [
+        "工作业绩",
+        "业绩成果"
+      ],
+      "required": false,
+      "note": "合并框"
+    },
+    "inputType": "textarea"
+  },
+  "experience.jobNature": {
+    "chn": {
+      "labels": [
+        "工作性质"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "experience.practitionerType": {
+    "gkld": {
+      "labels": [
+        "从业人员类型"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "experience.yearsText": {
+    "gkld": {
+      "labels": [
+        "在职年限"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "experience.industry": {
+    "boss": {
+      "labels": [
+        "所属行业"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "experience.department": {
+    "boss": {
+      "labels": [
+        "部门",
+        "例如：产品部"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "experience.isIntern": {
+    "liepin": {
+      "labels": [
+        "是否实习"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "是否实习"
+      ],
+      "required": false
+    },
+    "inputType": "checkbox"
+  },
+  "experience.currentSalary": {
+    "liepin": {
+      "labels": [
+        "当前薪资",
+        "现薪资"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "当前薪资",
+        "现薪资"
+      ],
+      "required": false
+    },
+    "inputType": "text×2+保密checkbox"
+  },
+  "experience.skillTags": {
+    "boss": {
+      "labels": [
+        "技能标签"
+      ],
+      "required": false
+    },
+    "inputType": "标签输入"
+  },
+  "education.school": {
+    "boss": {
+      "labels": [
+        "学校名称",
+        "例如：北京大学"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "学校名称",
+        "院校名称"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "学校名称",
+        "院校名称"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "学校名称",
+        "院校名称"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "学校名称",
+        "院校名称"
+      ],
+      "required": true
+    },
+    "inputType": "text(联想)"
+  },
+  "education.major": {
+    "boss": {
+      "labels": [
+        "专业",
+        "例如：计算机科学与技术"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "专业"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "专业"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "专业"
+      ],
+      "required": true,
+      "note": "走专业目录"
+    },
+    "chn": {
+      "labels": [
+        "专业"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "education.degree": {
+    "boss": {
+      "labels": [
+        "学历",
+        "本科 / 全日制"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "学历",
+        "学历层次"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "学历",
+        "学历层次"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "学历",
+        "学历层次"
+      ],
+      "required": true,
+      "note": "普通本科学历"
+    },
+    "chn": {
+      "labels": [
+        "学历",
+        "学历层次"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "education.degreeType": {
+    "boss": {
+      "labels": [
+        "学制类型",
+        "本科 / 全日制"
+      ],
+      "required": true,
+      "note": "组合选择器"
+    },
+    "gkld": {
+      "labels": [
+        "学历性质"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "学习形式"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "education.degreeLevel": {
+    "gkld": {
+      "labels": [
+        "学位"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "学位"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "education.period": {
+    "boss": {
+      "labels": [
+        "就读时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "就读时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "就读时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "就读时间",
+        "起止时间"
+      ],
+      "required": true
+    },
+    "inputType": "双 date"
+  },
+  "education.classRank": {
+    "chn": {
+      "labels": [
+        "班级或年级综合排名"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "education.majorCatalog": {
+    "gkld": {
+      "labels": [
+        "专业目录三级"
+      ],
+      "required": true
+    },
+    "inputType": "级联 select"
+  },
+  "education.admissionBatch": {
+    "gkld": {
+      "labels": [
+        "学校招生批次"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "education.freshGraduateStatus": {
+    "gkld": {
+      "labels": [
+        "择业期应届生"
+      ],
+      "required": true,
+      "note": "只读"
+    },
+    "inputType": "自动"
+  },
+  "education.courses": {
+    "boss": {
+      "labels": [
+        "主修课程"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "主修课程"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "主修课程"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "education.campus": {
+    "boss": {
+      "labels": [
+        "校园经历",
+        "1、在校担任职务…"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "校园经历",
+        "在校经历"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "education.thesisTitle": {
+    "boss": {
+      "labels": [
+        "毕业设计/论文题目"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "education.thesis": {
+    "boss": {
+      "labels": [
+        "毕业设计/论文描述",
+        "描述毕设/论文主要内容，向BOSS展示您的学术能力"
+      ],
+      "required": false,
+      "note": "600字"
+    },
+    "inputType": "textarea"
+  },
+  "education.isUnified": {
+    "liepin": {
+      "labels": [
+        "是否统招"
+      ],
+      "required": false
+    },
+    "inputType": "checkbox"
+  },
+  "education.overseasEdu": {
+    "zhaopin": {
+      "labels": [
+        "海外学习经历",
+        "是否海外"
+      ],
+      "required": false
+    },
+    "chn": {
+      "labels": [
+        "海外学习经历",
+        "是否海外"
+      ],
+      "required": false,
+      "note": "radio"
+    },
+    "inputType": "checkbox/radio"
+  },
+  "projects.name": {
+    "boss": {
+      "labels": [
+        "项目名称",
+        "例如: 直聘网"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "项目名称"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "项目名称"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "projects.period": {
+    "boss": {
+      "labels": [
+        "项目时间"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "项目时间"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "项目时间"
+      ],
+      "required": true
+    },
+    "inputType": "双 date"
+  },
+  "projects.tags": {
+    "boss": {
+      "labels": [
+        "技术栈",
+        "技能标签"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "技术栈",
+        "技能标签"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "技术栈",
+        "技能标签"
+      ],
+      "required": false
+    },
+    "inputType": "text/标签"
+  },
+  "projects.summary": {
+    "boss": {
+      "labels": [
+        "项目描述",
+        "描述该项目，向招聘者展示您的项目经验"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "项目描述",
+        "项目介绍"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "项目描述",
+        "项目介绍"
+      ],
+      "required": true
+    },
+    "inputType": "textarea"
+  },
+  "projects.achievements": {
+    "boss": {
+      "labels": [
+        "项目亮点",
+        "项目职责",
+        "项目业绩"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "项目亮点",
+        "项目职责",
+        "项目业绩"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "项目亮点",
+        "项目职责",
+        "项目业绩"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "projects.role": {
+    "boss": {
+      "labels": [
+        "担任角色",
+        "例如: UI 设计师"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "projects.link": {
+    "boss": {
+      "labels": [
+        "项目链接",
+        "例如: github.com/erik"
+      ],
+      "required": false
+    },
+    "inputType": "url"
+  },
+  "skills.name": {
+    "boss": {
+      "labels": [
+        "技能名称",
+        "技能关键词"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "技能名称",
+        "技能关键词"
+      ],
+      "required": true,
+      "note": "labels 模块"
+    },
+    "zhaopin": {
+      "labels": [
+        "技能名称",
+        "技能关键词"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "技能名称",
+        "技能关键词"
+      ],
+      "required": true,
+      "note": "国企岗位注重"
+    },
+    "inputType": "text"
+  },
+  "skills.detail": {
+    "boss": {
+      "labels": [
+        "掌握程度",
+        "技能描述"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "掌握程度",
+        "技能描述"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "掌握程度",
+        "技能描述"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "summary.items": {
+    "boss": {
+      "labels": [
+        "自我评价",
+        "个人评价",
+        "个人优势"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "自我评价",
+        "个人评价",
+        "个人优势"
+      ],
+      "required": true,
+      "note": "最少10字"
+    },
+    "zhaopin": {
+      "labels": [
+        "自我评价",
+        "个人评价",
+        "个人优势"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "自我评价",
+        "个人评价",
+        "个人优势"
+      ],
+      "required": true,
+      "note": "selfEvaluate"
+    },
+    "inputType": "textarea"
+  },
+  "certificate.name": {
+    "boss": {
+      "labels": [
+        "证书名称",
+        "资格证书名称"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "证书名称",
+        "资格证书名称"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "证书名称",
+        "资格证书名称"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "资格证书名称"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "资格证书名称"
+      ],
+      "required": true
+    },
+    "inputType": "text/picker"
+  },
+  "certificate.certLevel": {
+    "chn": {
+      "labels": [
+        "资格等级"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "certificate.issuer": {
+    "liepin": {
+      "labels": [
+        "发证机构",
+        "颁发单位"
+      ],
+      "required": false
+    },
+    "chn": {
+      "labels": [
+        "发证机构",
+        "颁发单位"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "certificate.period": {
+    "boss": {
+      "labels": [
+        "获得时间",
+        "取得时间"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "获得时间",
+        "取得时间"
+      ],
+      "required": false
+    },
+    "chn": {
+      "labels": [
+        "获得时间",
+        "取得时间"
+      ],
+      "required": true
+    },
+    "inputType": "date"
+  },
+  "certificate.certNumber": {
+    "chn": {
+      "labels": [
+        "文号"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "certificate.category": {
+    "gkld": {
+      "labels": [
+        "类别:资格证书",
+        "职称"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "language.name": {
+    "boss": {
+      "labels": [
+        "语言",
+        "语种",
+        "外国语种"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "语言"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "语种"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "外国语种"
+      ],
+      "required": true,
+      "note": "语种1必填+语种2选填"
+    },
+    "inputType": "select"
+  },
+  "language.proficiency": {
+    "boss": {
+      "labels": [
+        "熟练程度"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "熟练程度"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "熟练程度"
+      ],
+      "required": true,
+      "note": "社招"
+    },
+    "inputType": "select"
+  },
+  "language.level": {
+    "boss": {
+      "labels": [
+        "语言等级",
+        "外语水平"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "语言等级",
+        "外语水平"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "语言等级",
+        "外语水平"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "language.listeningSpeaking": {
+    "zhaopin": {
+      "labels": [
+        "听说能力"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "language.readingWriting": {
+    "zhaopin": {
+      "labels": [
+        "读写能力"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "training.institution": {
+    "zhaopin": {
+      "labels": [
+        "培训机构"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "training.course": {
+    "zhaopin": {
+      "labels": [
+        "培训课程"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "training.period": {
+    "zhaopin": {
+      "labels": [
+        "培训时间"
+      ],
+      "required": true
+    },
+    "inputType": "双 date"
+  },
+  "family.name": {
+    "chn": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "family.birthDate": {
+    "chn": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "family.relationship": {
+    "chn": {
+      "labels": [
+        "与本人关系"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "family.unit": {
+    "chn": {
+      "labels": [
+        "工作单位"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "family.position": {
+    "chn": {
+      "labels": [
+        "职务"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "family.isGroupStaff": {
+    "chn": {
+      "labels": [
+        "是否国家能源集团职工"
+      ],
+      "required": true
+    },
+    "inputType": "boolean select"
+  },
+  "profile.name": {
+    "boss": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "profile.phone": {
+    "boss": {
+      "labels": [
+        "手机号",
+        "联系电话"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "手机号",
+        "联系电话"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "手机号",
+        "联系电话"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "手机号",
+        "联系电话"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "profile.email": {
+    "boss": {
+      "labels": [
+        "邮箱"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "邮箱"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "邮箱"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "邮箱"
+      ],
+      "required": true
+    },
+    "inputType": "email"
+  },
+  "profile.location": {
+    "boss": {
+      "labels": [
+        "现居地",
+        "居住地",
+        "所在城市"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "现居地",
+        "居住地",
+        "所在城市"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "现居地",
+        "居住地",
+        "所在城市"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "profile.title": {
+    "boss": {
+      "labels": [
+        "期望岗位",
+        "求职意向"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "期望岗位",
+        "求职意向"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "期望岗位",
+        "求职意向"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "profile.experience": {
+    "boss": {
+      "labels": [
+        "工作年限"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "工作年限"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "工作年限"
+      ],
+      "required": true
+    },
+    "gkld": {
+      "labels": [
+        "总工作年限"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "profile.jobStatus": {
+    "boss": {
+      "labels": [
+        "求职状态"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "求职状态"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "profile.gender": {
+    "boss": {
+      "labels": [
+        "性别"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "性别"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "性别"
+      ],
+      "required": false
+    },
+    "gkld": {
+      "labels": [
+        "性别"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "性别"
+      ],
+      "required": true,
+      "note": "radio"
+    },
+    "inputType": "select/radio"
+  },
+  "profile.birthDate": {
+    "boss": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": false
+    },
+    "gkld": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": true
+    },
+    "inputType": "date"
+  },
+  "profile.politicalStatus": {
+    "liepin": {
+      "labels": [
+        "政治面貌"
+      ],
+      "required": false
+    },
+    "gkld": {
+      "labels": [
+        "政治面貌"
+      ],
+      "required": true,
+      "note": "匹配字段"
+    },
+    "chn": {
+      "labels": [
+        "政治面貌"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "profile.ethnicity": {
+    "gkld": {
+      "labels": [
+        "民族"
+      ],
+      "required": false
+    },
+    "chn": {
+      "labels": [
+        "民族"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "profile.hukou": {
+    "gkld": {
+      "labels": [
+        "户籍地址",
+        "现户口所在"
+      ],
+      "required": false
+    },
+    "chn": {
+      "labels": [
+        "户籍地址",
+        "现户口所在"
+      ],
+      "required": true
+    },
+    "inputType": "省市(区)联动"
+  },
+  "profile.originPlace": {
+    "gkld": {
+      "labels": [
+        "生源地",
+        "生源所在地"
+      ],
+      "required": false
+    },
+    "chn": {
+      "labels": [
+        "生源地",
+        "生源所在地"
+      ],
+      "required": true,
+      "note": "校招;社招无"
+    },
+    "inputType": "联动"
+  },
+  "profile.nativePlace": {
+    "chn": {
+      "labels": [
+        "籍贯"
+      ],
+      "required": true,
+      "note": "≠户籍≠生源地"
+    },
+    "inputType": "二级联动"
+  },
+  "profile.marriage": {
+    "chn": {
+      "labels": [
+        "婚姻状况"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "profile.idType": {
+    "chn": {
+      "labels": [
+        "证件类型"
+      ],
+      "required": true,
+      "note": "敏感"
+    },
+    "inputType": "select"
+  },
+  "profile.idNumber": {
+    "chn": {
+      "labels": [
+        "证件号码"
+      ],
+      "required": true,
+      "note": "敏感"
+    },
+    "inputType": "text"
+  },
+  "profile.joinPartyDate": {
+    "chn": {
+      "labels": [
+        "入党时间"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "profile.emergencyContact": {
+    "chn": {
+      "labels": [
+        "紧急联系人",
+        "紧急电话"
+      ],
+      "required": true
+    },
+    "inputType": "text×2"
+  },
+  "profile.health": {
+    "chn": {
+      "labels": [
+        "健康状况"
+      ],
+      "required": true,
+      "note": "敏感,校招"
+    },
+    "inputType": "text"
+  },
+  "profile.height": {
+    "chn": {
+      "labels": [
+        "身高"
+      ],
+      "required": true,
+      "note": "敏感,校招"
+    },
+    "inputType": "text"
+  },
+  "profile.weight": {
+    "chn": {
+      "labels": [
+        "体重"
+      ],
+      "required": true,
+      "note": "敏感,校招"
+    },
+    "inputType": "text"
+  },
+  "profile.isCaredCounty": {
+    "chn": {
+      "labels": [
+        "国家能源乡村振兴对口支援县困难家庭毕业生"
+      ],
+      "required": true,
+      "note": "集团特有,校招"
+    },
+    "inputType": "boolean select"
+  },
+  "profile.hasRelativeAvoidance": {
+    "chn": {
+      "labels": [
+        "是否存在亲属回避情况"
+      ],
+      "required": true
+    },
+    "inputType": "boolean select"
+  },
+  "profile.isEmployedIn2Years": {
+    "chn": {
+      "labels": [
+        "是否存在两年择业期已就业"
+      ],
+      "required": true,
+      "note": "校招"
+    },
+    "inputType": "boolean select"
+  },
+  "profile.relativeInGroup": {
+    "chn": {
+      "labels": [
+        "国家能源亲属"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "profile.otherSupplement": {
+    "chn": {
+      "labels": [
+        "其他需要说明"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "profile.preferExamCities": {
+    "chn": {
+      "labels": [
+        "首选考试城市"
+      ],
+      "required": true,
+      "note": "两个志愿"
+    },
+    "inputType": "select×2"
+  },
+  "profile.professionalAchievements": {
+    "chn": {
+      "labels": [
+        "取得成果"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "profile.rewardsAndPunishments": {
+    "chn": {
+      "labels": [
+        "奖惩情况"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "profile.hobby": {
+    "chn": {
+      "labels": [
+        "爱好"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "profile.specialty": {
+    "chn": {
+      "labels": [
+        "特长"
+      ],
+      "required": false
+    },
+    "inputType": "textarea"
+  },
+  "profile.firstWorkDate": {
+    "zhaopin": {
+      "labels": [
+        "参加工作时间"
+      ],
+      "required": true
+    },
+    "chn": {
+      "labels": [
+        "参加工作时间"
+      ],
+      "required": true,
+      "note": "社招;校招无"
+    },
+    "inputType": "date"
+  },
+  "profile.github": {
+    "boss": {
+      "labels": [
+        "GitHub",
+        "个人主页"
+      ],
+      "required": false
+    },
+    "liepin": {
+      "labels": [
+        "GitHub",
+        "个人主页"
+      ],
+      "required": false
+    },
+    "inputType": "url"
+  },
+  "profile.avatar": {
+    "boss": {
+      "labels": [
+        "头像"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "头像"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "头像"
+      ],
+      "required": true
+    },
+    "inputType": "file(不自动传)"
+  },
+  "profile.expectSalary": {
+    "liepin": {
+      "labels": [
+        "期望薪资"
+      ],
+      "required": true,
+      "note": "三框联动 low/high/months"
+    },
+    "zhaopin": {
+      "labels": [
+        "期望薪资"
+      ],
+      "required": true,
+      "note": "三框联动 low/high/months"
+    },
+    "inputType": "三 select"
+  },
+  "profile.expectCities": {
+    "boss": {
+      "labels": [
+        "期望城市"
+      ],
+      "required": true
+    },
+    "liepin": {
+      "labels": [
+        "期望城市"
+      ],
+      "required": true
+    },
+    "zhaopin": {
+      "labels": [
+        "期望城市"
+      ],
+      "required": false
+    },
+    "inputType": "多选"
+  },
+  "profile.expectIndustry": {
+    "liepin": {
+      "labels": [
+        "期望行业"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "profile.expectJobs": {
+    "boss": {
+      "labels": [
+        "期望职位"
+      ],
+      "required": true,
+      "note": "多条目复合"
+    },
+    "liepin": {
+      "labels": [
+        "期望职位"
+      ],
+      "required": true,
+      "note": "多条目复合"
+    },
+    "zhaopin": {
+      "labels": [
+        "期望职位"
+      ],
+      "required": true,
+      "note": "多条目;上限职位5/行业3/城市5,薪资单位元/月"
+    },
+    "inputType": "复合"
+  },
+  "profile.expectPreference": {
+    "zhaopin": {
+      "labels": [
+        "求职偏好"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "profile.wechat": {
+    "liepin": {
+      "labels": [
+        "微信号"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "profile.currentSalary": {
+    "liepin": {
+      "labels": [
+        "当前薪资"
+      ],
+      "required": false
+    },
+    "zhaopin": {
+      "labels": [
+        "当前薪资"
+      ],
+      "required": false
+    },
+    "inputType": "text×2"
+  },
+  "profile.examRegion": {
+    "gkld": {
+      "labels": [
+        "报考地区"
+      ],
+      "required": true
+    },
+    "inputType": "地区 picker"
+  },
+  "profile.specialIdentity": {
+    "gkld": {
+      "labels": [
+        "特殊身份"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "profile.grassrootsProject": {
+    "gkld": {
+      "labels": [
+        "服务基层项目"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "profile.honors": {
+    "gkld": {
+      "labels": [
+        "重要荣誉成就"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "_ignore": {
+    "boss": [
+      "输入道具/VIP兑换码",
+      "请输入",
+      "请填写内容",
+      "选择年月",
+      "对该公司隐藏我的简历"
+    ]
+  }
+}

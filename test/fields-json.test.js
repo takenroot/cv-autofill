@@ -5,10 +5,14 @@ const path = require('path');
 const { buildFields, render } = require('../scripts/build-fields.js');
 
 const SCHEMA_PATH = path.join(__dirname, '../schema/cv-superset.schema.json');
+const LABELS_PATH = path.join(__dirname, '../schema/labels.json');
 const FIELDS_PATH = path.join(__dirname, '../schema/fields.json');
 
 const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
-const expected = render(buildFields(schema));
+const labels = JSON.parse(fs.readFileSync(LABELS_PATH, 'utf8'));
+const out = buildFields(schema, labels);
+delete out._overrides; // 仅 CLI 展示用,不进 fields.json
+const expected = render(out);
 const actual = fs.existsSync(FIELDS_PATH) ? fs.readFileSync(FIELDS_PATH, 'utf8') : '';
 
 let failed = false;

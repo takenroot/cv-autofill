@@ -3,3 +3,6 @@ test/cookies/
 test/*.png
 test/resume/
 test/dom/
+
+# 真实简历数据(个人敏感信息)
+docs/resume-data.json

@@ -1,0 +1,277 @@
+{
+  "platform": "boss",
+  "probedAt": "2026-08-18T07:55:40.820Z",
+  "modules": [
+    {
+      "name": "BOSS直聘_工作经历(2026_8_12 18：47：32)",
+      "url": "file:///home/saltedfish/project/cv-autofill/test/dom/boss/BOSS直聘_工作经历(2026_8_12 18：47：32).html",
+      "section": "experience",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "例如： 北京华品博睿网络技术有限公司",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "选择所属行业",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "例如：产品部",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "选择职位名称",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "选择在职时间",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "选择在职时间",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "",
+          "name": "",
+          "placeholder": "1、主要负责新员工入职培训；\n2、分析制定员工每月个人销售业绩；\n3、帮助员工提高每日客单价，整体店面管理等工作。",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "",
+          "name": "",
+          "placeholder": "填写完整、有吸引力的工作业绩，有助于您更多地吸引Boss的关注\n例如：\n\n1、取得的成绩...\n2、实现的突破...\n3、获得的表彰...",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "id": "",
+          "name": "",
+          "placeholder": "",
+          "label": "对该公司隐藏我的简历",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "输入道具/VIP兑换码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "BOSS直聘_教育经历(2026_8_12 18：48：06)",
+      "url": "file:///home/saltedfish/project/cv-autofill/test/dom/boss/BOSS直聘_教育经历(2026_8_12 18：48：06).html",
+      "section": "education",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "选择学历/学制类型",
+          "label": "本科 / 全日制",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "例如：北京大学",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "例如：计算机科学与技术",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "",
+          "name": "",
+          "placeholder": "1、在校担任职务…\n2、获得荣誉…\n3、所学主要课程…",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "请输入",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "",
+          "name": "",
+          "placeholder": "描述毕设/论文主要内容，向BOSS展示您的学术能力\n例如:\n1、选题的目的及意义...\n2、摘要及关键词...\n3、论文结论或成果...",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "输入道具/VIP兑换码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "BOSS直聘_项目经历 (2026_8_12 18：48：48)",
+      "url": "file:///home/saltedfish/project/cv-autofill/test/dom/boss/BOSS直聘_项目经历 (2026_8_12 18：48：48).html",
+      "section": "projects",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "例如: 直聘网",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "例如: UI 设计师",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "例如: github.com/erik",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "选择年月",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "选择年月",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "",
+          "name": "",
+          "placeholder": "描述该项目，向招聘者展示您的项目经验\n例如：\n1、项目概述…\n2、人员分工…\n3、我的分工…",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "",
+          "name": "",
+          "placeholder": "请填写内容",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "输入道具/VIP兑换码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "BOSS直聘 (2026_8_12 18：46：55)",
+      "url": "file:///home/saltedfish/project/cv-autofill/test/dom/boss/BOSS直聘 (2026_8_12 18：46：55).html",
+      "section": "profile",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "输入道具/VIP兑换码",
+          "label": "",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

@@ -56,10 +56,14 @@
         school: i.school || '',
         major: i.major || '',
         degree: i.degree || '',
+        degreeType: i.degreeType || '',
         period: i.period || '',
+        campus: i.campus || '',
       })),
       projects: getSection('projects').map((i) => ({
         name: i.name || '',
+        role: i.role || '',
+        link: i.link || '',
         period: i.period || '',
         summary: i.summary || '',
         highlights: (Array.isArray(i.achievements) ? i.achievements.join('\n') : i.achievements) || (Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights) || '', // 迁移期双读: highlights 老 key 兜底 (CV 已改名 achievements)
@@ -138,7 +142,7 @@
     {
       key: 'experienceYears',
       labels: ['工作年限', '工作经验', '工龄', 'years of experience'],
-      names: [/experience|years/i, /^工作年限|工作经验|工龄$/],
+      names: [/years|工龄/i, /^工作年限|工作经验|工龄$/], // 不匹配裸 experience: 猎聘在校经历 textarea id=#experience(#2 串扰根因)
       placeholders: ['请选择工作年限'],
     },
     {
@@ -164,6 +168,55 @@
       labels: ['工作内容', '工作职责', '主要业绩', '工作描述', 'highlights', 'responsibilities'],
       names: [/highlights|responsibilities|duty|desc/i, /^工作内容|工作职责|主要业绩|工作描述$/],
       placeholders: ['请描述工作内容', '工作职责'],
+    },
+    // 拆分平台(Boss): 工作内容 ← summary,业绩 ← achievements;合并平台(猎聘/智联)仍走 highlights(合并文本)
+    {
+      key: 'workContent',
+      labels: ['工作内容', '工作描述', '职责描述'],
+      names: [/^workcontent$/i, /^工作内容|工作描述|职责描述$/],
+      placeholders: ['工作内容', '工作描述'],
+    },
+    {
+      key: 'achievements',
+      labels: ['工作业绩', '业绩成果', '业绩'],
+      names: [/^achievements$/i, /achievement/i, /^工作业绩|业绩成果$/],
+      placeholders: ['工作业绩', '业绩'],
+    },
+    {
+      key: 'projectName',
+      labels: ['项目名称'],
+      names: [/^project[_\-]?name$/i, /^项目名称$/], // 不用裸 /^name$/: 猎聘项目页 #name 与姓名冲突(#3),猎聘走 override
+      placeholders: ['请输入项目名称', '项目名称'],
+    },
+    {
+      key: 'projectRole',
+      labels: ['项目职务', '担任角色', '项目角色'],
+      names: [/^role$/i, /^项目职务|担任角色|项目角色$/],
+      placeholders: ['担任角色', '项目职务'],
+    },
+    {
+      key: 'projectLink',
+      labels: ['项目链接'],
+      names: [/^(project[_\-]?)?(link|url)$/i, /^项目链接$/],
+      placeholders: ['项目链接'],
+    },
+    {
+      key: 'projectSummary',
+      labels: ['项目描述', '项目介绍'],
+      names: [/^project[_\-]?(desc|summary)$/i, /^项目描述|项目介绍$/],
+      placeholders: ['项目描述', '描述该项目'],
+    },
+    {
+      key: 'projectAchievements',
+      labels: ['项目业绩', '项目成果'],
+      names: [/^项目业绩|项目成果$/],
+      placeholders: ['项目业绩', '项目成果'],
+    },
+    {
+      key: 'campus',
+      labels: ['在校经历', '校园经历'],
+      names: [/^campus$/i, /^在校经历|校园经历$/], // 猎聘 #experience 走 override,此处不碰
+      placeholders: ['在校经历', '校园经历'],
     },
     {
       key: 'company',
@@ -211,25 +264,41 @@
         school: '#rc_select_0',
         degree: '#degree',
         major: '#rc_select_2',
+        campus: '#experience', // 猎聘 eduExp 的 #experience 是"在校经历",不是工作年限(#2)
       },
       workExp: {
         company: '#rc_select_0',
         position: '#rc_select_2',
-        highlights: '#duty',
+        highlights: '#duty', // 职责业绩合并框 ← summary+achievements 合并文本
       },
       selfAssess: {
         summary: '#selfAssess',
       },
     },
+    // 智联项目面板: 名称框 placeholder 只有"必填"二字,描述框是鸡汤文案,通用匹配必漏(#8)
+    // 锚点也摸不到 → 面板容器级覆盖
+    'i.zhaopin.com': {
+      '*': {
+        projectName: '.project-exp-edit-wrapper input[placeholder="必填"]',
+        projectSummary: '.project-exp-edit-wrapper textarea',
+      },
+    },
     // Boss直聘: 字段无 id/name，全靠独特 placeholder 区分（离线 DOM 实测）
+    // 工作/项目都是"内容+业绩"双框,分开填(#4);项目页字段此前缺失(#6)
     'www.zhipin.com': {
       '*': {
         company: 'input[placeholder*="华品博睿"]',
         position: 'input[placeholder*="选择职位名称"]',
-        highlights: 'textarea[placeholder*="新员工入职培训"]', // 工作内容(3000字)
+        workContent: 'textarea[placeholder*="新员工入职培训"]', // 工作内容(3000字) ← summary
+        achievements: 'textarea[placeholder*="工作业绩"]', // 工作业绩(1000字) ← achievements
         school: 'input[placeholder*="例如：北京大学"]',
         major: 'input[placeholder*="例如：计算机科学与技术"]',
-        degree: 'input[placeholder*="选择学历/学制类型"]', // 组合选择器 "本科 / 全日制"，纯文本填入可能不生效
+        degree: 'input[placeholder*="选择学历/学制类型"]', // 组合选择器 "本科 / 全日制",走 fillBossDegree
+        projectName: 'input[placeholder*="直聘网"]',
+        projectRole: 'input[placeholder*="UI 设计师"]',
+        projectLink: 'input[placeholder*="github.com/erik"]',
+        projectSummary: 'textarea[placeholder*="描述该项目"]',
+        projectAchievements: 'textarea[placeholder="请填写内容"]',
       },
     },
   };
@@ -592,44 +661,79 @@
 
   // ===== 4. 主填充逻辑 =====
 
+  // 多段经历(#5): 填"页面上还没有"的第一段,而不是永远填第一段。
+  // 依据: 打开面板时页面背景里已有条目列表的文本(公司/学校/项目名)。
+  // 注意 input 的 value 不进 innerText,编辑面板的已存值不会误判为"已在页面"。
+  const normText = (s) => String(s || '').replace(/[\s()（）]/g, '');
+  function isEntryOnPage(parts) {
+    const text = normText(document.body.innerText);
+    return parts.filter(Boolean).every((p) => text.includes(normText(p)));
+  }
+  function pickEntry(items, idPartsOf) {
+    const idx = items.findIndex((it) => !isEntryOnPage(idPartsOf(it)));
+    return idx < 0 ? null : { item: items[idx], index: idx };
+  }
+
+  // 已有内容不覆盖: 空框才填;已是目标值→标绿报"未改动";不同内容→skipped 报原因
+  // 返回 'empty' | 'same' | 'diff'
+  // radio/checkbox 的 value 是固有属性不是用户内容,不参与占用判断
+  function occupancy(el, value) {
+    if (el.type === 'radio' || el.type === 'checkbox') return 'empty';
+    const cur = el.value;
+    if (!cur) return 'empty';
+    return normText(cur) === normText(value) ? 'same' : 'diff';
+  }
+
   async function fillForm(cv) {
     const fields = detectFields();
     const report = { filled: [], skipped: [], unknown: [] };
-
-    const mappings = {
-      fullName: cv.fullName,
-      firstName: cv.firstName,
-      lastName: cv.lastName,
-      email: cv.email,
-      phone: cv.phone,
-      location: cv.location,
-      gender: cv.gender,
-      birthDate: cv.birthDate,
-      experienceYears: cv.experienceYears,
-      title: cv.title,
-      github: cv.github,
-      summary: cv.summary,
-    };
-
-    for (const [key, value] of Object.entries(mappings)) {
-      const field = fields[key];
-      if (field && value) {
-        const ok = await setValue(field.el, value, key);
-        if (ok) {
-          field.el.classList.add(FILLED_CLASS);
-          report.filled.push({ key, value: String(value).slice(0, 50) });
-        } else {
-          report.skipped.push({ key, reason: 'setValue failed' });
-        }
-      } else if (value) {
-        report.unknown.push({ key, value: String(value).slice(0, 50) });
-      }
-    }
 
     // 模块页门控：猎聘 eduExp 页只填 education，workExp 页只填 experience，
     // 否则 experience 会抢走 eduExp 页的开始/结束时间框
     const editType = new URLSearchParams(location.search).get('editType') || '';
     let onlySection = { workExp: 'experience', eduExp: 'education', projectExp: 'projects' }[editType];
+
+    // 猎聘式独立模块页(editType)没有任何 profile 字段:
+    // profile 映射必须整组跳过,否则姓名会填进项目页 #name、工作年限会填进教育页 #experience(#2/#3)
+    if (!editType) {
+      const mappings = {
+        fullName: cv.fullName,
+        firstName: cv.firstName,
+        lastName: cv.lastName,
+        email: cv.email,
+        phone: cv.phone,
+        location: cv.location,
+        gender: cv.gender,
+        birthDate: cv.birthDate,
+        experienceYears: cv.experienceYears,
+        title: cv.title,
+        github: cv.github,
+        summary: cv.summary,
+      };
+
+      for (const [key, value] of Object.entries(mappings)) {
+        const field = fields[key];
+        if (field && value) {
+          const occ = occupancy(field.el, value);
+          if (occ === 'same') {
+            field.el.classList.add(FILLED_CLASS);
+            report.filled.push({ key, value: '已是该值,未改动' });
+          } else if (occ === 'diff') {
+            report.skipped.push({ key, reason: `已有不同内容,未覆盖: ${String(field.el.value).slice(0, 20)}` });
+          } else {
+            const ok = await setValue(field.el, value, key);
+            if (ok) {
+              field.el.classList.add(FILLED_CLASS);
+              report.filled.push({ key, value: String(value).slice(0, 50) });
+            } else {
+              report.skipped.push({ key, reason: 'setValue failed' });
+            }
+          }
+        } else if (value) {
+          report.unknown.push({ key, value: String(value).slice(0, 50) });
+        }
+      }
+    }
 
     // 智联等内联面板没有 URL 参数：按可见锚点字段推断当前打开的模块
     // （看到"公司名称"就是工作经历面板，看到"学校名称"就是教育面板；多个锚点说明是整页表单，不门控）
@@ -643,19 +747,143 @@
       if (has(/公司名称|工作单位|华品博睿/)) anchors.push('experience');
       if (has(/学校名称|院校名称|例如：北京大学/)) anchors.push('education');
       if (has(/项目名称|直聘网/)) anchors.push('projects');
+      // 智联项目面板 placeholder 无信号("必填"),用容器类做锚点
+      const projPanel = document.querySelector('.project-exp-edit-wrapper');
+      if (projPanel && projPanel.getBoundingClientRect().width > 0) anchors.push('projects');
       if (anchors.length === 1) onlySection = anchors[0];
     }
 
-    // 工作经历：只填第一个 detected company/position/period/highlights 组合
-    if ((!onlySection || onlySection === 'experience') && cv.experience.length > 0) {
-      const exp = cv.experience[0];
-      await fillRepeatedSection(['company', 'position', 'period', 'highlights'], exp, report, 'experience[0]');
+    const host = window.__cvAutofillHostname || location.hostname;
+    const isSplitContent = host.includes('zhipin.com'); // Boss 工作内容/业绩双框拆分(#4);猎聘/智联合并填
+
+    // 身份字段(公司/学校/项目名)的元素定位:覆盖选择器优先,否则按规则打分。
+    // 用于"编辑面板绑定检查":面板身份框已被占用且≠CV 选中段 → 整段不填,防止串数据(#5)
+    function findFieldEl(key) {
+      const sel = getPlatformOverride(key);
+      if (sel) {
+        const el = document.querySelector(sel);
+        if (el) return el;
+      }
+      const rule = FIELD_RULES.find((r) => r.key === key) || { labels: [key], names: [new RegExp(key, 'i')] };
+      let best = null;
+      for (const el of document.querySelectorAll('input, textarea, select')) {
+        if (['hidden', 'submit', 'button'].includes(el.type)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (matchScore(el, rule) >= 30) {
+          best = el;
+          break;
+        }
+      }
+      return best;
+    }
+    // 编辑面板绑定检查(#5): 面板上任何"强字段"(身份框+内容框)已有≠CV 选中段的内容,
+    // 说明面板属于别的已存条目 → 整段不填,防止把下一段数据串进旧条目。
+    // (只查身份框不够:智联编辑面板的公司/职位是自定义组件,input.value 读不到)
+    // 返回占用它的 key,未占用返回 null
+    function panelBoundToOther(pairs) {
+      for (const [key, value] of pairs) {
+        if (!value) continue;
+        const el = findFieldEl(key);
+        if (el && occupancy(el, value) === 'diff') return key;
+      }
+      return null;
     }
 
-    // 教育背景
+    // 工作经历：Boss 拆成 工作内容←summary + 业绩←achievements;其他平台合并进一个框
+    // #5: 按 公司+职位 在页面文本里识别已存在条目,填"CV 有而页面没有"的第一段
+    if ((!onlySection || onlySection === 'experience') && cv.experience.length > 0) {
+      const picked = pickEntry(cv.experience, (e) => [e.company, e.position]);
+      if (!picked) {
+        report.filled.push({ key: 'experience', value: `CV ${cv.experience.length} 段页面上都已存在,跳过` });
+      } else {
+      const exp = picked.item;
+      const mergedExp = [exp.summary, exp.highlights].filter(Boolean).join('\n');
+      const boundBy = panelBoundToOther([
+        ['company', exp.company],
+        [isSplitContent ? 'workContent' : 'highlights', isSplitContent ? exp.summary : mergedExp],
+      ]);
+      if (boundBy) {
+        report.skipped.push({ key: 'experience', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
+      } else {
+        const label = `experience[${picked.index}]`;
+        if (picked.index > 0) report.filled.push({ key: 'experience', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
+        if (isSplitContent) {
+          await fillRepeatedSection(
+            ['company', 'position', 'period', 'workContent', 'achievements'],
+            { ...exp, workContent: exp.summary, achievements: exp.highlights },
+            report,
+            label
+          );
+        } else {
+          await fillRepeatedSection(['company', 'position', 'period', 'highlights'], { ...exp, highlights: mergedExp }, report, label);
+        }
+      }
+      }
+    }
+
+    // 教育背景(#5: 按 学校+专业 识别已存在条目)
     if ((!onlySection || onlySection === 'education') && cv.education.length > 0) {
-      const edu = cv.education[0];
-      await fillRepeatedSection(['school', 'major', 'degree', 'period'], edu, report, 'education[0]');
+      const picked = pickEntry(cv.education, (e) => [e.school, e.major]);
+      if (!picked) {
+        report.filled.push({ key: 'education', value: `CV ${cv.education.length} 段页面上都已存在,跳过` });
+      } else {
+        const boundBy = panelBoundToOther([
+          ['school', picked.item.school],
+          ['major', picked.item.major],
+        ]);
+        if (boundBy) {
+          report.skipped.push({ key: 'education', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
+        } else {
+          const label = `education[${picked.index}]`;
+          if (picked.index > 0) report.filled.push({ key: 'education', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
+          await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label);
+        }
+      }
+    }
+
+    // 项目经历(#6: 此前整个 section 缺失,Boss 项目页零填充;智联描述+业绩合并一整块)
+    // #5: 按项目名识别已存在条目
+    if ((!onlySection || onlySection === 'projects') && cv.projects.length > 0) {
+      const picked = pickEntry(cv.projects, (p) => [p.name]);
+      if (!picked) {
+        report.filled.push({ key: 'projects', value: `CV ${cv.projects.length} 段页面上都已存在,跳过` });
+      } else {
+        const proj = picked.item;
+        const mergedProj = [proj.summary, proj.highlights].filter(Boolean).join('\n');
+        const boundBy = panelBoundToOther([
+          ['projectName', proj.name],
+          ['projectSummary', isSplitContent ? proj.summary : mergedProj],
+        ]);
+        if (boundBy) {
+          report.skipped.push({ key: 'projects', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
+        } else {
+          const label = `projects[${picked.index}]`;
+          if (picked.index > 0) report.filled.push({ key: 'projects', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
+          if (isSplitContent) {
+            await fillRepeatedSection(
+              ['projectName', 'projectRole', 'projectLink', 'period', 'projectSummary', 'projectAchievements'],
+              {
+                projectName: proj.name,
+                projectRole: proj.role,
+                projectLink: proj.link,
+                period: proj.period,
+                projectSummary: proj.summary,
+                projectAchievements: proj.highlights,
+              },
+              report,
+              label
+            );
+          } else {
+            await fillRepeatedSection(
+              ['projectName', 'period', 'projectSummary'],
+              { projectName: proj.name, period: proj.period, projectSummary: mergedProj },
+              report,
+              label
+            );
+          }
+        }
+      }
     }
 
     // 高亮未匹配字段
@@ -663,6 +891,43 @@
 
     console.log('[CV Auto-Fill] Report:', report);
     return report;
+  }
+
+  // 日期控件写入后回读校验(#1): 猎聘日期组件收到无法解析的文本会渲染出
+  // "Inv凌晨2015/9/1..." 这类 Invalid date 垃圾 —— 填错比不填更糟,清空并进失败报告
+  function isDateGarbage(el) {
+    return /invalid|nan|凌晨/i.test(el.value || '');
+  }
+
+  function clearValue(el) {
+    el.focus();
+    setNativeValue(el, '');
+    dispatchEvents(el);
+  }
+
+  // Boss 学历是"本科 / 全日制"组合选择器(#9): readonly input 点开双列面板,纯文本填入不生效。
+  // CV 只有学历没有学制时默认补"全日制"(用户决策: 非全日制在 CV 里显式标 degreeType)。
+  async function fillBossDegree(el, degree, degreeType) {
+    const want2 = degreeType || '全日制';
+    const clickOption = (text) => {
+      const cand = Array.from(document.querySelectorAll('li, div, span')).filter((o) => {
+        const r = o.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return false;
+        const t = (o.innerText || '').trim();
+        return t === text && !Array.from(o.children).some((c) => (c.innerText || '').trim() === t);
+      });
+      if (!cand.length) return false;
+      cand[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      cand[0].click();
+      return true;
+    };
+    el.click();
+    await new Promise((r) => setTimeout(r, 600));
+    if (!clickOption(degree)) return false;
+    await new Promise((r) => setTimeout(r, 400));
+    if (!clickOption(want2)) return false;
+    await new Promise((r) => setTimeout(r, 300));
+    return (el.value || '').includes(degree.slice(0, 2));
   }
 
   async function fillRepeatedSection(keys, data, report, label) {
@@ -691,15 +956,35 @@
         if (startEl || endEl) {
           const { start, end, current } = splitPeriod(value);
           let any = false;
-          if (startEl && start && (await setValue(startEl, start, key))) {
-            startEl.classList.add(FILLED_CLASS);
-            report.filled.push({ key: `${label}.period.start`, value: start });
-            any = true;
-          }
-          if (endEl && end && (await setValue(endEl, end, key))) {
-            endEl.classList.add(FILLED_CLASS);
-            report.filled.push({ key: `${label}.period.end`, value: end });
-            any = true;
+          // 日期框同样适用"已有内容不覆盖"(#5 编辑面板安全)
+          for (const [el, val, tag] of [
+            [startEl, start, 'start'],
+            [endEl, end, 'end'],
+          ]) {
+            if (!el || !val) continue;
+            const occ = occupancy(el, val);
+            if (occ === 'same') {
+              el.classList.add(FILLED_CLASS);
+              report.filled.push({ key: `${label}.period.${tag}`, value: '已是该值,未改动' });
+              any = true;
+              continue;
+            }
+            if (occ === 'diff') {
+              report.skipped.push({ key: `${label}.period.${tag}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
+              any = true;
+              continue;
+            }
+            if (await setValue(el, val, key)) {
+              if (isDateGarbage(el)) {
+                clearValue(el);
+                report.skipped.push({ key: `${label}.period.${tag}`, reason: '日期控件未接受(回读垃圾值已清空),请手动点选' });
+                any = true; // 已处理,不再报通用失败
+              } else {
+                el.classList.add(FILLED_CLASS);
+                report.filled.push({ key: `${label}.period.${tag}`, value: val });
+                any = true;
+              }
+            }
           }
           // 原文写"至今" → 勾"至今"checkbox 而不是留空结束时间
           // （iview 等框架的 checkbox 文本在祖父节点上，getFieldText 摸不到，需放宽一层）
@@ -724,27 +1009,73 @@
         }
       }
 
+      // Boss 学历组合选择器(#9): 点开面板选"学历 / 学制"两段,缺学制默认全日制
+      if (key === 'degree' && (window.__cvAutofillHostname || location.hostname).includes('zhipin.com')) {
+        const sel = getPlatformOverride('degree');
+        const el = sel && document.querySelector(sel);
+        if (el && !el.classList.contains(FILLED_CLASS)) {
+          // 已占用(#5): 值含目标学历→未改动;不同学历→不覆盖
+          if (el.value) {
+            if (normText(el.value).includes(normText(value))) {
+              el.classList.add(FILLED_CLASS);
+              report.filled.push({ key: `${label}.degree`, value: '已是该值,未改动' });
+            } else {
+              report.skipped.push({ key: `${label}.degree`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
+            }
+            continue;
+          }
+          const ok = await fillBossDegree(el, value, data.degreeType);
+          if (ok) {
+            el.classList.add(FILLED_CLASS);
+            report.filled.push({ key: `${label}.degree`, value: `${value} / ${data.degreeType || '全日制'}` });
+          } else {
+            report.skipped.push({ key: `${label}.degree`, reason: '组合选择器未生效(需面板内点选"学历/学制"两段),请手动选择' });
+          }
+        }
+        continue;
+      }
+
       // 平台覆盖选择器优先（rc_select_* 等零文本信号字段）
       const overrideSel = getPlatformOverride(key);
       if (overrideSel) {
         const el = document.querySelector(overrideSel);
         if (el && !el.classList.contains(FILLED_CLASS)) {
-          const ok = await setValue(el, value, key);
-          if (ok) {
+          const occ = occupancy(el, value);
+          if (occ === 'same') {
             el.classList.add(FILLED_CLASS);
-            report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
+            report.filled.push({ key: `${label}.${key}`, value: '已是该值,未改动' });
+          } else if (occ === 'diff') {
+            report.skipped.push({ key: `${label}.${key}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
           } else {
-            report.skipped.push({ key: `${label}.${key}`, reason: 'override setValue failed' });
+            const ok = await setValue(el, value, key);
+            if (ok) {
+              el.classList.add(FILLED_CLASS);
+              report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
+            } else {
+              report.skipped.push({ key: `${label}.${key}`, reason: 'override setValue failed' });
+            }
           }
           continue;
         }
       }
 
       // 找一个未填充且匹配的字段
+      let matched = false;
       for (const el of inputs) {
         if (el.classList.contains(FILLED_CLASS)) continue;
         const score = matchScore(el, FIELD_RULES.find((r) => r.key === key) || { labels: [key], names: [new RegExp(key, 'i')] });
         if (score >= 30) {
+          matched = true;
+          const occ = occupancy(el, value);
+          if (occ === 'same') {
+            el.classList.add(FILLED_CLASS);
+            report.filled.push({ key: `${label}.${key}`, value: '已是该值,未改动' });
+            break;
+          }
+          if (occ === 'diff') {
+            report.skipped.push({ key: `${label}.${key}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
+            break;
+          }
           const ok = await setValue(el, value, key);
           if (ok) {
             el.classList.add(FILLED_CLASS);
@@ -753,6 +1084,8 @@
           }
         }
       }
+      // 有值但全场没找到输入框:报出来,不静默丢(如 Boss 教育时间段仅年份选择器无文本框)
+      if (!matched) report.skipped.push({ key: `${label}.${key}`, reason: '未找到匹配输入框,请手动填写' });
     }
   }
 

@@ -1,5 +1,9 @@
-// Boss直聘工作经历编辑页填充测试：用 SingleFile 保存的真实 DOM 做夹具
-// 不触真站，验证 placeholder 覆盖选择器 + YYYY-MM 日期格式 + 共用 placeholder 日期对
+// Boss直聘编辑页填充测试：用 SingleFile 保存的真实 DOM 做夹具
+// 不触真站。四组场景:
+//   占用保护(#5): 三个夹具都是"已存条目的编辑面板",值全预填 —— 身份不符整段跳过/相同值报未改动
+//   空面板填充: 清空值后走"添加"路径 —— 工作内容/业绩双框拆分(#4)、项目字段组(#6)、学历组合(#9)
+//   多段匹配(#5): 页面已有第 1 段 → 填 CV 第 2 段;全已存在 → 整段跳过
+//   教育: 学历组合选择器(#9) —— 夹具无面板 JS,应"尝试后进 skipped",绝不静默
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -7,24 +11,34 @@ const path = require('path');
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
 const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../prototype/cv-autofill.user.js'), 'utf8');
 const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, 'resume/resume-data.json'), 'utf8'));
-const DOM_FILE = path.join(__dirname, 'dom/boss/BOSS直聘_工作经历(2026_8_12 18：47：32).html');
+const DOM = (name) => path.join(__dirname, 'dom/boss', name);
 
-async function run() {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: CHROME_PATH,
-    args: ['--no-sandbox', '--disable-dev-shm-usage', '--lang=zh-CN,zh'],
-  });
-  const page = await browser.newPage();
-  await page.goto('file://' + DOM_FILE);
-  await page.waitForTimeout(1500);
+const EXPS = RESUME.sections.find((s) => s.type === 'experience').items;
+const EXP = EXPS[0];
+const EDU = RESUME.sections.find((s) => s.type === 'education').items[0];
+const PROJ = RESUME.sections.find((s) => s.type === 'projects').items[0];
 
-  const result = await page.evaluate(
-    ({ scriptSource, resume }) => {
+// clearValues=true 模拟"添加新条目"的空面板;injectText 模拟页面背景里已存条目列表(#5)
+async function fillOn(page, domFile, { clearValues = false, injectText = '' } = {}) {
+  await page.goto('file://' + domFile);
+  await page.waitForTimeout(1200);
+  return page.evaluate(
+    ({ scriptSource, resume, clearValues, injectText }) => {
       window.GM_getValue = () => '';
       window.GM_setValue = () => {};
       window.GM_registerMenuCommand = () => {};
       window.__cvAutofillHostname = 'www.zhipin.com'; // file:// 无 hostname，强制走 Boss 覆盖选择器 + 日期格式
+      if (clearValues) {
+        document.querySelectorAll('input, textarea').forEach((e) => {
+          if (['hidden', 'submit', 'button', 'checkbox'].includes(e.type)) return;
+          e.value = '';
+        });
+      }
+      if (injectText) {
+        const div = document.createElement('div');
+        div.textContent = injectText;
+        document.body.appendChild(div);
+      }
       eval(scriptSource);
       const cv = window.__cvAutofill.normalizeCv(resume);
       return window.__cvAutofill.fillForm(cv).then((report) => {
@@ -36,34 +50,121 @@ async function run() {
             position: val('input[placeholder*="选择职位名称"]'),
             dates: Array.from(document.querySelectorAll('input[placeholder="选择在职时间"]')).map((e) => e.value),
             workContent: val('textarea[placeholder*="新员工入职培训"]'),
+            achievements: val('textarea[placeholder*="工作业绩"]'),
+            school: val('input[placeholder*="例如：北京大学"]'),
+            major: val('input[placeholder*="例如：计算机科学与技术"]'),
+            degree: val('input[placeholder*="选择学历/学制类型"]'),
+            projectName: val('input[placeholder*="直聘网"]'),
+            projectRole: val('input[placeholder*="UI 设计师"]'),
+            projectSummary: val('textarea[placeholder*="描述该项目"]'),
+            projectAchievements: val('textarea[placeholder="请填写内容"]'),
           },
         };
       });
     },
-    { scriptSource: USERSCRIPT, resume: RESUME }
+    { scriptSource: USERSCRIPT, resume: RESUME, clearValues, injectText }
   );
+}
 
-  const { report, values } = result;
-  console.log('filled:', JSON.stringify(report.filled.map((f) => f.key)));
-  console.log('values:', JSON.stringify(values, null, 1));
-
-  const exp = RESUME.sections.find((s) => s.type === 'experience').items[0];
-  const checks = [
-    ['company', values.company && exp.company.includes(values.company.replace(/[（(].*$/, ''))],
-    ['position', values.position === exp.position],
-    ['date.start', values.dates[0] === '2025-08'],
-    ['date.end', values.dates[1] === '2026-08'],
-    // 必须确认是我们填的，不能拿保存 DOM 里的预存数据蒙混过关
-    ['highlights.reported', report.filled.some((f) => f.key === 'experience[0].highlights')],
-    ['workContent.changed', (values.workContent || '').startsWith(exp.highlights[0].slice(0, 10))],
-  ];
+let ok = true;
+function check(name, checks, r) {
   const failed = checks.filter(([, ok]) => !ok);
   if (failed.length) {
-    console.log('❌ Boss E2E failed:', failed.map(([k]) => k).join(', '));
-    process.exit(1);
+    console.log(`❌ Boss E2E failed (${name}):`, failed.map(([k]) => k).join(', '));
+    console.log('   filled:', JSON.stringify(r.report.filled.map((f) => `${f.key}=${String(f.value).slice(0, 18)}`)));
+    console.log('   skipped:', JSON.stringify(r.report.skipped.map((f) => `${f.key}(${f.reason})`)));
+    ok = false;
+  } else {
+    console.log(`✅ Boss E2E passed (${name})`);
   }
-  console.log('✅ Boss E2E passed (workexp)');
+}
+
+async function run() {
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: CHROME_PATH,
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--lang=zh-CN,zh'],
+  });
+  const page = await browser.newPage();
+
+  // --- 场景 A: 占用保护(#5) —— 编辑面板预填值绝不被覆盖 ---
+  // 工作夹具: 面板绑定"运维工程师"条目(不在 CV),公司框被占用且≠CV 第 1 段 → 整段跳过
+  let r = await fillOn(page, DOM('BOSS直聘_工作经历(2026_8_12 18：47：32).html'));
+  check('占用保护.工作', [
+    ['experience.boundSkipped', r.report.skipped.some((f) => f.key === 'experience' && f.reason.includes('面板已有'))],
+    ['company.untouched', r.values.company === '乾岳驭空低空飞行科技有限责任公司'],
+    ['position.untouched', r.values.position === '运维工程师'],
+    ['workContent.untouched', (r.values.workContent || '').startsWith('负责共享无人机机柜运维')],
+  ], r);
+
+  // 教育夹具: 面板就是 CV 第 1 段(河套学院/物联网工程/本科) → 同值报"未改动";
+  // 教育时间段是仅年份选择器(夹具无日期文本框,已知陷阱) → 必须报 skipped,不静默丢
+  r = await fillOn(page, DOM('BOSS直聘_教育经历(2026_8_12 18：48：06).html'));
+  check('占用保护.教育', [
+    ['school.same', r.report.filled.some((f) => f.key === 'education[0].school' && f.value.includes('未改动'))],
+    ['major.same', r.report.filled.some((f) => f.key === 'education[0].major' && f.value.includes('未改动'))],
+    ['degree.same', r.report.filled.some((f) => f.key === 'education[0].degree' && f.value.includes('未改动'))],
+    ['period.reported', r.report.skipped.some((f) => f.key === 'education[0].period')],
+  ], r);
+
+  // 项目夹具: 面板绑定"大疆无人机视频分析工具"(CV 第 3 段),pickEntry 选中第 1 段 → 身份不符整段跳过
+  r = await fillOn(page, DOM('BOSS直聘_项目经历 (2026_8_12 18：48：48).html'));
+  check('占用保护.项目', [
+    ['projects.boundSkipped', r.report.skipped.some((f) => f.key === 'projects' && f.reason.includes('面板已有'))],
+    ['projectName.untouched', r.values.projectName === '大疆无人机视频分析工具'],
+  ], r);
+
+  // --- 场景 B: 空面板填充(清空夹具值 → 模拟"添加新条目") ---
+  r = await fillOn(page, DOM('BOSS直聘_工作经历(2026_8_12 18：47：32).html'), { clearValues: true });
+  check('空面板.工作', [
+    ['company', r.values.company === EXP.company],
+    ['position', r.values.position === EXP.position],
+    ['date.start', r.values.dates[0] === '2025-08'],
+    ['date.end', r.values.dates[1] === '2026-08'],
+    // #4: 工作内容 ← summary(不是 achievements),业绩 ← achievements,两框不同文本
+    ['workContent.isSummary', (r.values.workContent || '').startsWith(EXP.summary.slice(0, 10))],
+    ['achievements.isAchievements', (r.values.achievements || '').startsWith(EXP.achievements[0].slice(0, 10))],
+    ['split.notSame', r.values.workContent !== r.values.achievements],
+  ], r);
+
+  r = await fillOn(page, DOM('BOSS直聘_教育经历(2026_8_12 18：48：06).html'), { clearValues: true });
+  check('空面板.教育', [
+    ['school', (r.values.school || '').includes(EDU.school.slice(0, 4))],
+    ['major', (r.values.major || '').includes(EDU.major.slice(0, 4))],
+    // #9: 夹具里没有选择器面板 JS,应进 skipped 并说明,不允许静默丢
+    ['degree.attempted', r.report.filled.some((f) => f.key === 'education[0].degree') || r.report.skipped.some((f) => f.key === 'education[0].degree')],
+  ], r);
+
+  r = await fillOn(page, DOM('BOSS直聘_项目经历 (2026_8_12 18：48：48).html'), { clearValues: true });
+  check('空面板.项目(#6)', [
+    ['projectName.value', (r.values.projectName || '').includes(PROJ.name.slice(0, 4))],
+    ['projectRole.value', (r.values.projectRole || '') === PROJ.role],
+    ['projectSummary.isSummary', (r.values.projectSummary || '').startsWith(PROJ.summary.slice(0, 10))],
+    ['projectAchievements.isAchievements', (r.values.projectAchievements || '').startsWith(PROJ.achievements[0].slice(0, 10))],
+  ], r);
+
+  // --- 场景 C: 多段匹配(#5) —— 页面已有第 1 段 → 填第 2 段;全已存在 → 跳过 ---
+  r = await fillOn(page, DOM('BOSS直聘_工作经历(2026_8_12 18：47：32).html'), {
+    clearValues: true,
+    injectText: `${EXPS[0].company} ${EXPS[0].position}`,
+  });
+  check('多段.填下一段', [
+    ['pick.notice', r.report.filled.some((f) => f.key === 'experience' && f.value.includes('填第 2 段'))],
+    ['company.isExp1', r.values.company === EXPS[1].company],
+    ['position.isExp1', r.values.position === EXPS[1].position],
+  ], r);
+
+  r = await fillOn(page, DOM('BOSS直聘_工作经历(2026_8_12 18：47：32).html'), {
+    clearValues: true,
+    injectText: EXPS.map((e) => `${e.company} ${e.position}`).join('\n'),
+  });
+  check('多段.全部已存在', [
+    ['experience.skipAll', r.report.filled.some((f) => f.key === 'experience' && f.value.includes('都已存在'))],
+    ['company.empty', !r.values.company],
+  ], r);
+
   await browser.close();
+  if (!ok) process.exit(1);
 }
 
 run().catch((err) => {

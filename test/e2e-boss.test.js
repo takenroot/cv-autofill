@@ -163,6 +163,48 @@ async function run() {
     ['company.empty', !r.values.company],
   ], r);
 
+  // --- 场景 D: 快照数据源(#5 修正) —— Boss 打开面板后条目列表从 DOM 消失,
+  // 必须在主页(面板未开)提前快照;填充时靠快照识别"第 1 段已存在" ---
+  {
+    const homepage = fs.readFileSync(DOM('BOSS直聘 (2026_8_18 18：10：48).html'), 'utf8');
+    const panel = fs.readFileSync(DOM('BOSS直聘_工作经历(2026_8_12 18：47：32).html'), 'utf8');
+    // SingleFile 不写 </body>,从 <body> 截到 </html> 前
+    const panelBody = panel.split(/<body[^>]*>/)[1].replace(/<\/html>\s*$/, '');
+    await page.goto('file://' + DOM('BOSS直聘 (2026_8_18 18：10：48).html'));
+    await page.waitForTimeout(1200);
+    r = await page.evaluate(
+      ({ scriptSource, resume, panelBody }) => {
+        window.GM_getValue = () => '';
+        window.GM_setValue = () => {};
+        window.GM_registerMenuCommand = () => {};
+        window.__cvAutofillHostname = 'www.zhipin.com';
+        eval(scriptSource);
+        // 1) 主页状态(面板未开)快照条目列表
+        window.__cvAutofill.snapshotVisibleText();
+        const snapHasExp0 = window.__cvAutofill.seenText().includes('运维开发工程师');
+        // 2) 模拟 Boss 打开"添加工作经历":条目列表从 DOM 消失,换成空白面板
+        document.body.innerHTML = panelBody;
+        document.querySelectorAll('input, textarea').forEach((e) => {
+          if (!['hidden', 'submit', 'button', 'checkbox'].includes(e.type)) e.value = '';
+        });
+        const cv = window.__cvAutofill.normalizeCv(resume);
+        return window.__cvAutofill.fillForm(cv).then((report) => ({
+          snapHasExp0,
+          report,
+          company: document.querySelector('input[placeholder*="华品博睿"]')?.value ?? null,
+          position: document.querySelector('input[placeholder*="选择职位名称"]')?.value ?? null,
+        }));
+      },
+      { scriptSource: USERSCRIPT, resume: RESUME, panelBody }
+    );
+    check('快照.面板开后列表消失仍能识别', [
+      ['snapshot.captured', r.snapHasExp0],
+      ['pick.notice', r.report.filled.some((f) => f.key === 'experience' && f.value.includes('填第 2 段'))],
+      ['company.isExp1', r.company === EXPS[1].company],
+      ['position.isExp1', r.position === EXPS[1].position],
+    ], r);
+  }
+
   await browser.close();
   if (!ok) process.exit(1);
 }

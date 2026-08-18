@@ -662,11 +662,32 @@
   // ===== 4. 主填充逻辑 =====
 
   // 多段经历(#5): 填"页面上还没有"的第一段,而不是永远填第一段。
-  // 依据: 打开面板时页面背景里已有条目列表的文本(公司/学校/项目名)。
-  // 注意 input 的 value 不进 innerText,编辑面板的已存值不会误判为"已在页面"。
+  // 数据源修正(2026-08-18 用户指出+夹具证实): Boss 打开某段的编辑/添加面板后,
+  // 该段已存条目列表会从 DOM 消失(面板顶替列表位置)——面板打开后再扫 innerText
+  // 永远扫不到 → 必须在面板未开时提前快照,填充时用 快照∪当前文本。
+  // 双层: 内存(同页 SPA DOM 替换) + sessionStorage(跨导航,猎聘主页→editType 独立页)。
+  const SEEN_KEY = 'cv_seen_text_' + (window.__cvAutofillHostname || location.hostname);
+  let seenTextMem = '';
+
   const normText = (s) => String(s || '').replace(/[\s()（）]/g, '');
+
+  // 面板开着时不快照(此刻列表已消失,快照只会缩水)
+  function snapshotVisibleText() {
+    if (hasUnfilledAnchor()) return;
+    const t = normText(document.body.innerText);
+    if (t.length < 50) return;
+    seenTextMem = t;
+    try { sessionStorage.setItem(SEEN_KEY, t); } catch {}
+  }
+
+  function seenText() {
+    let ss = '';
+    try { ss = sessionStorage.getItem(SEEN_KEY) || ''; } catch {}
+    return seenTextMem + ss + normText(document.body.innerText);
+  }
+
   function isEntryOnPage(parts) {
-    const text = normText(document.body.innerText);
+    const text = seenText();
     return parts.filter(Boolean).every((p) => text.includes(normText(p)));
   }
   function pickEntry(items, idPartsOf) {
@@ -1121,6 +1142,7 @@
     const observer = new MutationObserver(() => {
       clearTimeout(timer);
       timer = setTimeout(async () => {
+        snapshotVisibleText(); // 面板未开时持续刷新条目快照(#5 数据源),面板开着时自动跳过
         if (Date.now() - lastAutoFill < 10000) return; // 冷却,防止填充失败时死循环
         if (!(await getAutoFillEnabled())) return;
         if (!hasUnfilledAnchor()) return;
@@ -1301,6 +1323,7 @@
     injectStyles();
     createButton();
     watchPanels();
+    setTimeout(snapshotVisibleText, 2000); // SPA 首屏渲染完成后抓一次条目快照
     GM_registerMenuCommand('CV Auto-Fill: 填充当前页面', onFillClick);
   }
 
@@ -1319,6 +1342,8 @@
     fillRepeatedSection,
     fillAntSelect,
     highlightUnknown,
+    snapshotVisibleText,
+    seenText,
     FIELD_RULES,
   };
 })();

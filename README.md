@@ -13,12 +13,18 @@ project/cv-autofill/
 ├── prototype/
 │   └── cv-autofill.user.js   # 引擎单一事实源(Tampermonkey 原型)
 ├── scripts/
-│   └── build-extension.js    # 从 userscript 生成 content.js
+│   ├── build-extension.js    # 从 userscript 生成 content.js
+│   ├── build-fields.js       # 从 schema 生成 fields.json(tier 按规则计算)
+│   ├── build-matrix.js       # 从 schema+labels.json 生成 PLATFORM_FIELDS.md 表格
+│   ├── probe.js              # 通用平台字段转储(配置驱动)
+│   └── suggest-fields.js     # 转储→词典查表→字段归纳报告
 ├── schema/
-│   ├── cv-superset.schema.json # 三平台字段超集(JSON Schema,含 x-platforms 元数据)
+│   ├── cv-superset.schema.json # 五平台字段超集(JSON Schema,含 x-platforms 元数据)
+│   ├── labels.json             # 别名词典+每平台事实(必填/备注/输入类型)
 │   └── fields.json             # ⚠️ 生成物,勿手改(scripts/build-fields.js);CV 项目的上游字段接口
+├── platforms.config.json     # 各平台 probe 配置(模块 URL/cookies/夹具)
 ├── docs/
-│   ├── PLATFORM_FIELDS.md    # 字段×平台矩阵(命名对照见 cv 项目 SCHEMA_NAMING.md)
+│   ├── PLATFORM_FIELDS.md    # 字段×平台矩阵(表格区生成物,勿手改标记内内容)
 │   ├── CV_SCHEMA_FEEDBACK.md # CV schema 缺口与优先级建议
 │   └── STAGE_SUMMARY.md      # 阶段性总结
 ├── test/
@@ -26,7 +32,9 @@ project/cv-autofill/
 │   ├── e2e.test.js           # 基础 E2E
 │   ├── e2e-boss.test.js      # Boss 真实 DOM 夹具 E2E
 │   ├── e2e-extension.test.js # 扩展 content script 全链路
-│   └── e2e-popup.test.js     # popup 上传/校验
+│   ├── e2e-popup.test.js     # popup 上传/校验
+│   ├── probes/               # probe.js 转储(只含字段结构,不含值,可提交)
+│   └── probe-archive/        # 旧散装 probe 脚本备份(liepin/zhaopin 特异逻辑在此)
 └── package.json
 ```
 
@@ -44,6 +52,7 @@ project/cv-autofill/
 ```bash
 cd project/cv-autofill
 npm install
+npm test                       # 数据链四个测试(fields/labels/matrix/suggest)
 python3 -m http.server 8765 &
 node test/e2e.test.js            # 基础回归
 node test/e2e-boss.test.js       # Boss 夹具
@@ -51,11 +60,21 @@ node test/e2e-extension.test.js  # 扩展 content
 node test/e2e-popup.test.js      # popup
 ```
 
+## 加新平台(字段采集,无需 AI)
+
+```bash
+# 1. 手动登录目标站,导出 cookies 到 test/cookies/<平台>.json(见 test/LOGIN_COOKIES.md)
+# 2. platforms.config.json 加条目: base + cookies + modules(URL 列表,可标 section/dialog)
+npm run probe <平台>      # 转储字段结构(不采值) → test/probes/<平台>.json
+npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待起名 / 📈tier 变化
+# 3. ❓ 的 label 起 camelCase 名加进 schema+labels.json;或确认不收录加进 _ignore
+# 4. suggest --apply 可把 🆕 安全并入;然后 build:fields / build:matrix / npm test
+```
+
 ## 目标平台
 
-- Boss 直聘： https://www.zhipin.com/ （主力平台）
-- 猎聘： https://www.liepin.com/
-- 智联招聘： https://www.zhaopin.com/
+填充支持(扩展 host 权限): Boss 直聘(主力) / 猎聘 / 智联招聘。
+字段超集另覆盖: 公考雷达(gongkaoleida.com) / 国家能源集团招聘(zhaopin.chnenergy.com.cn) —— 已采集未接填充。
 
 > 前程无忧（51job.com）已从目标中移除。
 

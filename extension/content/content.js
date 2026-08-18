@@ -685,6 +685,30 @@
     return idx < 0 ? null : { item: items[idx], index: idx };
   }
 
+  // 手动选段(多段经历箭头选择器): 用户拨过箭头的 section 用指定下标,
+  // 没拨过的走 pickEntry 自动选"页面上没有的第一段"。sessionStorage 存,刷新不丢。
+  const PICK_KEY = 'cv_pick_idx_' + (window.__cvAutofillHostname || location.hostname);
+  function getPicks() {
+    try { return JSON.parse(sessionStorage.getItem(PICK_KEY) || '{}'); } catch { return {}; }
+  }
+  function setPick(section, idx) {
+    const p = getPicks();
+    p[section] = idx;
+    try { sessionStorage.setItem(PICK_KEY, JSON.stringify(p)); } catch {}
+  }
+  const SECTION_META = {
+    experience: { name: '工作', items: (cv) => cv.experience, id: (e) => [e.company, e.position], text: (e) => `${e.position || ''} · ${e.company || ''}` },
+    education: { name: '教育', items: (cv) => cv.education, id: (e) => [e.school, e.major], text: (e) => `${e.school || ''} · ${e.major || ''}` },
+    projects: { name: '项目', items: (cv) => cv.projects, id: (p) => [p.name], text: (p) => p.name || '' },
+  };
+  // 返回 {item, index, manual} | null(自动路径下全部已存在)
+  function resolveEntry(section, items) {
+    const sel = getPicks()[section];
+    if (Number.isInteger(sel) && sel >= 0 && sel < items.length) return { item: items[sel], index: sel, manual: true };
+    const p = pickEntry(items, SECTION_META[section].id);
+    return p && { ...p, manual: false };
+  }
+
   // 已有内容不覆盖: 空框才填;已是目标值→标绿报"未改动";不同内容→skipped 报原因
   // 返回 'empty' | 'same' | 'diff'
   // radio/checkbox 的 value 是固有属性不是用户内容,不参与占用判断
@@ -804,7 +828,7 @@
     // 工作经历：Boss 拆成 工作内容←summary + 业绩←achievements;其他平台合并进一个框
     // #5: 按 公司+职位 在页面文本里识别已存在条目,填"CV 有而页面没有"的第一段
     if ((!onlySection || onlySection === 'experience') && cv.experience.length > 0) {
-      const picked = pickEntry(cv.experience, (e) => [e.company, e.position]);
+      const picked = resolveEntry('experience', cv.experience);
       if (!picked) {
         report.filled.push({ key: 'experience', value: `CV ${cv.experience.length} 段页面上都已存在,跳过` });
       } else {
@@ -818,7 +842,8 @@
         report.skipped.push({ key: 'experience', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
       } else {
         const label = `experience[${picked.index}]`;
-        if (picked.index > 0) report.filled.push({ key: 'experience', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
+        if (picked.manual) report.filled.push({ key: 'experience', value: `手动选择第 ${picked.index + 1} 段` });
+        else if (picked.index > 0) report.filled.push({ key: 'experience', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
         if (isSplitContent) {
           await fillRepeatedSection(
             ['company', 'position', 'period', 'workContent', 'achievements'],
@@ -835,7 +860,7 @@
 
     // 教育背景(#5: 按 学校+专业 识别已存在条目)
     if ((!onlySection || onlySection === 'education') && cv.education.length > 0) {
-      const picked = pickEntry(cv.education, (e) => [e.school, e.major]);
+      const picked = resolveEntry('education', cv.education);
       if (!picked) {
         report.filled.push({ key: 'education', value: `CV ${cv.education.length} 段页面上都已存在,跳过` });
       } else {
@@ -847,7 +872,8 @@
           report.skipped.push({ key: 'education', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
         } else {
           const label = `education[${picked.index}]`;
-          if (picked.index > 0) report.filled.push({ key: 'education', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
+          if (picked.manual) report.filled.push({ key: 'education', value: `手动选择第 ${picked.index + 1} 段` });
+          else if (picked.index > 0) report.filled.push({ key: 'education', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
           await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label);
         }
       }
@@ -856,7 +882,7 @@
     // 项目经历(#6: 此前整个 section 缺失,Boss 项目页零填充;智联描述+业绩合并一整块)
     // #5: 按项目名识别已存在条目
     if ((!onlySection || onlySection === 'projects') && cv.projects.length > 0) {
-      const picked = pickEntry(cv.projects, (p) => [p.name]);
+      const picked = resolveEntry('projects', cv.projects);
       if (!picked) {
         report.filled.push({ key: 'projects', value: `CV ${cv.projects.length} 段页面上都已存在,跳过` });
       } else {
@@ -870,7 +896,8 @@
           report.skipped.push({ key: 'projects', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
         } else {
           const label = `projects[${picked.index}]`;
-          if (picked.index > 0) report.filled.push({ key: 'projects', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
+          if (picked.manual) report.filled.push({ key: 'projects', value: `手动选择第 ${picked.index + 1} 段` });
+          else if (picked.index > 0) report.filled.push({ key: 'projects', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
           if (isSplitContent) {
             await fillRepeatedSection(
               ['projectName', 'projectRole', 'projectLink', 'period', 'projectSummary', 'projectAchievements'],
@@ -1162,6 +1189,33 @@
         outline: 2px solid #10b981 !important;
         background-color: rgba(16, 185, 129, 0.05) !important;
       }
+      #cv-pick-bar {
+        position: fixed;
+        bottom: 76px;
+        right: 24px;
+        z-index: 999999;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+        color: #374151;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        max-width: 340px;
+      }
+      .cv-pick-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+      .cv-pick-arrow {
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        border-radius: 4px;
+        cursor: pointer;
+        padding: 0 7px;
+        line-height: 18px;
+        font-size: 13px;
+      }
+      .cv-pick-arrow:hover { background: #eff6ff; }
+      .cv-pick-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .cv-pick-manual { color: #2563eb; }
       #cv-autofill-btn {
         position: fixed;
         bottom: 24px;
@@ -1275,6 +1329,50 @@
     document.body.appendChild(btn);
   }
 
+  // 多段经历选择条: 每段超过 1 条的 section 一行,箭头切换"要填哪段"。
+  // 默认显示自动选段(pickEntry)的结果;拨过箭头的为手动指定,填充时优先。
+  function renderPickBar(cv) {
+    document.getElementById('cv-pick-bar')?.remove();
+    const rows = Object.entries(SECTION_META).filter(([sec, m]) => m.items(cv).length > 1);
+    if (!rows.length) return;
+    const bar = document.createElement('div');
+    bar.id = 'cv-pick-bar';
+    for (const [sec, m] of rows) {
+      const items = m.items(cv);
+      const row = document.createElement('div');
+      row.className = 'cv-pick-row';
+      row.dataset.section = sec;
+      const label = document.createElement('span');
+      label.className = 'cv-pick-label';
+      const render = () => {
+        const picks = getPicks();
+        const manual = Number.isInteger(picks[sec]);
+        const idx = manual ? picks[sec] : (pickEntry(items, m.id) || { index: 0 }).index;
+        label.textContent = `${m.name} ${idx + 1}/${items.length} ${m.text(items[idx])}`.slice(0, 42);
+        label.title = label.textContent + (manual ? '(手动指定)' : '(自动:页面上没有的第一段)');
+        label.classList.toggle('cv-pick-manual', manual);
+      };
+      const shift = (d) => {
+        const picks = getPicks();
+        const cur = Number.isInteger(picks[sec]) ? picks[sec] : (pickEntry(items, m.id) || { index: 0 }).index;
+        setPick(sec, (cur + d + items.length) % items.length);
+        render();
+      };
+      const prev = document.createElement('button');
+      prev.className = 'cv-pick-arrow';
+      prev.textContent = '‹';
+      prev.addEventListener('click', () => shift(-1));
+      const next = document.createElement('button');
+      next.className = 'cv-pick-arrow';
+      next.textContent = '›';
+      next.addEventListener('click', () => shift(1));
+      row.append(prev, label, next);
+      bar.appendChild(row);
+      render();
+    }
+    document.body.appendChild(bar);
+  }
+
   async function loadCv() {
     const { cv_json } = await chrome.storage.local.get('cv_json');
     if (!cv_json) return null;
@@ -1306,6 +1404,11 @@
     createButton();
     watchPanels();
     setTimeout(snapshotVisibleText, 2000); // SPA 首屏渲染完成后抓一次条目快照
+    // 快照之后建选段条(多段经历才显示);此时快照就绪,"自动"标签显示的是真实将填段
+    setTimeout(async () => {
+      const cv = await loadCv();
+      if (cv) renderPickBar(cv);
+    }, 2500);
   }
 
   if (document.readyState === 'loading') {
@@ -1325,6 +1428,9 @@
     highlightUnknown,
     snapshotVisibleText,
     seenText,
+    getPicks,
+    setPick,
+    renderPickBar,
     FIELD_RULES,
   };
 })();

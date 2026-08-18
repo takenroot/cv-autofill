@@ -205,6 +205,49 @@ async function run() {
     ], r);
   }
 
+  // --- 场景 E: 手动选段(箭头选择器) —— 拨箭头指定填第 2 段;越界下标回退自动 ---
+  {
+    await page.goto('file://' + DOM('BOSS直聘_工作经历(2026_8_12 18：47：32).html'));
+    await page.waitForTimeout(1200);
+    r = await page.evaluate(
+      ({ scriptSource, resume }) => {
+        window.GM_getValue = () => '';
+        window.GM_setValue = () => {};
+        window.GM_registerMenuCommand = () => {};
+        window.__cvAutofillHostname = 'www.zhipin.com';
+        eval(scriptSource);
+        const api = window.__cvAutofill;
+        const cv = api.normalizeCv(resume);
+        // 选段条: 三个多段 section 各一行;工作行点 › 切到第 2 段
+        api.renderPickBar(cv);
+        const rows = Array.from(document.querySelectorAll('.cv-pick-row')).map((r) => r.dataset.section);
+        const expRow = document.querySelector('.cv-pick-row[data-section="experience"]');
+        expRow.querySelectorAll('.cv-pick-arrow')[1].click(); // ›
+        const picksAfterClick = api.getPicks();
+        const labelText = expRow.querySelector('.cv-pick-label').textContent;
+        // 清空面板 → 填充,应走手动指定的第 2 段
+        document.querySelectorAll('input, textarea').forEach((e) => {
+          if (!['hidden', 'submit', 'button', 'checkbox'].includes(e.type)) e.value = '';
+        });
+        return api.fillForm(cv).then((report) => ({
+          rows,
+          picksAfterClick,
+          labelText,
+          report,
+          company: document.querySelector('input[placeholder*="华品博睿"]')?.value ?? null,
+        }));
+      },
+      { scriptSource: USERSCRIPT, resume: RESUME }
+    );
+    check('手动选段', [
+      ['bar.rows', r.rows.join(',') === 'experience,education,projects'],
+      ['click.pick1', r.picksAfterClick.experience === 1],
+      ['label.isExp1', r.labelText.includes('2/2') && r.labelText.includes(EXPS[1].position.slice(0, 4))],
+      ['report.manual', r.report.filled.some((f) => f.key === 'experience' && f.value.includes('手动选择第 2 段'))],
+      ['company.isExp1', r.company === EXPS[1].company],
+    ], r);
+  }
+
   await browser.close();
   if (!ok) process.exit(1);
 }

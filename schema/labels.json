@@ -33,7 +33,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "单位名称"
+      ],
+      "required": true
+    }
   },
   "experience.position": {
     "boss": {
@@ -71,7 +77,13 @@
       ],
       "required": true
     },
-    "inputType": "text/select"
+    "inputType": "text/select",
+    "gp": {
+      "labels": [
+        "职位名称"
+      ],
+      "required": true
+    }
   },
   "experience.startDate": {
     "boss": {
@@ -106,7 +118,13 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "开始时间"
+      ],
+      "required": true
+    }
   },
   "experience.endDate": {
     "boss": {
@@ -141,7 +159,14 @@
       "required": false,
       "note": "省略=至今"
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "结束时间"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    }
   },
   "experience.summary": {
     "boss": {
@@ -175,7 +200,13 @@
       ],
       "required": true
     },
-    "inputType": "textarea"
+    "inputType": "textarea",
+    "gp": {
+      "labels": [
+        "工作内容"
+      ],
+      "required": true
+    }
   },
   "experience.highlights": {
     "boss": {
@@ -203,7 +234,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "工作性质"
+      ],
+      "required": true
+    }
   },
   "experience.practitionerType": {
     "gkld": {
@@ -230,7 +267,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "所属行业"
+      ],
+      "required": true
+    }
   },
   "experience.department": {
     "boss": {
@@ -240,7 +283,13 @@
       ],
       "required": false
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "部门"
+      ],
+      "required": true
+    }
   },
   "experience.isIntern": {
     "liepin": {
@@ -272,7 +321,14 @@
       ],
       "required": false
     },
-    "inputType": "text×2+保密checkbox"
+    "inputType": "text×2+保密checkbox",
+    "gp": {
+      "labels": [
+        "税前月薪"
+      ],
+      "required": true,
+      "note": "单框+保密checkbox"
+    }
   },
   "experience.tags": {
     "boss": {
@@ -319,7 +375,13 @@
       ],
       "required": true
     },
-    "inputType": "text(联想)"
+    "inputType": "text(联想)",
+    "gp": {
+      "labels": [
+        "学校名称 （此处仅填写完整学校名称，方便用人单位搜索）"
+      ],
+      "required": true
+    }
   },
   "education.major": {
     "boss": {
@@ -354,7 +416,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "专业名称"
+      ],
+      "required": true
+    }
   },
   "education.degree": {
     "boss": {
@@ -393,7 +461,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "学历"
+      ],
+      "required": true
+    }
   },
   "education.degreeType": {
     "boss": {
@@ -431,7 +505,13 @@
       ],
       "required": false
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "学位细分"
+      ],
+      "required": true
+    }
   },
   "education.startDate": {
     "boss": {
@@ -470,7 +550,13 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "就读年月"
+      ],
+      "required": true
+    }
   },
   "education.endDate": {
     "boss": {
@@ -505,7 +591,14 @@
       "required": false,
       "note": "省略=至今"
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "结束时间"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    }
   },
   "education.classRank": {
     "chn": {
@@ -514,7 +607,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "专业排名"
+      ],
+      "required": true
+    }
   },
   "education.majorCatalog": {
     "gkld": {
@@ -523,7 +622,13 @@
       ],
       "required": true
     },
-    "inputType": "级联 select"
+    "inputType": "级联 select",
+    "gp": {
+      "labels": [
+        "专业分类"
+      ],
+      "required": true
+    }
   },
   "education.admissionBatch": {
     "gkld": {
@@ -580,7 +685,13 @@
       ],
       "required": false
     },
-    "inputType": "textarea"
+    "inputType": "textarea",
+    "gp": {
+      "labels": [
+        "在校经历"
+      ],
+      "required": true
+    }
   },
   "education.thesisTitle": {
     "boss": {
@@ -649,7 +760,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "项目名称"
+      ],
+      "required": true
+    }
   },
   "projects.startDate": {
     "boss": {
@@ -673,7 +790,13 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "开始时间"
+      ],
+      "required": true
+    }
   },
   "projects.endDate": {
     "boss": {
@@ -700,7 +823,14 @@
       "required": false,
       "note": "省略=至今"
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "结束时间"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    }
   },
   "projects.tags": {
     "boss": {
@@ -748,7 +878,13 @@
       ],
       "required": true
     },
-    "inputType": "textarea"
+    "inputType": "textarea",
+    "gp": {
+      "labels": [
+        "项目介绍"
+      ],
+      "required": true
+    }
   },
   "projects.highlights": {
     "boss": {
@@ -775,7 +911,13 @@
       ],
       "required": false
     },
-    "inputType": "textarea"
+    "inputType": "textarea",
+    "gp": {
+      "labels": [
+        "项目成果"
+      ],
+      "required": true
+    }
   },
   "projects.role": {
     "boss": {
@@ -785,7 +927,13 @@
       ],
       "required": false
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "项目角色"
+      ],
+      "required": true
+    }
   },
   "projects.link": {
     "boss": {
@@ -889,7 +1037,13 @@
       "required": true,
       "note": "selfEvaluate"
     },
-    "inputType": "textarea"
+    "inputType": "textarea",
+    "gp": {
+      "labels": [
+        "自我评价"
+      ],
+      "required": true
+    }
   },
   "certificate.name": {
     "boss": {
@@ -925,7 +1079,15 @@
       ],
       "required": true
     },
-    "inputType": "text/picker"
+    "inputType": "text/picker",
+    "gp": {
+      "labels": [
+        "证书名称",
+        "请填写证书名称"
+      ],
+      "required": true,
+      "note": "分类+搜索选择器,仅证书名单字段"
+    }
   },
   "certificate.certLevel": {
     "chn": {
@@ -1136,7 +1298,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    }
   },
   "family.birthDate": {
     "chn": {
@@ -1145,7 +1313,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": true
+    }
   },
   "family.relationship": {
     "chn": {
@@ -1154,7 +1328,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "关系"
+      ],
+      "required": true
+    }
   },
   "family.unit": {
     "chn": {
@@ -1163,7 +1343,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "工作单位/就读院校"
+      ],
+      "required": true
+    }
   },
   "family.position": {
     "chn": {
@@ -1172,7 +1358,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "职务"
+      ],
+      "required": true
+    }
   },
   "family.isGroupStaff": {
     "chn": {
@@ -1208,7 +1400,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    }
   },
   "profile.phone": {
     "boss": {
@@ -1239,7 +1437,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "手机号"
+      ],
+      "required": true
+    }
   },
   "profile.email": {
     "boss": {
@@ -1266,7 +1470,13 @@
       ],
       "required": true
     },
-    "inputType": "email"
+    "inputType": "email",
+    "gp": {
+      "labels": [
+        "邮箱"
+      ],
+      "required": true
+    }
   },
   "profile.location": {
     "boss": {
@@ -1293,7 +1503,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "现居住地"
+      ],
+      "required": false
+    }
   },
   "profile.title": {
     "boss": {
@@ -1344,7 +1560,14 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "工作经验"
+      ],
+      "required": true,
+      "note": "整数年数;配套'无工作经验'checkbox"
+    }
   },
   "profile.jobStatus": {
     "boss": {
@@ -1420,7 +1643,13 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": true
+    }
   },
   "profile.politicalStatus": {
     "liepin": {
@@ -1442,7 +1671,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "政治面貌"
+      ],
+      "required": true
+    }
   },
   "profile.ethnicity": {
     "gkld": {
@@ -1457,7 +1692,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "民族"
+      ],
+      "required": true
+    }
   },
   "profile.hukou": {
     "gkld": {
@@ -1474,7 +1715,13 @@
       ],
       "required": true
     },
-    "inputType": "省市(区)联动"
+    "inputType": "省市(区)联动",
+    "gp": {
+      "labels": [
+        "户口所在地"
+      ],
+      "required": true
+    }
   },
   "profile.originPlace": {
     "gkld": {
@@ -1492,7 +1739,13 @@
       "required": true,
       "note": "校招;社招无"
     },
-    "inputType": "联动"
+    "inputType": "联动",
+    "gp": {
+      "labels": [
+        "生源地"
+      ],
+      "required": false
+    }
   },
   "profile.nativePlace": {
     "chn": {
@@ -1502,7 +1755,13 @@
       "required": true,
       "note": "≠户籍≠生源地"
     },
-    "inputType": "二级联动"
+    "inputType": "二级联动",
+    "gp": {
+      "labels": [
+        "籍贯"
+      ],
+      "required": true
+    }
   },
   "profile.marriage": {
     "chn": {
@@ -1511,7 +1770,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "婚姻状况"
+      ],
+      "required": false
+    }
   },
   "profile.idType": {
     "chn": {
@@ -1550,7 +1815,14 @@
       ],
       "required": true
     },
-    "inputType": "text×2"
+    "inputType": "text×2",
+    "gp": {
+      "labels": [
+        "紧急联系人姓名",
+        "紧急联系人电话"
+      ],
+      "required": false
+    }
   },
   "profile.health": {
     "chn": {
@@ -1570,7 +1842,13 @@
       "required": true,
       "note": "敏感,校招"
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "身高"
+      ],
+      "required": false
+    }
   },
   "profile.weight": {
     "chn": {
@@ -1580,7 +1858,13 @@
       "required": true,
       "note": "敏感,校招"
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "体重"
+      ],
+      "required": false
+    }
   },
   "profile.isCaredCounty": {
     "chn": {
@@ -1664,7 +1948,13 @@
       ],
       "required": false
     },
-    "inputType": "textarea"
+    "inputType": "textarea",
+    "gp": {
+      "labels": [
+        "兴趣爱好"
+      ],
+      "required": false
+    }
   },
   "profile.specialty": {
     "chn": {
@@ -1689,7 +1979,13 @@
       "required": true,
       "note": "社招;校招无"
     },
-    "inputType": "date"
+    "inputType": "date",
+    "gp": {
+      "labels": [
+        "参加工作时间"
+      ],
+      "required": true
+    }
   },
   "profile.github": {
     "boss": {
@@ -1744,7 +2040,14 @@
       "required": true,
       "note": "三框联动 low/high/months"
     },
-    "inputType": "三 select"
+    "inputType": "三 select",
+    "gp": {
+      "labels": [
+        "薪资要求（元/月）"
+      ],
+      "required": true,
+      "note": "单位:元/月"
+    }
   },
   "profile.expectCities": {
     "boss": {
@@ -1765,7 +2068,14 @@
       ],
       "required": false
     },
-    "inputType": "多选"
+    "inputType": "多选",
+    "gp": {
+      "labels": [
+        "工作地区"
+      ],
+      "required": true,
+      "note": "求职意向模块"
+    }
   },
   "profile.expectIndustry": {
     "liepin": {
@@ -1774,7 +2084,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "gp": {
+      "labels": [
+        "期望行业"
+      ],
+      "required": true
+    }
   },
   "profile.expectJobs": {
     "boss": {
@@ -1798,7 +2114,13 @@
       "required": true,
       "note": "多条目;上限职位5/行业3/城市5,薪资单位元/月"
     },
-    "inputType": "复合"
+    "inputType": "复合",
+    "gp": {
+      "labels": [
+        "期望职位"
+      ],
+      "required": true
+    }
   },
   "profile.expectPreference": {
     "zhaopin": {
@@ -1816,7 +2138,13 @@
       ],
       "required": false
     },
-    "inputType": "text"
+    "inputType": "text",
+    "gp": {
+      "labels": [
+        "微信号"
+      ],
+      "required": false
+    }
   },
   "profile.currentSalary": {
     "liepin": {
@@ -1831,7 +2159,15 @@
       ],
       "required": false
     },
-    "inputType": "text×2"
+    "inputType": "text×2",
+    "gp": {
+      "labels": [
+        "薪资",
+        "月薪"
+      ],
+      "required": false,
+      "note": "月薪+保密checkbox"
+    }
   },
   "profile.examRegion": {
     "gkld": {
@@ -1876,6 +2212,202 @@
       "请填写内容",
       "选择年月",
       "对该公司隐藏我的简历"
+    ],
+    "gp": [
+      "block_company",
+      "对这家公司隐藏我的信息",
+      "rc_select_1"
     ]
+  },
+  "profile.qq": {
+    "gp": {
+      "labels": [
+        "QQ号"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "profile.address": {
+    "gp": {
+      "labels": [
+        "通信地址"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "profile.referralSource": {
+    "gp": {
+      "labels": [
+        "招聘信息获取来源"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "profile.currentIndustry": {
+    "gp": {
+      "labels": [
+        "目前行业"
+      ],
+      "required": false
+    },
+    "inputType": "select"
+  },
+  "education.schoolLength": {
+    "gp": {
+      "labels": [
+        "学制"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "education.diplomaNumber": {
+    "gp": {
+      "labels": [
+        "学历证书编号"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "education.degreeCertNumber": {
+    "gp": {
+      "labels": [
+        "学位证书编号"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "experience.companyNature": {
+    "gp": {
+      "labels": [
+        "单位性质"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "experience.companyScale": {
+    "gp": {
+      "labels": [
+        "单位规模"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "experience.city": {
+    "gp": {
+      "labels": [
+        "工作地区"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "experience.reportTo": {
+    "gp": {
+      "labels": [
+        "汇报对象"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "experience.subordinates": {
+    "gp": {
+      "labels": [
+        "下属人数"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "projects.unit": {
+    "gp": {
+      "labels": [
+        "所在单位"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "projects.teamSize": {
+    "gp": {
+      "labels": [
+        "团队规模"
+      ],
+      "required": true
+    },
+    "inputType": "select"
+  },
+  "summary.keywords": {
+    "gp": {
+      "labels": [
+        "关键词"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "award.name": {
+    "gp": {
+      "labels": [
+        "奖励名称"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "award.date": {
+    "gp": {
+      "labels": [
+        "获得时间"
+      ],
+      "required": true
+    },
+    "inputType": "date"
+  },
+  "award.level": {
+    "gp": {
+      "labels": [
+        "奖励级别"
+      ],
+      "required": true,
+      "note": "国家级/省部级等"
+    },
+    "inputType": "select"
+  },
+  "award.grade": {
+    "gp": {
+      "labels": [
+        "获奖等级"
+      ],
+      "required": true,
+      "note": "一等奖/二等奖等"
+    },
+    "inputType": "select"
+  },
+  "award.issuer": {
+    "gp": {
+      "labels": [
+        "颁发机构"
+      ],
+      "required": true
+    },
+    "inputType": "text"
+  },
+  "award.summary": {
+    "gp": {
+      "labels": [
+        "描述"
+      ],
+      "required": true
+    },
+    "inputType": "textarea"
   }
 }

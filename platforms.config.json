@@ -69,15 +69,59 @@
       "comment": "单页简历(/resume), 所有模块都是弹层; dialog 写模块标题, probe 按标题定位该模块的 添加/编辑 按钮。附件模块是纯上传, 不采。",
       "pageFields": false,
       "modules": [
-        { "name": "基本信息", "url": "/resume", "section": "profile", "dialog": "基本信息" },
-        { "name": "求职意向", "url": "/resume", "dialog": "求职意向" },
-        { "name": "教育经历", "url": "/resume", "section": "education", "dialog": "教育经历" },
-        { "name": "工作/实习经历", "url": "/resume", "section": "experience", "dialog": "工作/实习经历" },
-        { "name": "项目经历", "url": "/resume", "section": "projects", "dialog": "项目经历" },
-        { "name": "资格证书", "url": "/resume", "section": "certificate", "dialog": "资格证书" },
-        { "name": "荣誉奖励", "url": "/resume", "dialog": "荣誉奖励" },
-        { "name": "家庭成员", "url": "/resume", "section": "family", "dialog": "家庭成员" },
-        { "name": "自我评价", "url": "/resume", "section": "summary", "dialog": "自我评价" }
+        {
+          "name": "基本信息",
+          "url": "/resume",
+          "section": "profile",
+          "dialog": "基本信息"
+        },
+        {
+          "name": "求职意向",
+          "url": "/resume",
+          "dialog": "求职意向"
+        },
+        {
+          "name": "教育经历",
+          "url": "/resume",
+          "section": "education",
+          "dialog": "教育经历"
+        },
+        {
+          "name": "工作/实习经历",
+          "url": "/resume",
+          "section": "experience",
+          "dialog": "工作/实习经历"
+        },
+        {
+          "name": "项目经历",
+          "url": "/resume",
+          "section": "projects",
+          "dialog": "项目经历"
+        },
+        {
+          "name": "资格证书",
+          "url": "/resume",
+          "section": "certificate",
+          "dialog": "资格证书"
+        },
+        {
+          "name": "荣誉奖励",
+          "url": "/resume",
+          "dialog": "荣誉奖励",
+          "section": "award"
+        },
+        {
+          "name": "家庭成员",
+          "url": "/resume",
+          "section": "family",
+          "dialog": "家庭成员"
+        },
+        {
+          "name": "自我评价",
+          "url": "/resume",
+          "section": "summary",
+          "dialog": "自我评价"
+        }
       ]
     },
     "gkld": {

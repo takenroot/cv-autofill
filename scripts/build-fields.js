@@ -24,6 +24,7 @@ const SECTION_DEFS = {
   training: 'trainingItem',
   summary: 'summaryItem',
   family: 'familyItem',
+  award: 'awardItem',
 };
 
 function computeTier(dotKey, platforms, labels) {

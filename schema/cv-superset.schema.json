@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "cv-superset.schema.json",
   "version": "2026-08-19",
-  "title": "CV 数据超集 schema(Boss/猎聘/智联/雷达/国能五平台字段并集)",
+  "title": "CV 数据超集 schema(Boss/猎聘/智联/雷达/国能六平台字段并集)",
   "comment": "本平台字段事实源:x-platforms=字段在哪些平台出现;x-tier=评分分层(core 三平台必填/common ≥2 平台/longtail 单平台)。不记录任何下游项目的实现状态——某字段是否被吸收,由下游自己 diff fields.json 得出。文档表: docs/PLATFORM_FIELDS.md;命名规则: key 一律英文 camelCase,中文只属于平台 label。",
   "type": "object",
   "required": [
@@ -22,7 +22,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -32,7 +33,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -42,7 +44,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -61,7 +64,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "工作年限;雷达叫\"总工作年限(含基层项目和私企经历)\"。v1 叫 experience,与 sections experience 撞名,v2 改名"
@@ -85,7 +89,8 @@
             "boss",
             "liepin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "国能必填"
@@ -111,7 +116,8 @@
           "type": "object",
           "x-platforms": [
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "期望薪资三框联动(低/高/月数)。⚠️ 单位分歧:猎聘是 K,智联选项N千是元/月",
@@ -140,7 +146,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "期望城市多选;也常作为 expectJobs 条目内子字段出现"
@@ -148,7 +155,8 @@
         "expectIndustry": {
           "type": "string",
           "x-platforms": [
-            "liepin"
+            "liepin",
+            "gp"
           ],
           "x-tier": "longtail"
         },
@@ -157,7 +165,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "comment": "期望职位结构(v2 起单对象,v1 是单元素数组 wrap1)。⚠️ 单位分歧:猎聘薪资是 K,智联选项'N千'是元/月。智联上限:职位≤5/行业≤3/城市≤5。Boss 条目含 面议 选项",
           "properties": {
@@ -206,7 +215,8 @@
         "wechat": {
           "type": "string",
           "x-platforms": [
-            "liepin"
+            "liepin",
+            "gp"
           ],
           "x-tier": "longtail"
         },
@@ -215,7 +225,8 @@
           "x-platforms": [
             "liepin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "政治面貌;雷达职位匹配的硬过滤字段;国能必填"
@@ -224,7 +235,8 @@
           "type": "object",
           "x-platforms": [
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "当前薪资:猎聘 nowSalary+nowSalaryMonths+保密checkbox;智联单框",
@@ -247,7 +259,8 @@
           "pattern": "^\\d{4}(-\\d{2})?$",
           "x-platforms": [
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "参加工作时间;profile.experience('5年')是它的派生值;国能社招必填(校招无)"
@@ -257,14 +270,20 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "现居地/居住地/所在城市。⚠️ ≠籍贯(nativePlace):cv v1 的 location 实为籍贯,v2 已名实合一;本键是纯平台字段,cv 不存储(YAGNI)"
         },
         "jobStatus": {
           "type": "string",
-          "enum": ["available", "open", "passive", "unavailable"],
+          "enum": [
+            "available",
+            "open",
+            "passive",
+            "unavailable"
+          ],
           "x-platforms": [
             "boss",
             "zhaopin"
@@ -284,7 +303,8 @@
           "type": "string",
           "x-platforms": [
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "民族 select;国能必填"
@@ -293,7 +313,8 @@
           "type": "string",
           "x-platforms": [
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "户籍地址,省市区三级联动;国能叫\"现户口所在\"(必填,二级联动)"
@@ -302,7 +323,8 @@
           "type": "string",
           "x-platforms": [
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "生源地,省市区三级联动;国能叫\"生源所在地\"(校招必填,社招无)"
@@ -337,7 +359,8 @@
         "nativePlace": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "籍贯(二级联动,必填)。⚠️ 籍贯≠户籍(hukou)≠生源地(originPlace),三个不同字段"
@@ -345,7 +368,8 @@
         "marriage": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "婚姻状况(必填)"
@@ -377,7 +401,8 @@
         "emergencyContact": {
           "type": "object",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "紧急联系人(必填)",
@@ -401,7 +426,8 @@
         "height": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "身高 cm(校招必填)。⚠️ 敏感"
@@ -409,7 +435,8 @@
         "weight": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "体重 kg(校招必填)。⚠️ 敏感"
@@ -484,7 +511,8 @@
         "hobby": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "爱好(独立模块,与特长是两个 textarea)"
@@ -496,6 +524,34 @@
           ],
           "x-tier": "longtail",
           "comment": "特长(独立模块)"
+        },
+        "qq": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "QQ号"
+        },
+        "address": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "通信地址"
+        },
+        "referralSource": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "招聘信息获取来源 select(网站/APP/校园宣讲等)"
+        },
+        "currentIndustry": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "目前行业 select(当前所在行业,≠期望行业 expectIndustry)"
         }
       }
     },
@@ -518,7 +574,8 @@
               "certificate",
               "language",
               "training",
-              "family"
+              "family",
+              "award"
             ]
           },
           "items": {
@@ -544,7 +601,8 @@
             "liepin",
             "zhaopin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -555,7 +613,8 @@
             "liepin",
             "zhaopin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -565,7 +624,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "YYYY-MM 月精度。v1 是 period 文本 '2023.09 - 2025.07',v2 拆双字段,引擎免解析"
@@ -576,7 +636,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "YYYY-MM;省略=至今"
@@ -587,7 +648,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "平台别名:工作内容/职责描述/工作简介;国能叫\"主要工作内容\"(必填)"
@@ -607,14 +669,16 @@
         "industry": {
           "type": "string",
           "x-platforms": [
-            "boss"
+            "boss",
+            "gp"
           ],
           "x-tier": "longtail"
         },
         "department": {
           "type": "string",
           "x-platforms": [
-            "boss"
+            "boss",
+            "gp"
           ],
           "x-tier": "longtail"
         },
@@ -631,7 +695,8 @@
           "type": "object",
           "x-platforms": [
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "段级当前薪资(选填);profile 级同名字段优先",
@@ -674,10 +739,46 @@
         "jobNature": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "工作性质 select(必填)"
+        },
+        "companyNature": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "单位性质 select(国企/民企/外企等)"
+        },
+        "companyScale": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "单位规模 select"
+        },
+        "city": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "工作地区(段级)"
+        },
+        "reportTo": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "汇报对象"
+        },
+        "subordinates": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "下属人数"
         }
       }
     },
@@ -696,7 +797,8 @@
             "liepin",
             "zhaopin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -707,7 +809,8 @@
             "liepin",
             "zhaopin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -718,7 +821,8 @@
             "liepin",
             "zhaopin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -743,7 +847,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "YYYY-MM 月精度(入学/就读开始)"
@@ -754,7 +859,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "YYYY-MM;省略=至今"
@@ -778,7 +884,8 @@
           },
           "x-platforms": [
             "boss",
-            "liepin"
+            "liepin",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "⚠️ 平台口径更宽(职务/荣誉/活动/课程);猎聘字段名就叫 experience。v1 是字符串,v2 改数组"
@@ -822,7 +929,8 @@
           "type": "string",
           "x-platforms": [
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "学位(学士/硕士)。⚠️ 与 degree(学历)是两个字段,雷达都要,职位匹配按学位过滤;国能选填"
@@ -830,7 +938,8 @@
         "majorCatalog": {
           "type": "string",
           "x-platforms": [
-            "gkld"
+            "gkld",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "专业目录三级(如 工学-计算机类-物联网工程),级联 select"
@@ -854,10 +963,32 @@
         "classRank": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "班级或年级综合排名(排名/总人数,必填)"
+        },
+        "schoolLength": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "学制 select(几年制,如 4年制)"
+        },
+        "diplomaNumber": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "学历证书编号(毕业证)"
+        },
+        "degreeCertNumber": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "学位证书编号(学位证)"
         }
       }
     },
@@ -873,7 +1004,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -882,7 +1014,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "YYYY-MM 月精度"
@@ -892,7 +1025,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "YYYY-MM;省略=至今"
@@ -914,7 +1048,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "core"
         },
@@ -926,7 +1061,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "gp"
           ],
           "x-tier": "common",
           "comment": "v1 叫 achievements"
@@ -934,7 +1070,8 @@
         "role": {
           "type": "string",
           "x-platforms": [
-            "boss"
+            "boss",
+            "gp"
           ],
           "x-tier": "longtail"
         },
@@ -944,6 +1081,20 @@
             "boss"
           ],
           "x-tier": "longtail"
+        },
+        "unit": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "所在单位(项目)"
+        },
+        "teamSize": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "团队规模 select"
         }
       },
       "not": {
@@ -966,7 +1117,8 @@
             "liepin",
             "zhaopin",
             "gkld",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "证书名称/资格证书"
@@ -1151,10 +1303,18 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "core",
           "comment": "每行一条;国能 selfEvaluate"
+        },
+        "keywords": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "关键词(自我评价标签)"
         }
       }
     },
@@ -1169,7 +1329,8 @@
         "name": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "姓名(必填)"
@@ -1177,7 +1338,8 @@
         "birthDate": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "出生日期(必填)"
@@ -1185,7 +1347,8 @@
         "relationship": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "与本人关系(必填)"
@@ -1193,7 +1356,8 @@
         "unit": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "工作单位(必填)"
@@ -1201,7 +1365,8 @@
         "position": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "gp"
           ],
           "x-tier": "longtail",
           "comment": "职务(必填)"
@@ -1213,6 +1378,57 @@
           ],
           "x-tier": "longtail",
           "comment": "是否国家能源集团职工(必填)"
+        }
+      }
+    },
+    "awardItem": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "comment": "荣誉奖励(国聘,多条目):奖励名称/获得时间/奖励级别/获奖等级/颁发机构/描述",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "奖励名称"
+        },
+        "date": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "获得时间,YYYY-MM 单点"
+        },
+        "level": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "奖励级别 select(国家级/省部级/市级等)"
+        },
+        "grade": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "获奖等级 select(一等奖/二等奖等)"
+        },
+        "issuer": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "颁发机构"
+        },
+        "summary": {
+          "type": "string",
+          "x-platforms": [
+            "gp"
+          ],
+          "comment": "描述"
         }
       }
     }

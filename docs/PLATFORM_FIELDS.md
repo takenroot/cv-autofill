@@ -12,7 +12,7 @@
 <!-- matrix:experience -->
 | canonical 字段 | 平台别名 | Boss | 猎聘 | 智联 | 雷达 | 国能 | 输入类型 |
 |---|---|---|---|---|---|---|---|
-| `company` | 公司名称/工作单位 | ✅ | ✅ | ✅ | ✅ | ✅ | text |
+| `company` | 公司名称/工作单位/单位名称 | ✅ | ✅ | ✅ | ✅ | ✅ | text |
 | `position` | 职位名称/岗位 | ✅ | ✅ | ✅ | ✅ | ✅ | text/select |
 | `startDate` | 在职时间/起止时间/开始时间 | ✅ | ✅ | ✅ | — | ✅ | date |
 | `endDate` | 结束时间/至今 | ○(省略=至今) | ○(省略=至今) | ○(省略=至今) | — | ○(省略=至今) | date |
@@ -21,11 +21,16 @@
 | `industry` | 所属行业 | ✅ | — | — | — | — | select |
 | `department` | 部门 | ○ | — | — | — | — | text |
 | `isIntern` | 是否实习 | — | ○ | ○ | — | — | checkbox |
-| `currentSalary` | 当前薪资/现薪资 | — | ○ | ○ | — | — | text×2+保密checkbox |
+| `currentSalary` | 当前薪资/现薪资/税前月薪 | — | ○ | ○ | — | — | text×2+保密checkbox |
 | `tags` | 技能标签 | ○ | — | — | — | — | 标签输入 |
 | `practitionerType` | 从业人员类型 | — | — | — | ✅ | — | select |
 | `yearsText` | 在职年限 | — | — | — | ✅ | — | select |
 | `jobNature` | 工作性质 | — | — | — | — | ✅ | select |
+| `companyNature` | 单位性质 | — | — | — | — | — | select |
+| `companyScale` | 单位规模 | — | — | — | — | — | select |
+| `city` | 工作地区 | — | — | — | — | — | select |
+| `reportTo` | 汇报对象 | — | — | — | — | — | text |
+| `subordinates` | 下属人数 | — | — | — | — | — | text |
 <!-- /matrix -->
 
 > 雷达的工作经历**没有**起止日期、工作内容、业绩 —— 体制内关心"在哪干过+以什么身份",不关心你干了什么。
@@ -37,7 +42,7 @@
 | canonical 字段 | 平台别名 | Boss | 猎聘 | 智联 | 雷达 | 国能 | 输入类型 |
 |---|---|---|---|---|---|---|---|
 | `school` | 学校名称/院校名称 | ✅ | ✅ | ✅ | ✅ | ✅ | text(联想) |
-| `major` | 专业 | ✅ | ✅ | ✅ | ✅(走专业目录) | ✅ | text |
+| `major` | 专业/专业名称 | ✅ | ✅ | ✅ | ✅(走专业目录) | ✅ | text |
 | `degree` | 学历/学历层次 | ✅ | ✅ | ✅ | ✅(普通本科学历) | ✅ | select |
 | `degreeType` | 学制类型/学历性质/学习形式 | ✅(组合选择器) | — | — | ✅ | ✅ | select |
 | `startDate` | 就读时间/起止时间/就读年月/入学时间 | ✅ | ✅ | ✅ | — | ✅ | date |
@@ -48,11 +53,14 @@
 | `thesis` | 毕业设计/论文描述 | ○(600字) | — | — | — | — | textarea |
 | `isUnified` | 是否统招 | — | ○ | — | — | — | checkbox |
 | `overseasEdu` | 海外学习经历/是否海外 | — | — | ○ | — | ○(radio) | checkbox/radio |
-| `degreeLevel` | 学位 | — | — | — | ✅ | ○ | select |
-| `majorCatalog` | 专业目录三级 | — | — | — | ✅ | — | 级联 select |
+| `degreeLevel` | 学位/学位细分 | — | — | — | ✅ | ○ | select |
+| `majorCatalog` | 专业目录三级/专业分类 | — | — | — | ✅ | — | 级联 select |
 | `admissionBatch` | 学校招生批次 | — | — | — | ○ | — | select |
 | `freshGraduateStatus` | 择业期应届生 | — | — | — | ✅(只读) | — | 自动 |
-| `classRank` | 班级或年级综合排名 | — | — | — | — | ✅ | text |
+| `classRank` | 班级或年级综合排名/专业排名 | — | — | — | — | ✅ | text |
+| `schoolLength` | 学制 | — | — | — | — | — | select |
+| `diplomaNumber` | 学历证书编号 | — | — | — | — | — | text |
+| `degreeCertNumber` | 学位证书编号 | — | — | — | — | — | text |
 <!-- /matrix -->
 
 > Boss 的教育时间段是**仅年份**的选择器(2023 至 2025),与工作/项目的"年月"不同 —— 填充引擎注意格式。
@@ -68,9 +76,11 @@
 | `endDate` | 结束时间/至今 | ○(省略=至今) | ○(省略=至今) | ○(省略=至今) | — | — | date |
 | `tags` | 技术栈/技能标签 | ○ | ○ | ○ | — | — | text/标签 |
 | `summary` | 项目描述/项目介绍 | ✅ | ✅ | ✅ | — | — | textarea |
-| `highlights` | 项目亮点/项目职责/项目业绩 | ○ | ○ | ○ | — | — | textarea |
-| `role` | 担任角色 | ○ | — | — | — | — | text |
+| `highlights` | 项目亮点/项目职责/项目业绩/项目成果 | ○ | ○ | ○ | — | — | textarea |
+| `role` | 担任角色/项目角色 | ○ | — | — | — | — | text |
 | `link` | 项目链接 | ○ | — | — | — | — | url |
+| `unit` | 所在单位 | — | — | — | — | — | text |
+| `teamSize` | 团队规模 | — | — | — | — | — | select |
 <!-- /matrix -->
 
 > 雷达、国能都**没有项目经历模块**。
@@ -83,7 +93,8 @@
 | `skills[].name` | 技能名称/技能关键词 | ✅ | ✅(labels 模块) | ✅ | ✅(国企岗位注重) | — | text |
 | `skills[].detail` | 掌握程度/技能描述 | ○ | ○ | ○ | — | — | text |
 | `summary.items[]` | 自我评价/个人评价/个人优势 | ✅ | ✅(最少10字) | ✅ | — | ✅(selfEvaluate) | textarea |
-| `certificate[].name` | 证书名称/资格证书名称 | ✅ | ✅ | ✅ | ✅ | ✅ | text/picker |
+| `summary.items[]` | 关键词 | — | — | — | — | — | text |
+| `certificate[].name` | 证书名称/资格证书名称/请填写证书名称 | ✅ | ✅ | ✅ | ✅ | ✅ | text/picker |
 | `certificate[].issuer` | 发证机构/颁发单位 | — | ○ | — | — | ✅ | text |
 | `certificate[].date` | 获得时间/取得时间 | ○ | ○ | — | — | ✅ | date |
 | `certificate[].category` | 类别:资格证书/职称 | — | — | — | ✅ | — | select |
@@ -111,8 +122,8 @@
 |---|---|---|---|
 | `family[].name` | 姓名 | ✅ | text |
 | `family[].birthDate` | 出生日期 | ✅ | text |
-| `family[].relationship` | 与本人关系 | ✅ | select |
-| `family[].unit` | 工作单位 | ✅ | text |
+| `family[].relationship` | 与本人关系/关系 | ✅ | select |
+| `family[].unit` | 工作单位/工作单位/就读院校 | ✅ | text |
 | `family[].position` | 职务 | ✅ | text |
 | `family[].isGroupStaff` | 是否国家能源集团职工 | ✅ | boolean select |
 <!-- /matrix -->
@@ -128,25 +139,25 @@
 | `phone` | 手机号/联系电话 | ✅ | ✅ | ✅ | — | ✅ | text |
 | `email` | 邮箱 | ✅ | ✅ | ✅ | — | ✅ | email |
 | `title` | 期望岗位/求职意向 | ✅ | ✅ | ✅ | — | — | text |
-| `workYears` | 工作年限/总工作年限 | ✅ | ✅ | ✅ | ✅ | — | select |
+| `workYears` | 工作年限/总工作年限/工作经验 | ✅ | ✅ | ✅ | ✅ | — | select |
 | `gender` | 性别 | ○ | ○ | ○ | ✅ | ✅(radio) | select/radio |
 | `birthDate` | 出生日期 | ○ | ○ | — | ✅ | ✅ | date |
 | `github` | GitHub/个人主页 | ○ | ○ | — | — | — | url |
 | `avatar` | 头像 | ✅ | ✅ | ✅ | — | — | file(不自动传) |
-| `expectSalary` | 期望薪资 | — | ✅(三框联动 low/high/months) | ✅(三框联动 low/high/months) | — | — | 三 select |
-| `expectCities` | 期望城市 | ✅ | ✅ | ○ | — | — | 多选 |
+| `expectSalary` | 期望薪资/薪资要求（元/月） | — | ✅(三框联动 low/high/months) | ✅(三框联动 low/high/months) | — | — | 三 select |
+| `expectCities` | 期望城市/工作地区 | ✅ | ✅ | ○ | — | — | 多选 |
 | `expectIndustry` | 期望行业 | — | ✅ | — | — | — | select |
 | `expectJobs` | 期望职位 | ✅(多条目复合) | ✅(多条目复合) | ✅(多条目;上限职位5/行业3/城市5,薪资单位元/月) | — | — | 复合 |
 | `expectPreference` | 求职偏好 | — | — | ○ | — | — | select |
 | `wechat` | 微信号 | — | ○ | — | — | — | text |
 | `politicalStatus` | 政治面貌 | — | ○ | — | ✅(匹配字段) | ✅ | select |
-| `currentSalary` | 当前薪资 | — | ○ | ○ | — | — | text×2 |
+| `currentSalary` | 当前薪资/薪资/月薪 | — | ○ | ○ | — | — | text×2 |
 | `firstWorkDate` | 参加工作时间 | — | — | ✅ | — | ✅(社招;校招无) | date |
-| `location` | 现居地/居住地/所在城市 | ✅ | ✅ | ✅ | — | — | select |
+| `location` | 现居地/居住地/所在城市/现居住地 | ✅ | ✅ | ✅ | — | — | select |
 | `jobStatus` | 求职状态 | ✅ | — | ✅ | — | — | select |
 | `examRegion` | 报考地区 | — | — | — | ✅ | — | 地区 picker |
 | `ethnicity` | 民族 | — | — | — | ○ | ✅ | select |
-| `hukou` | 户籍地址/现户口所在 | — | — | — | ○ | ✅ | 省市(区)联动 |
+| `hukou` | 户籍地址/现户口所在/户口所在地 | — | — | — | ○ | ✅ | 省市(区)联动 |
 | `originPlace` | 生源地/生源所在地 | — | — | — | ○ | ✅(校招;社招无) | 联动 |
 | `specialIdentity` | 特殊身份 | — | — | — | ○ | — | select |
 | `grassrootsProject` | 服务基层项目 | — | — | — | ○ | — | select |
@@ -156,7 +167,7 @@
 | `idType` | 证件类型 | — | — | — | — | ✅(敏感) | select |
 | `idNumber` | 证件号码 | — | — | — | — | ✅(敏感) | text |
 | `joinPartyDate` | 入党时间 | — | — | — | — | ○ | text |
-| `emergencyContact` | 紧急联系人/紧急电话 | — | — | — | — | ✅ | text×2 |
+| `emergencyContact` | 紧急联系人/紧急电话/紧急联系人姓名/紧急联系人电话 | — | — | — | — | ✅ | text×2 |
 | `health` | 健康状况 | — | — | — | — | ✅(敏感,校招) | text |
 | `height` | 身高 | — | — | — | — | ✅(敏感,校招) | text |
 | `weight` | 体重 | — | — | — | — | ✅(敏感,校招) | text |
@@ -168,8 +179,12 @@
 | `preferExamCities` | 首选考试城市 | — | — | — | — | ✅(两个志愿) | select×2 |
 | `professionalAchievements` | 取得成果 | — | — | — | — | ○ | textarea |
 | `rewardsAndPunishments` | 奖惩情况 | — | — | — | — | ○ | textarea |
-| `hobby` | 爱好 | — | — | — | — | ○ | textarea |
+| `hobby` | 爱好/兴趣爱好 | — | — | — | — | ○ | textarea |
 | `specialty` | 特长 | — | — | — | — | ○ | textarea |
+| `qq` | QQ号 | — | — | — | — | — | text |
+| `address` | 通信地址 | — | — | — | — | — | text |
+| `referralSource` | 招聘信息获取来源 | — | — | — | — | — | select |
+| `currentIndustry` | 目前行业 | — | — | — | — | — | select |
 <!-- /matrix -->
 
 > 平台非 CV 字段(不收录):猎聘"显示先生/女士"、智联"国外"checkbox、头像/电子附件 file 上传 —— 隐私/账号设置或文件传输,不是简历内容。

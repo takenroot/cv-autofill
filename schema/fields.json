@@ -1,6 +1,42 @@
 {
   "version": "2026-08-19",
   "fields": {
+    "award.date": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "award.grade": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "award.issuer": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "award.level": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "award.name": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "award.summary": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
     "certificate.category": {
       "platforms": [
         "gkld"
@@ -40,7 +76,8 @@
         "liepin",
         "zhaopin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
@@ -53,13 +90,15 @@
     "education.campus": {
       "platforms": [
         "boss",
-        "liepin"
+        "liepin",
+        "gp"
       ],
       "tier": "common"
     },
     "education.classRank": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -77,14 +116,22 @@
         "liepin",
         "zhaopin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
+    },
+    "education.degreeCertNumber": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
     },
     "education.degreeLevel": {
       "platforms": [
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -96,12 +143,19 @@
       ],
       "tier": "core"
     },
+    "education.diplomaNumber": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
     "education.endDate": {
       "platforms": [
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -123,13 +177,15 @@
         "liepin",
         "zhaopin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
     "education.majorCatalog": {
       "platforms": [
-        "gkld"
+        "gkld",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -146,16 +202,24 @@
         "liepin",
         "zhaopin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
+    },
+    "education.schoolLength": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
     },
     "education.startDate": {
       "platforms": [
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
@@ -171,26 +235,47 @@
       ],
       "tier": "longtail"
     },
+    "experience.city": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
     "experience.company": {
       "platforms": [
         "boss",
         "liepin",
         "zhaopin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
+    },
+    "experience.companyNature": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "experience.companyScale": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
     },
     "experience.currentSalary": {
       "platforms": [
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "common"
     },
     "experience.department": {
       "platforms": [
-        "boss"
+        "boss",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -199,7 +284,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -212,7 +298,8 @@
     },
     "experience.industry": {
       "platforms": [
-        "boss"
+        "boss",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -225,7 +312,8 @@
     },
     "experience.jobNature": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -235,7 +323,8 @@
         "liepin",
         "zhaopin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
@@ -245,21 +334,35 @@
       ],
       "tier": "longtail"
     },
+    "experience.reportTo": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
     "experience.startDate": {
       "platforms": [
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
+    },
+    "experience.subordinates": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
     },
     "experience.summary": {
       "platforms": [
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
@@ -277,7 +380,8 @@
     },
     "family.birthDate": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -289,25 +393,29 @@
     },
     "family.name": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
     "family.position": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
     "family.relationship": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
     "family.unit": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -348,6 +456,12 @@
       ],
       "tier": "longtail"
     },
+    "profile.address": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
     "profile.avatar": {
       "platforms": [
         "boss",
@@ -361,14 +475,22 @@
         "boss",
         "liepin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
+    },
+    "profile.currentIndustry": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
     },
     "profile.currentSalary": {
       "platforms": [
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "common"
     },
@@ -377,20 +499,23 @@
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
     "profile.emergencyContact": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
     "profile.ethnicity": {
       "platforms": [
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -404,13 +529,15 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "common"
     },
     "profile.expectIndustry": {
       "platforms": [
-        "liepin"
+        "liepin",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -418,7 +545,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "core"
     },
@@ -431,14 +559,16 @@
     "profile.expectSalary": {
       "platforms": [
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "common"
     },
     "profile.firstWorkDate": {
       "platforms": [
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -479,13 +609,15 @@
     },
     "profile.height": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
     "profile.hobby": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -498,7 +630,8 @@
     "profile.hukou": {
       "platforms": [
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -543,13 +676,15 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "core"
     },
     "profile.marriage": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -558,20 +693,23 @@
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
     "profile.nativePlace": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
     "profile.originPlace": {
       "platforms": [
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -586,7 +724,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
     },
@@ -594,7 +733,8 @@
       "platforms": [
         "liepin",
         "gkld",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "common"
     },
@@ -607,6 +747,18 @@
     "profile.professionalAchievements": {
       "platforms": [
         "chn"
+      ],
+      "tier": "longtail"
+    },
+    "profile.qq": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "profile.referralSource": {
+      "platforms": [
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -644,13 +796,15 @@
     },
     "profile.wechat": {
       "platforms": [
-        "liepin"
+        "liepin",
+        "gp"
       ],
       "tier": "longtail"
     },
     "profile.weight": {
       "platforms": [
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -659,7 +813,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gkld"
+        "gkld",
+        "gp"
       ],
       "tier": "core"
     },
@@ -667,7 +822,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "common"
     },
@@ -675,7 +831,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "common"
     },
@@ -689,13 +846,15 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "core"
     },
     "projects.role": {
       "platforms": [
-        "boss"
+        "boss",
+        "gp"
       ],
       "tier": "longtail"
     },
@@ -703,7 +862,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "core"
     },
@@ -711,7 +871,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "gp"
       ],
       "tier": "core"
     },
@@ -722,6 +883,18 @@
         "zhaopin"
       ],
       "tier": "common"
+    },
+    "projects.teamSize": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
+    },
+    "projects.unit": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
     },
     "skills.detail": {
       "platforms": [
@@ -745,9 +918,16 @@
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "gp"
       ],
       "tier": "core"
+    },
+    "summary.keywords": {
+      "platforms": [
+        "gp"
+      ],
+      "tier": "longtail"
     },
     "training.course": {
       "platforms": [

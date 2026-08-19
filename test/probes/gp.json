@@ -719,7 +719,7 @@
     {
       "name": "荣誉奖励",
       "url": "https://c.iguopin.com/resume",
-      "section": null,
+      "section": "award",
       "fields": [],
       "dialogFields": [
         {

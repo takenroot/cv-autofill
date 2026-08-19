@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-### 变更(schema v2 同步,分支 schema-v2-dict)
+### 变更(schema v2 同步)
 
 - **对接 cv 项目 schema v2**(契约 `cv/docs/SCHEMA_V2.md`,schemaVersion 2026-08-19):
   - `schema/cv-superset.schema.json`:`period` 拆 `startDate`/`endDate`(experience/education/projects/training;endDate 省略=至今)、`certificate.period`→单点 `date`、`achievements`→`highlights`、`skillTags`→`tags`、`profile.experience`→`workYears`、`expectJobs` 去 wrap1 数组包装、`degreeType`/`jobStatus` 改存码、删 `profile.timeline` 僵尸字段;courses/campus 字符串改数组
@@ -12,7 +12,6 @@
   - `labels.json` 锁步改键;period 对框共享 label(在职时间/起止时间/项目时间/培训时间/就读年月)按撞车规则归 startDate,endDate 只留 结束时间/至今/毕业时间
   - 引擎 `normalizeCv`:v2 主读 + v1 双读兼容;startDate/endDate 合成 period 复用现有日期拆分管线;新增 CODE_LABELS 码→中文映射(与 cv config.js 一致,degreeType/jobStatus);籍贯只填籍贯框,停填"现居地"
   - 生成 `fields.json` v2026-08-19(109 字段)已 vendor 进 cv 仓库,`fields-sync.mjs` 252 项对账通过
-- **国聘(gp)字段采集**(main 分支 3b240e5):probe 弹层按模块标题定位 + label 容器链修复 + 反值泄漏;`platforms.config.json` 新增 gp;9 模块 88 字段入 `test/probes/gp.json`,54 个 ❓ 待命名并入
 
 ### 新增
 
@@ -38,6 +37,7 @@
 
 ### 新增(字段采集自动化)
 
+- **国聘(gp)字段抽取**(3b240e5):第六平台,体制内公共就业服务(iguopin)。单页简历 9 模块全弹层,9 模块 88 字段入 `test/probes/gp.json`;54 个 ❓ 待命名并入(schema v2 词汇)。probe 两处通用修复:弹层按钮按模块标题定位(单页多模块站点)、label 按 item 容器链逐层上爬(antd 级联 label 在 6 层外);反值泄漏收口——label 候选排除已选值展示/含控件元素,弹层转储只收打标后新增字段
 - **字段采集工作流自动化(去 AI 依赖)**:加新平台从"AI 读输出归纳"变成"词典查表 + 人审 diff"。
   - `schema/labels.json`:别名词典 + 每平台事实(必填/备注/输入类型),从矩阵播种 105 keys;`_ignore` 收不收录的平台噪音字段
   - `scripts/probe.js` + `platforms.config.json`:通用 probe 取代散装脚本(配置驱动 URL/夹具列表,支持新增弹层转储);**转储只采结构不采字段值**,可提交为回归夹具(test/probes/boss.json)

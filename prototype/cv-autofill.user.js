@@ -19,6 +19,13 @@
 
   // ===== 1. CV 数据规范化 =====
 
+  // 码→中文 label(与 cv config.js CODE_LABELS 一致;v2 起 degreeType/jobStatus 存码,平台选项是中文)
+  const CODE_LABELS = {
+    degreeType: { fulltime: '全日制', parttime: '非全日制', selftaught: '自考' },
+    jobStatus: { available: '随时到岗', open: '在职-看机会', passive: '在职-暂不考虑', unavailable: '暂不找工作' },
+  };
+  const codeLabel = (field, code) => (CODE_LABELS[field] || {})[code] || code || '';
+
   function normalizeCv(raw) {
     const profile = raw.profile || {};
     const sections = raw.sections || [];
@@ -30,6 +37,11 @@
     const lastName = '';
     const fullName = profile.name || '';
 
+    // v2: startDate/endDate 双字段(endDate 省略=至今);v1 period 文本兼容读取
+    const periodOf = (i) =>
+      i.startDate ? `${i.startDate} - ${i.endDate || '至今'}` : i.period || '';
+    const linesOf = (v) => (Array.isArray(v) ? v.join('\n') : v) || '';
+
     return {
       firstName,
       lastName,
@@ -37,36 +49,37 @@
       title: profile.title || '',
       email: profile.email || '',
       phone: profile.phone || '',
-      location: profile.location || profile['所在地'] || '', // 迁移期双读: 中文老 key 兜底
+      // v2 名实合一: nativePlace=籍贯,只填籍贯框;平台的"现居地/所在地"框 cv 不存该数据,停填
+      nativePlace: profile.nativePlace || profile.location || profile['所在地'] || '', // v1 双读: 老 location/中文 key 实为籍贯
       gender: profile.gender || '',
       birthDate: profile.birthDate || '',
-      experienceYears: profile.experience || '',
-      jobStatus: profile.jobStatus || profile['求职状态'] || '', // 迁移期双读: 中文老 key 兜底
+      experienceYears: profile.workYears || profile.experience || '', // v2 workYears;v1 experience 双读
+      jobStatus: codeLabel('jobStatus', profile.jobStatus || profile['求职状态'] || ''),
       github: profile.github || '',
       website: profile.website || '',
       summary: getSection('summary').join('\n'),
       experience: getSection('experience').map((i) => ({
         company: i.company || '',
         position: i.position || '',
-        period: i.period || '',
+        period: periodOf(i),
         summary: i.summary || '',
-        highlights: (Array.isArray(i.achievements) ? i.achievements.join('\n') : i.achievements) || (Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights) || '', // 迁移期双读: highlights 老 key 兜底 (CV 已改名 achievements)
+        highlights: linesOf(i.highlights) || linesOf(i.achievements), // v2 highlights;v1 achievements 双读
       })),
       education: getSection('education').map((i) => ({
         school: i.school || '',
         major: i.major || '',
         degree: i.degree || '',
-        degreeType: i.degreeType || '',
-        period: i.period || '',
-        campus: i.campus || '',
+        degreeType: codeLabel('degreeType', i.degreeType || ''),
+        period: periodOf(i),
+        campus: linesOf(i.campus),
       })),
       projects: getSection('projects').map((i) => ({
         name: i.name || '',
         role: i.role || '',
         link: i.link || '',
-        period: i.period || '',
+        period: periodOf(i),
         summary: i.summary || '',
-        highlights: (Array.isArray(i.achievements) ? i.achievements.join('\n') : i.achievements) || (Array.isArray(i.highlights) ? i.highlights.join('\n') : i.highlights) || '', // 迁移期双读: highlights 老 key 兜底 (CV 已改名 achievements)
+        highlights: linesOf(i.highlights) || linesOf(i.achievements),
       })),
       skills: getSection('skills').map((i) => ({
         name: i.name || '',
@@ -75,7 +88,7 @@
       certificates: getSection('certificate').map((i) => ({
         name: i.name || '',
         issuer: i.issuer || '',
-        period: i.period || '',
+        date: i.date || i.period || '', // v2 date(单点);v1 period 双读
       })),
     };
   }
@@ -124,6 +137,14 @@
       names: [/^location$/i, /^city$/i, /city|location/i, /^所在地|城市|现居城市|工作地点$/],
       placeholders: ['请选择城市', '请输入城市', '所在地'],
       autocomplete: ['address-level2'],
+    },
+    {
+      // v2 名实合一: 籍贯独立成键(cv 的 location 实为籍贯,平台的"所在地"是另一个字段)
+      key: 'nativePlace',
+      labels: ['籍贯', 'native place'],
+      names: [/^native[_\-]?place$/i, /^籍贯$/],
+      placeholders: ['请选择籍贯', '籍贯'],
+      autocomplete: [],
     },
     {
       key: 'gender',
@@ -747,7 +768,7 @@
         lastName: cv.lastName,
         email: cv.email,
         phone: cv.phone,
-        location: cv.location,
+        nativePlace: cv.nativePlace, // 籍贯框填籍贯(v2 修正语义错位);平台"现居地"框 cv 无数据,不再误填
         gender: cv.gender,
         birthDate: cv.birthDate,
         experienceYears: cv.experienceYears,

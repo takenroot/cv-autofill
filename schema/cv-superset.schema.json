@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "cv-superset.schema.json",
-  "version": "2026-08-18",
+  "version": "2026-08-19",
   "title": "CV 数据超集 schema(Boss/猎聘/智联/雷达/国能五平台字段并集)",
   "comment": "本平台字段事实源:x-platforms=字段在哪些平台出现;x-tier=评分分层(core 三平台必填/common ≥2 平台/longtail 单平台)。不记录任何下游项目的实现状态——某字段是否被吸收,由下游自己 diff fields.json 得出。文档表: docs/PLATFORM_FIELDS.md;命名规则: key 一律英文 camelCase,中文只属于平台 label。",
   "type": "object",
@@ -55,7 +55,7 @@
           ],
           "x-tier": "core"
         },
-        "experience": {
+        "workYears": {
           "type": "string",
           "x-platforms": [
             "boss",
@@ -64,7 +64,7 @@
             "gkld"
           ],
           "x-tier": "core",
-          "comment": "工作年限;雷达叫\"总工作年限(含基层项目和私企经历)\""
+          "comment": "工作年限;雷达叫\"总工作年限(含基层项目和私企经历)\"。v1 叫 experience,与 sections experience 撞名,v2 改名"
         },
         "gender": {
           "type": "string",
@@ -106,11 +106,6 @@
           ],
           "x-tier": "core",
           "comment": "file 上传,引擎永不自动传;导出 JSON 时清空"
-        },
-        "timeline": {
-          "type": "string",
-          "x-platforms": [],
-          "comment": "CV 自有字段,平台无"
         },
         "expectSalary": {
           "type": "object",
@@ -158,48 +153,45 @@
           "x-tier": "longtail"
         },
         "expectJobs": {
-          "type": "array",
+          "type": "object",
           "x-platforms": [
             "boss",
             "liepin",
             "zhaopin"
           ],
-          "comment": "期望职位多条目结构。⚠️ 单位分歧:猎聘薪资是 K,智联选项'N千'是元/月。智联上限:职位≤5/行业≤3/城市≤5。Boss 条目含 面议 选项",
-          "items": {
-            "type": "object",
-            "properties": {
-              "title": {
-                "type": "string"
-              },
-              "jobType": {
-                "type": "string",
-                "comment": "工作性质:全职/兼职/实习(智联 radio)"
-              },
-              "salary": {
-                "type": "object",
-                "properties": {
-                  "low": {
-                    "type": "number"
-                  },
-                  "high": {
-                    "type": "number"
-                  }
+          "comment": "期望职位结构(v2 起单对象,v1 是单元素数组 wrap1)。⚠️ 单位分歧:猎聘薪资是 K,智联选项'N千'是元/月。智联上限:职位≤5/行业≤3/城市≤5。Boss 条目含 面议 选项",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "jobType": {
+              "type": "string",
+              "comment": "工作性质:全职/兼职/实习(智联 radio)"
+            },
+            "salary": {
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "number"
                 },
-                "comment": "单位 K;面议则省略"
-              },
-              "cities": {
-                "type": "array",
-                "items": {
-                  "type": "string"
+                "high": {
+                  "type": "number"
                 }
               },
-              "industries": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "期望行业多选(智联≤3)"
+              "comment": "单位 K;面议则省略"
+            },
+            "cities": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
+            },
+            "industries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "comment": "期望行业多选(智联≤3)"
             }
           }
         },
@@ -268,16 +260,17 @@
             "zhaopin"
           ],
           "x-tier": "core",
-          "comment": "平台别名:现居地/居住地/所在城市"
+          "comment": "现居地/居住地/所在城市。⚠️ ≠籍贯(nativePlace):cv v1 的 location 实为籍贯,v2 已名实合一;本键是纯平台字段,cv 不存储(YAGNI)"
         },
         "jobStatus": {
           "type": "string",
+          "enum": ["available", "open", "passive", "unavailable"],
           "x-platforms": [
             "boss",
             "zhaopin"
           ],
           "x-tier": "common",
-          "comment": "求职状态 select"
+          "comment": "求职状态 select。v2 存码:available 随时到岗/open 在职-看机会/passive 在职-暂不考虑/unavailable 暂不找工作;码→中文映射同 cv config.js CODE_LABELS"
         },
         "examRegion": {
           "type": "string",
@@ -541,7 +534,7 @@
       "required": [
         "company",
         "position",
-        "period"
+        "startDate"
       ],
       "properties": {
         "company": {
@@ -566,7 +559,7 @@
           ],
           "x-tier": "core"
         },
-        "period": {
+        "startDate": {
           "type": "string",
           "x-platforms": [
             "boss",
@@ -575,7 +568,18 @@
             "chn"
           ],
           "x-tier": "core",
-          "comment": "字符串 '2023.09 - 2025.07'/'至今',引擎 splitPeriod 拆双框"
+          "comment": "YYYY-MM 月精度。v1 是 period 文本 '2023.09 - 2025.07',v2 拆双字段,引擎免解析"
+        },
+        "endDate": {
+          "type": "string",
+          "x-platforms": [
+            "boss",
+            "liepin",
+            "zhaopin",
+            "chn"
+          ],
+          "x-tier": "common",
+          "comment": "YYYY-MM;省略=至今"
         },
         "summary": {
           "type": "string",
@@ -588,7 +592,7 @@
           "x-tier": "core",
           "comment": "平台别名:工作内容/职责描述/工作简介;国能叫\"主要工作内容\"(必填)"
         },
-        "achievements": {
+        "highlights": {
           "type": "array",
           "items": {
             "type": "string"
@@ -598,7 +602,7 @@
             "liepin"
           ],
           "x-tier": "core",
-          "comment": "x-tier=core 是重要性 override(平台事实=common: 仅 boss 必填+liepin 选填), 业绩是简历核心卖点, 见 CV_SCHEMA_FEEDBACK 5 分评级"
+          "comment": "v1 叫 achievements。x-tier=core 是重要性 override(平台事实=common: 仅 boss 必填+liepin 选填), 业绩是简历核心卖点, 见 CV_SCHEMA_FEEDBACK 5 分评级"
         },
         "industry": {
           "type": "string",
@@ -640,7 +644,7 @@
             }
           }
         },
-        "skillTags": {
+        "tags": {
           "type": "array",
           "items": {
             "type": "string"
@@ -648,7 +652,8 @@
           "x-platforms": [
             "boss"
           ],
-          "x-tier": "longtail"
+          "x-tier": "longtail",
+          "comment": "v1 叫 skillTags(Boss 技能标签)"
         },
         "practitionerType": {
           "type": "string",
@@ -681,7 +686,7 @@
       "required": [
         "school",
         "major",
-        "period"
+        "startDate"
       ],
       "properties": {
         "school": {
@@ -720,10 +725,9 @@
         "degreeType": {
           "type": "string",
           "enum": [
-            "全日制",
-            "非全日制",
-            "自考",
-            "成考"
+            "fulltime",
+            "parttime",
+            "selftaught"
           ],
           "x-platforms": [
             "boss",
@@ -731,9 +735,9 @@
             "chn"
           ],
           "x-tier": "core",
-          "comment": "学制类型(Boss)/学历性质(雷达):全日制/非全日制/自考/成考;国能叫\"学习形式\"(必填)"
+          "comment": "学制类型(Boss)/学历性质(雷达)/学习形式(国能,必填)。v2 存码:fulltime 全日制/parttime 非全日制/selftaught 自考,码→中文映射同 cv CODE_LABELS;雷达的\"成考\"选项无码(cv 不存),填充时再扩"
         },
-        "period": {
+        "startDate": {
           "type": "string",
           "x-platforms": [
             "boss",
@@ -741,24 +745,43 @@
             "zhaopin",
             "chn"
           ],
-          "x-tier": "core"
+          "x-tier": "core",
+          "comment": "YYYY-MM 月精度(入学/就读开始)"
         },
-        "courses": {
+        "endDate": {
           "type": "string",
           "x-platforms": [
             "boss",
             "liepin",
+            "zhaopin",
+            "chn"
+          ],
+          "x-tier": "common",
+          "comment": "YYYY-MM;省略=至今"
+        },
+        "courses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-platforms": [
+            "boss",
+            "liepin",
             "zhaopin"
-          ]
+          ],
+          "comment": "v1 是字符串,v2 改数组"
         },
         "campus": {
-          "type": "string",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
           "x-platforms": [
             "boss",
             "liepin"
           ],
           "x-tier": "common",
-          "comment": "⚠️ 平台口径更宽(职务/荣誉/活动/课程);猎聘字段名就叫 experience"
+          "comment": "⚠️ 平台口径更宽(职务/荣誉/活动/课程);猎聘字段名就叫 experience。v1 是字符串,v2 改数组"
         },
         "thesisTitle": {
           "type": "string",
@@ -842,7 +865,7 @@
       "type": "object",
       "required": [
         "name",
-        "period"
+        "startDate"
       ],
       "properties": {
         "name": {
@@ -854,14 +877,25 @@
           ],
           "x-tier": "core"
         },
-        "period": {
+        "startDate": {
           "type": "string",
           "x-platforms": [
             "boss",
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "core"
+          "x-tier": "core",
+          "comment": "YYYY-MM 月精度"
+        },
+        "endDate": {
+          "type": "string",
+          "x-platforms": [
+            "boss",
+            "liepin",
+            "zhaopin"
+          ],
+          "x-tier": "common",
+          "comment": "YYYY-MM;省略=至今"
         },
         "tags": {
           "type": "array",
@@ -884,7 +918,7 @@
           ],
           "x-tier": "core"
         },
-        "achievements": {
+        "highlights": {
           "type": "array",
           "items": {
             "type": "string"
@@ -894,7 +928,8 @@
             "liepin",
             "zhaopin"
           ],
-          "x-tier": "common"
+          "x-tier": "common",
+          "comment": "v1 叫 achievements"
         },
         "role": {
           "type": "string",
@@ -945,7 +980,7 @@
           "x-tier": "common",
           "comment": "国能叫\"颁发单位\"(必填)"
         },
-        "period": {
+        "date": {
           "type": "string",
           "x-platforms": [
             "boss",
@@ -953,7 +988,7 @@
             "chn"
           ],
           "x-tier": "common",
-          "comment": "获得时间;国能叫\"取得时间\"(必填)"
+          "comment": "获得时间,YYYY-MM 单点(v1 叫 period);国能叫\"取得时间\"(必填)"
         },
         "category": {
           "type": "string",
@@ -1057,13 +1092,21 @@
           ],
           "x-tier": "longtail"
         },
-        "period": {
+        "startDate": {
           "type": "string",
           "x-platforms": [
             "zhaopin"
           ],
           "x-tier": "longtail",
-          "comment": "支持至今"
+          "comment": "YYYY-MM 月精度"
+        },
+        "endDate": {
+          "type": "string",
+          "x-platforms": [
+            "zhaopin"
+          ],
+          "x-tier": "longtail",
+          "comment": "YYYY-MM;省略=至今"
         }
       }
     },

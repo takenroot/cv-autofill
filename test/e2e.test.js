@@ -51,6 +51,7 @@ async function run() {
       genderFemale: document.querySelector('input[name="gender"][value="2"]')?.checked,
       birthday: v('#birthday'),
       city: v('#city'),
+      currentCity: v('#currentCity'),
       workYears: v('#workYears'),
       expectPosition: v('#expectPosition'),
       githubUrl: v('#githubUrl'),
@@ -79,19 +80,21 @@ async function run() {
     genderMale: cv.profile.gender === '男',
     genderFemale: cv.profile.gender === '女',
     birthday: cv.profile.birthDate,
-    city: cv.profile.location || cv.profile['所在地'],
+    city: cv.profile.nativePlace, // 籍贯(v2 名实合一)
+    currentCity: '', // 现居城市: cv 不存该字段,v2 起停填(此前误填籍贯)
     workYears: '5',
     expectPosition: cv.profile.title,
     githubUrl: cv.profile.github,
     selfIntro: cv.sections.find((s) => s.type === 'summary')?.items.join('\n'),
     company: cv.sections.find((s) => s.type === 'experience')?.items[0]?.company,
     position: cv.sections.find((s) => s.type === 'experience')?.items[0]?.position,
-    workPeriod: cv.sections.find((s) => s.type === 'experience')?.items[0]?.period,
-    workDesc: ((cv.sections.find((s) => s.type === 'experience')?.items[0]?.achievements) || (cv.sections.find((s) => s.type === 'experience')?.items[0]?.highlights) || []).join('\n'), // 双读: CV 已改名 achievements
+    // v2: startDate/endDate → 引擎合成 "YYYY-MM - YYYY-MM|至今"
+    workPeriod: (() => { const i = cv.sections.find((s) => s.type === 'experience')?.items[0]; return `${i.startDate} - ${i.endDate || '至今'}`; })(),
+    workDesc: ((cv.sections.find((s) => s.type === 'experience')?.items[0]?.highlights) || (cv.sections.find((s) => s.type === 'experience')?.items[0]?.achievements) || []).join('\n'), // v2 highlights;v1 achievements 双读
     school: cv.sections.find((s) => s.type === 'education')?.items[0]?.school,
     major: cv.sections.find((s) => s.type === 'education')?.items[0]?.major,
     degree: '2',
-    eduPeriod: cv.sections.find((s) => s.type === 'education')?.items[0]?.period,
+    eduPeriod: (() => { const i = cv.sections.find((s) => s.type === 'education')?.items[0]; return `${i.startDate} - ${i.endDate || '至今'}`; })(),
     customQ1: '',
     customQ2: '',
   };

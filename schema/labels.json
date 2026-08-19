@@ -73,36 +73,75 @@
     },
     "inputType": "text/select"
   },
-  "experience.period": {
+  "experience.startDate": {
     "boss": {
       "labels": [
         "在职时间",
-        "起止时间"
+        "起止时间",
+        "开始时间"
       ],
       "required": true
     },
     "liepin": {
       "labels": [
         "在职时间",
-        "起止时间"
+        "起止时间",
+        "开始时间"
       ],
       "required": true
     },
     "zhaopin": {
       "labels": [
         "在职时间",
-        "起止时间"
+        "起止时间",
+        "开始时间"
       ],
       "required": true
     },
     "chn": {
       "labels": [
         "在职时间",
-        "起止时间"
+        "起止时间",
+        "开始时间"
       ],
       "required": true
     },
-    "inputType": "双 date"
+    "inputType": "date"
+  },
+  "experience.endDate": {
+    "boss": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "liepin": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "zhaopin": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "chn": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "inputType": "date"
   },
   "experience.summary": {
     "boss": {
@@ -138,7 +177,7 @@
     },
     "inputType": "textarea"
   },
-  "experience.achievements": {
+  "experience.highlights": {
     "boss": {
       "labels": [
         "工作业绩",
@@ -235,7 +274,7 @@
     },
     "inputType": "text×2+保密checkbox"
   },
-  "experience.skillTags": {
+  "experience.tags": {
     "boss": {
       "labels": [
         "技能标签"
@@ -394,36 +433,79 @@
     },
     "inputType": "select"
   },
-  "education.period": {
+  "education.startDate": {
     "boss": {
       "labels": [
         "就读时间",
-        "起止时间"
+        "起止时间",
+        "就读年月",
+        "入学时间"
       ],
       "required": true
     },
     "liepin": {
       "labels": [
         "就读时间",
-        "起止时间"
+        "起止时间",
+        "就读年月",
+        "入学时间"
       ],
       "required": true
     },
     "zhaopin": {
       "labels": [
         "就读时间",
-        "起止时间"
+        "起止时间",
+        "就读年月",
+        "入学时间"
       ],
       "required": true
     },
     "chn": {
       "labels": [
         "就读时间",
-        "起止时间"
+        "起止时间",
+        "就读年月",
+        "入学时间"
       ],
       "required": true
     },
-    "inputType": "双 date"
+    "inputType": "date"
+  },
+  "education.endDate": {
+    "boss": {
+      "labels": [
+        "结束时间",
+        "毕业时间"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "liepin": {
+      "labels": [
+        "结束时间",
+        "毕业时间"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "zhaopin": {
+      "labels": [
+        "结束时间",
+        "毕业时间"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "chn": {
+      "labels": [
+        "结束时间",
+        "毕业时间"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "inputType": "date"
   },
   "education.classRank": {
     "chn": {
@@ -569,26 +651,56 @@
     },
     "inputType": "text"
   },
-  "projects.period": {
+  "projects.startDate": {
     "boss": {
       "labels": [
-        "项目时间"
+        "项目时间",
+        "开始时间"
       ],
       "required": true
     },
     "liepin": {
       "labels": [
-        "项目时间"
+        "项目时间",
+        "开始时间"
       ],
       "required": true
     },
     "zhaopin": {
       "labels": [
-        "项目时间"
+        "项目时间",
+        "开始时间"
       ],
       "required": true
     },
-    "inputType": "双 date"
+    "inputType": "date"
+  },
+  "projects.endDate": {
+    "boss": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "liepin": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "zhaopin": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "inputType": "date"
   },
   "projects.tags": {
     "boss": {
@@ -638,7 +750,7 @@
     },
     "inputType": "textarea"
   },
-  "projects.achievements": {
+  "projects.highlights": {
     "boss": {
       "labels": [
         "项目亮点",
@@ -841,7 +953,7 @@
     },
     "inputType": "text"
   },
-  "certificate.period": {
+  "certificate.date": {
     "boss": {
       "labels": [
         "获得时间",
@@ -996,14 +1108,26 @@
     },
     "inputType": "text"
   },
-  "training.period": {
+  "training.startDate": {
     "zhaopin": {
       "labels": [
-        "培训时间"
+        "培训时间",
+        "开始时间"
       ],
       "required": true
     },
-    "inputType": "双 date"
+    "inputType": "date"
+  },
+  "training.endDate": {
+    "zhaopin": {
+      "labels": [
+        "结束时间",
+        "至今"
+      ],
+      "required": false,
+      "note": "省略=至今"
+    },
+    "inputType": "date"
   },
   "family.name": {
     "chn": {
@@ -1195,7 +1319,7 @@
     },
     "inputType": "text"
   },
-  "profile.experience": {
+  "profile.workYears": {
     "boss": {
       "labels": [
         "工作年限"

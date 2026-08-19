@@ -14,14 +14,15 @@
 |---|---|---|---|---|---|---|---|
 | `company` | 公司名称/工作单位 | ✅ | ✅ | ✅ | ✅ | ✅ | text |
 | `position` | 职位名称/岗位 | ✅ | ✅ | ✅ | ✅ | ✅ | text/select |
-| `period` | 在职时间/起止时间 | ✅ | ✅ | ✅ | — | ✅ | 双 date |
+| `startDate` | 在职时间/起止时间/开始时间 | ✅ | ✅ | ✅ | — | ✅ | date |
+| `endDate` | 结束时间/至今 | ○(省略=至今) | ○(省略=至今) | ○(省略=至今) | — | ○(省略=至今) | date |
 | `summary` | 工作内容/职责描述/主要工作内容 | ✅ | ✅ | ✅ | — | ✅ | textarea |
-| `achievements` | 工作业绩/业绩成果 | ✅(独立框) | ○(合并框) | — | — | — | textarea |
+| `highlights` | 工作业绩/业绩成果 | ✅(独立框) | ○(合并框) | — | — | — | textarea |
 | `industry` | 所属行业 | ✅ | — | — | — | — | select |
 | `department` | 部门 | ○ | — | — | — | — | text |
 | `isIntern` | 是否实习 | — | ○ | ○ | — | — | checkbox |
 | `currentSalary` | 当前薪资/现薪资 | — | ○ | ○ | — | — | text×2+保密checkbox |
-| `skillTags` | 技能标签 | ○ | — | — | — | — | 标签输入 |
+| `tags` | 技能标签 | ○ | — | — | — | — | 标签输入 |
 | `practitionerType` | 从业人员类型 | — | — | — | ✅ | — | select |
 | `yearsText` | 在职年限 | — | — | — | ✅ | — | select |
 | `jobNature` | 工作性质 | — | — | — | — | ✅ | select |
@@ -39,7 +40,8 @@
 | `major` | 专业 | ✅ | ✅ | ✅ | ✅(走专业目录) | ✅ | text |
 | `degree` | 学历/学历层次 | ✅ | ✅ | ✅ | ✅(普通本科学历) | ✅ | select |
 | `degreeType` | 学制类型/学历性质/学习形式 | ✅(组合选择器) | — | — | ✅ | ✅ | select |
-| `period` | 就读时间/起止时间 | ✅ | ✅ | ✅ | — | ✅ | 双 date |
+| `startDate` | 就读时间/起止时间/就读年月/入学时间 | ✅ | ✅ | ✅ | — | ✅ | date |
+| `endDate` | 结束时间/毕业时间 | ○(省略=至今) | ○(省略=至今) | ○(省略=至今) | — | ○(省略=至今) | date |
 | `courses` | 主修课程 | ○ | ○ | ○ | — | — | textarea |
 | `campus` | 校园经历/在校经历 | ○ | ○ | — | — | — | textarea |
 | `thesisTitle` | 毕业设计/论文题目 | ○ | — | — | — | — | text |
@@ -62,10 +64,11 @@
 | canonical 字段 | 平台别名 | Boss | 猎聘 | 智联 | 雷达 | 国能 | 输入类型 |
 |---|---|---|---|---|---|---|---|
 | `name` | 项目名称 | ✅ | ✅ | ✅ | — | — | text |
-| `period` | 项目时间 | ✅ | ✅ | ✅ | — | — | 双 date |
+| `startDate` | 项目时间/开始时间 | ✅ | ✅ | ✅ | — | — | date |
+| `endDate` | 结束时间/至今 | ○(省略=至今) | ○(省略=至今) | ○(省略=至今) | — | — | date |
 | `tags` | 技术栈/技能标签 | ○ | ○ | ○ | — | — | text/标签 |
 | `summary` | 项目描述/项目介绍 | ✅ | ✅ | ✅ | — | — | textarea |
-| `achievements` | 项目亮点/项目职责/项目业绩 | ○ | ○ | ○ | — | — | textarea |
+| `highlights` | 项目亮点/项目职责/项目业绩 | ○ | ○ | ○ | — | — | textarea |
 | `role` | 担任角色 | ○ | — | — | — | — | text |
 | `link` | 项目链接 | ○ | — | — | — | — | url |
 <!-- /matrix -->
@@ -82,7 +85,7 @@
 | `summary.items[]` | 自我评价/个人评价/个人优势 | ✅ | ✅(最少10字) | ✅ | — | ✅(selfEvaluate) | textarea |
 | `certificate[].name` | 证书名称/资格证书名称 | ✅ | ✅ | ✅ | ✅ | ✅ | text/picker |
 | `certificate[].issuer` | 发证机构/颁发单位 | — | ○ | — | — | ✅ | text |
-| `certificate[].period` | 获得时间/取得时间 | ○ | ○ | — | — | ✅ | date |
+| `certificate[].date` | 获得时间/取得时间 | ○ | ○ | — | — | ✅ | date |
 | `certificate[].category` | 类别:资格证书/职称 | — | — | — | ✅ | — | select |
 | `certificate[].certLevel` | 资格等级 | — | — | — | — | ✅ | text |
 | `certificate[].certNumber` | 文号 | — | — | — | — | ✅ | text |
@@ -93,7 +96,8 @@
 | `languages[].readingWriting` | 读写能力 | — | — | ✅ | — | — | select |
 | `training[].institution` | 培训机构 | — | — | ✅ | — | — | text |
 | `training[].course` | 培训课程 | — | — | ✅ | — | — | text |
-| `training[].period` | 培训时间 | — | — | ✅ | — | — | 双 date |
+| `training[].startDate` | 培训时间/开始时间 | — | — | ✅ | — | — | date |
+| `training[].endDate` | 结束时间/至今 | — | — | ○(省略=至今) | — | — | date |
 <!-- /matrix -->
 
 > ⚠️ 语言能力是命名分歧重灾区:猎聘 = 语言+熟练程度+等级,智联 = 语种+听说+读写,国能 = 语种+水平(+社招熟练程度,可两条)。超集取并集,填充时按平台取子集。
@@ -124,7 +128,7 @@
 | `phone` | 手机号/联系电话 | ✅ | ✅ | ✅ | — | ✅ | text |
 | `email` | 邮箱 | ✅ | ✅ | ✅ | — | ✅ | email |
 | `title` | 期望岗位/求职意向 | ✅ | ✅ | ✅ | — | — | text |
-| `experience` | 工作年限/总工作年限 | ✅ | ✅ | ✅ | ✅ | — | select |
+| `workYears` | 工作年限/总工作年限 | ✅ | ✅ | ✅ | ✅ | — | select |
 | `gender` | 性别 | ○ | ○ | ○ | ✅ | ✅(radio) | select/radio |
 | `birthDate` | 出生日期 | ○ | ○ | — | ✅ | ✅ | date |
 | `github` | GitHub/个人主页 | ○ | ○ | — | — | — | url |

@@ -1,5 +1,5 @@
 {
-  "version": "2026-08-18",
+  "version": "2026-08-19",
   "fields": {
     "certificate.category": {
       "platforms": [
@@ -19,6 +19,14 @@
       ],
       "tier": "longtail"
     },
+    "certificate.date": {
+      "platforms": [
+        "boss",
+        "liepin",
+        "chn"
+      ],
+      "tier": "common"
+    },
     "certificate.issuer": {
       "platforms": [
         "liepin",
@@ -35,14 +43,6 @@
         "chn"
       ],
       "tier": "core"
-    },
-    "certificate.period": {
-      "platforms": [
-        "boss",
-        "liepin",
-        "chn"
-      ],
-      "tier": "common"
     },
     "education.admissionBatch": {
       "platforms": [
@@ -96,6 +96,15 @@
       ],
       "tier": "core"
     },
+    "education.endDate": {
+      "platforms": [
+        "boss",
+        "liepin",
+        "zhaopin",
+        "chn"
+      ],
+      "tier": "common"
+    },
     "education.freshGraduateStatus": {
       "platforms": [
         "gkld"
@@ -131,21 +140,21 @@
       ],
       "tier": "common"
     },
-    "education.period": {
-      "platforms": [
-        "boss",
-        "liepin",
-        "zhaopin",
-        "chn"
-      ],
-      "tier": "core"
-    },
     "education.school": {
       "platforms": [
         "boss",
         "liepin",
         "zhaopin",
         "gkld",
+        "chn"
+      ],
+      "tier": "core"
+    },
+    "education.startDate": {
+      "platforms": [
+        "boss",
+        "liepin",
+        "zhaopin",
         "chn"
       ],
       "tier": "core"
@@ -161,13 +170,6 @@
         "boss"
       ],
       "tier": "longtail"
-    },
-    "experience.achievements": {
-      "platforms": [
-        "boss",
-        "liepin"
-      ],
-      "tier": "core"
     },
     "experience.company": {
       "platforms": [
@@ -192,6 +194,22 @@
       ],
       "tier": "longtail"
     },
+    "experience.endDate": {
+      "platforms": [
+        "boss",
+        "liepin",
+        "zhaopin",
+        "chn"
+      ],
+      "tier": "common"
+    },
+    "experience.highlights": {
+      "platforms": [
+        "boss",
+        "liepin"
+      ],
+      "tier": "core"
+    },
     "experience.industry": {
       "platforms": [
         "boss"
@@ -211,15 +229,6 @@
       ],
       "tier": "longtail"
     },
-    "experience.period": {
-      "platforms": [
-        "boss",
-        "liepin",
-        "zhaopin",
-        "chn"
-      ],
-      "tier": "core"
-    },
     "experience.position": {
       "platforms": [
         "boss",
@@ -236,11 +245,14 @@
       ],
       "tier": "longtail"
     },
-    "experience.skillTags": {
+    "experience.startDate": {
       "platforms": [
-        "boss"
+        "boss",
+        "liepin",
+        "zhaopin",
+        "chn"
       ],
-      "tier": "longtail"
+      "tier": "core"
     },
     "experience.summary": {
       "platforms": [
@@ -250,6 +262,12 @@
         "chn"
       ],
       "tier": "core"
+    },
+    "experience.tags": {
+      "platforms": [
+        "boss"
+      ],
+      "tier": "longtail"
     },
     "experience.yearsText": {
       "platforms": [
@@ -416,15 +434,6 @@
         "zhaopin"
       ],
       "tier": "common"
-    },
-    "profile.experience": {
-      "platforms": [
-        "boss",
-        "liepin",
-        "zhaopin",
-        "gkld"
-      ],
-      "tier": "core"
     },
     "profile.firstWorkDate": {
       "platforms": [
@@ -645,7 +654,24 @@
       ],
       "tier": "longtail"
     },
-    "projects.achievements": {
+    "profile.workYears": {
+      "platforms": [
+        "boss",
+        "liepin",
+        "zhaopin",
+        "gkld"
+      ],
+      "tier": "core"
+    },
+    "projects.endDate": {
+      "platforms": [
+        "boss",
+        "liepin",
+        "zhaopin"
+      ],
+      "tier": "common"
+    },
+    "projects.highlights": {
       "platforms": [
         "boss",
         "liepin",
@@ -667,19 +693,19 @@
       ],
       "tier": "core"
     },
-    "projects.period": {
+    "projects.role": {
+      "platforms": [
+        "boss"
+      ],
+      "tier": "longtail"
+    },
+    "projects.startDate": {
       "platforms": [
         "boss",
         "liepin",
         "zhaopin"
       ],
       "tier": "core"
-    },
-    "projects.role": {
-      "platforms": [
-        "boss"
-      ],
-      "tier": "longtail"
     },
     "projects.summary": {
       "platforms": [
@@ -729,13 +755,19 @@
       ],
       "tier": "longtail"
     },
+    "training.endDate": {
+      "platforms": [
+        "zhaopin"
+      ],
+      "tier": "longtail"
+    },
     "training.institution": {
       "platforms": [
         "zhaopin"
       ],
       "tier": "longtail"
     },
-    "training.period": {
+    "training.startDate": {
       "platforms": [
         "zhaopin"
       ],

@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### 变更(schema v2 同步,分支 schema-v2-dict)
+
+- **对接 cv 项目 schema v2**(契约 `cv/docs/SCHEMA_V2.md`,schemaVersion 2026-08-19):
+  - `schema/cv-superset.schema.json`:`period` 拆 `startDate`/`endDate`(experience/education/projects/training;endDate 省略=至今)、`certificate.period`→单点 `date`、`achievements`→`highlights`、`skillTags`→`tags`、`profile.experience`→`workYears`、`expectJobs` 去 wrap1 数组包装、`degreeType`/`jobStatus` 改存码、删 `profile.timeline` 僵尸字段;courses/campus 字符串改数组
+  - **`profile.location` 语义修正**:超集里它一直是平台事实"现居地"(boss/liepin/zhaopin),cv v1 的同名键实为籍贯——v2 后籍贯归 `nativePlace`,location 保留为纯平台字段(cv 不存储,YAGNI)
+  - `labels.json` 锁步改键;period 对框共享 label(在职时间/起止时间/项目时间/培训时间/就读年月)按撞车规则归 startDate,endDate 只留 结束时间/至今/毕业时间
+  - 引擎 `normalizeCv`:v2 主读 + v1 双读兼容;startDate/endDate 合成 period 复用现有日期拆分管线;新增 CODE_LABELS 码→中文映射(与 cv config.js 一致,degreeType/jobStatus);籍贯只填籍贯框,停填"现居地"
+  - 生成 `fields.json` v2026-08-19(109 字段)已 vendor 进 cv 仓库,`fields-sync.mjs` 252 项对账通过
+- **国聘(gp)字段采集**(main 分支 3b240e5):probe 弹层按模块标题定位 + label 容器链修复 + 反值泄漏;`platforms.config.json` 新增 gp;9 模块 88 字段入 `test/probes/gp.json`,54 个 ❓ 待命名并入
+
 ### 新增
 
 - **多段经历填充(#5,用户指出的大头)**:

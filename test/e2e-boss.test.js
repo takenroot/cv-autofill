@@ -121,9 +121,9 @@ async function run() {
     ['position', r.values.position === EXP.position],
     ['date.start', r.values.dates[0] === '2025-08'],
     ['date.end', r.values.dates[1] === '2026-08'],
-    // #4: 工作内容 ← summary(不是 achievements),业绩 ← achievements,两框不同文本
+    // #4: 工作内容 ← summary(不是 highlights),业绩 ← highlights,两框不同文本
     ['workContent.isSummary', (r.values.workContent || '').startsWith(EXP.summary.slice(0, 10))],
-    ['achievements.isAchievements', (r.values.achievements || '').startsWith(EXP.achievements[0].slice(0, 10))],
+    ['achievements.isAchievements', (r.values.achievements || '').startsWith(EXP.highlights[0].slice(0, 10))],
     ['split.notSame', r.values.workContent !== r.values.achievements],
   ], r);
 
@@ -140,7 +140,7 @@ async function run() {
     ['projectName.value', (r.values.projectName || '').includes(PROJ.name.slice(0, 4))],
     ['projectRole.value', (r.values.projectRole || '') === PROJ.role],
     ['projectSummary.isSummary', (r.values.projectSummary || '').startsWith(PROJ.summary.slice(0, 10))],
-    ['projectAchievements.isAchievements', (r.values.projectAchievements || '').startsWith(PROJ.achievements[0].slice(0, 10))],
+    ['projectAchievements.isAchievements', (r.values.projectAchievements || '').startsWith(PROJ.highlights[0].slice(0, 10))],
   ], r);
 
   // --- 场景 C: 多段匹配(#5) —— 页面已有第 1 段 → 填第 2 段;全已存在 → 跳过 ---

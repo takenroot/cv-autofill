@@ -1,0 +1,399 @@
+{
+  "platform": "chn",
+  "probedAt": "2026-08-19T13:05:43.901Z",
+  "modules": [
+    {
+      "name": "个人信息",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/editResume?type=1",
+      "section": "profile",
+      "fields": []
+    },
+    {
+      "name": "教育经历",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/eduList",
+      "section": "education",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "资格证书",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/qualiList",
+      "section": "certificate",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "工作经历",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/workList",
+      "section": "experience",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "家庭成员",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/familyList",
+      "section": "family",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "取得成果",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/eidtAchiev",
+      "section": "profile",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "奖惩情况",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/eidtReward",
+      "section": "profile",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "爱好特长",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/eidtHobby",
+      "section": "profile",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "自我评价",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/eidtSelfEvaluate",
+      "section": "summary",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "首选考试城市",
+      "url": "https://zhaopin.chnenergy.com.cn/resume/editFacePlace",
+      "section": "profile",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "id": "pidtype",
+          "name": "pidtype",
+          "placeholder": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "pid",
+          "name": "pid",
+          "placeholder": "请输入证件号码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "password",
+          "id": "password",
+          "name": "password",
+          "placeholder": "请输入密码",
+          "label": "",
+          "required": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "yzm1",
+          "name": "yzm1",
+          "placeholder": "请输入验证码",
+          "label": "",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

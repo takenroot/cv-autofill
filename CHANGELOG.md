@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+### 新增(国家电网招聘平台 SGCC 支持)
+
+- **SGCC 字段探测**: `test/probe-archive/probe-sgcc.js` 通过 CDP WebSocket 直连专用浏览器,读取 `resumeWrite.html` 13 个模块共 88 个字段结构(不采值),输出**标准格式** `test/probes/sgcc.json`(platform/modules/fields),可直接被 `suggest-fields.js` 消费。
+- **SGCC 字段映射工作流打通**: `node scripts/suggest-fields.js sgcc` 跑通,80 字段命中/76 个不同 key,零 ❓ 未知 label;新增字段通过 `--apply` 自动同步 schema/labels.json。
+- **SGCC 一键填充**: `scripts/fill-sgcc.js` 通过 CDP 操作已登录页面,覆盖 基本信息/联系方式/教育经历/主要家庭成员/外语能力/计算机能力/资格证书/主要社会实践/学术成果-论文/学术成果-科研/获奖情况/其他情况说明;字段定位优先走 `schema/labels.json` 的 sgcc 别名,平台特异覆盖集中在 `resolveFieldOverride`;通用值写入复用新抽的 `scripts/lib/value-setter.js`。
+- **通用值写入器**: `scripts/lib/value-setter.js`,支持 text/textarea、select、radio/checkbox、datepicker;不处理字段定位,不静默上传文件。
+- **Schema 扩展 SGCC 字段集**: 新增 section 类型 `computer`/`socialPractice`/`paper`/`research`;扩展 `family`/`language`/`certificate`/`award` item;`profile` 新增 `idCard`/`workStartDate`/`studentStatusCode`/`health`/`height`/`weight`/`landline`/`zipCode`/`attachments`/`remarks`;`education` 新增 `researchDirection`/`thesisTitle`(合并 boss+sgcc)/`diplomaNumber`/`degreeCertNumber`/`gaokaoScore`/`gpa`/`cultivationUnit`。生成 `fields.json` 178 字段。
+- **`scripts/build-fields.js`**: SECTION_DEFS 增加 `computer`/`socialPractice`/`paper`/`research`。
+- **`scripts/suggest-fields.js`**: SECTION_DEFS 增加 `computer`/`socialPractice`/`paper`/`research`,支持 SGCC 新 section 的 section 内消歧。
+- **`test/labels-json.test.js`**: 已知平台集合加入 `sgcc`。
+- **`platforms.config.json` 加 `sgcc` 条目**: 标记为 archived 复杂平台,使用专用 probe/fill 脚本。
+- **示例 CV**: `test/fixtures/cv-sample.json` 更新为含 SGCC 全模块示例数据。
+- **架构差距文档**: `docs/SGCC_ARCHITECTURE_GAP.md` 记录 SGCC 与项目既有工作流的差异及重构方向。
+
 ### 变更(2026-08-20 功能决策,用户拍板)
 
 六项功能调整,逐条决策与理由:

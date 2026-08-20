@@ -166,6 +166,12 @@
       "name": "智联招聘",
       "archived": "test/probe-archive/probe-zhaopin-sections.js",
       "reason": "url 模式双域 cookie + 悬停编辑交互,通用 probe 覆盖不了"
+    },
+    "sgcc": {
+      "name": "国家电网招聘平台",
+      "base": "https://zhaopin.sgcc.com.cn/sgcchr/static",
+      "archived": "test/probe-archive/probe-sgcc.js",
+      "reason": "单页多表单、自定义 datepicker、需读取当前值、需操作后台已登录标签"
     }
   }
 }

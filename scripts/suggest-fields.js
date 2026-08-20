@@ -102,7 +102,7 @@ function suggest(platformId, apply) {
   for (const [name, def] of Object.entries(schema.properties.profile.properties)) {
     if (!name.startsWith('_')) schemaFields[`profile.${name}`] = def;
   }
-  const SECTION_DEFS = { experience: 'experienceItem', education: 'educationItem', projects: 'projectItem', skills: 'skillItem', certificate: 'certificateItem', language: 'languageItem', training: 'trainingItem', summary: 'summaryItem', family: 'familyItem' };
+  const SECTION_DEFS = { experience: 'experienceItem', education: 'educationItem', projects: 'projectItem', skills: 'skillItem', certificate: 'certificateItem', language: 'languageItem', training: 'trainingItem', summary: 'summaryItem', family: 'familyItem', computer: 'computerItem', socialPractice: 'socialPracticeItem', paper: 'paperItem', research: 'researchItem' };
   for (const [section, defName] of Object.entries(SECTION_DEFS)) {
     for (const [name, def] of Object.entries(schema.$defs[defName].properties || {})) {
       if (!name.startsWith('_')) schemaFields[`${section}.${name}`] = def;

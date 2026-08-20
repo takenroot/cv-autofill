@@ -1,0 +1,144 @@
+# 平台规则描述层改造路线图
+
+> 优先级：**最高**
+>
+> 目标：把当前散落在扩展引擎里的平台特例，沉淀成可维护的"平台规则"；新网站接入时只需按规范写适配器，不需要改动引擎核心。
+>
+> 设计文档：`docs/PLATFORM_RULES.md`
+>
+> 工作分支：`feature/platform-adapter-refactor`
+
+---
+
+## 关键结论
+
+1. **不做全新引擎重写**：现有引擎虽然庞大，但已验证 Boss / 猎聘 / 智联 / 国聘 的真实场景（warlock、IP 封控、antd 虚拟下拉、hover 按钮、内联编辑快照等）。完全重写会丢失这些已验证细节。
+2. **本次不做引擎模块化拆分**：引擎拆分（拆成 cv-normalizer / field-detector / value-setter / fill-engine / ui 等）和平台规则改造同时进行，风险叠加。本次只把**适配器读取机制**单独抽出；等平台逻辑全部外置、测试稳定后，再单独做引擎拆分重构。
+3. **渐进式替换，不长期背负旧逻辑**：旧逻辑不会永久兼容。本次改造会新增适配器机制作为唯一入口，旧的 `PLATFORM_OVERRIDES` 仅作为临时 fallback；第二阶段全部迁移完成后，第三阶段彻底移除旧 fallback。
+
+---
+
+## 阶段计划
+
+### 第一阶段：基础设施（优先级：最高，当前阶段）
+
+**目标**：让引擎能读到 `platforms/*.js` 的适配器，但现有逻辑完全不变，只增加一层读取机制。
+
+**具体工作**：
+1. 在 `prototype/cv-autofill.user.js` 中新增：
+   - `PlatformRegistry` 注册表
+   - `registerPlatformAdapter(adapter)`
+   - `getPlatformAdapter()` / `getPlatformConfig()`
+   - 新的 `getPlatformOverride(key, section)`，优先读适配器，fallback 到旧的 `PLATFORM_OVERRIDES`
+2. 修改 `scripts/build-extension.js`：
+   - 读取 `extension/content/platforms/*.js`
+   - 把适配器代码包裹后注入 `content.js`
+   - 在引擎初始化前调用 `registerPlatformAdapter` 注册
+3. 跑 `npm test` + `node scripts/build-extension.js` + 基础回归，确保不破坏。
+
+**验收标准**：
+- `npm test` 通过
+- `node scripts/build-extension.js` 成功生成 `extension/content/content.js`
+- `node test/e2e.test.js` 通过
+- 现有平台行为无变化
+
+---
+
+### 第二阶段：迁移现有平台适配器
+
+**目标**：把硬编码的 `PLATFORM_OVERRIDES` 和各个平台选择器，迁移到按新接口的适配器文件中。
+
+**具体工作**：
+1. 重写 `extension/content/platforms/zhipin.js`（Boss）。
+2. 重写 `extension/content/platforms/liepin.js`（猎聘）。
+3. 重写 `extension/content/platforms/zhaopin.js`（智联）。
+4. 新增 `extension/content/platforms/guopin.js`（国聘）。
+5. 保留 `extension/content/platforms/generic.js` 作为 fallback。
+6. 每个适配器实现 `detect / getPlatformInfo / getOverrides / getModuleRules / getControlStrategies / getFieldTransformers / getNotes`。
+
+**验收标准**：
+- `node test/e2e-boss.test.js` 10 场景通过
+- `node test/e2e-gp.test.js` 14 场景通过
+- `node test/e2e.test.js` 基础回归通过
+- `npm test` 通过
+
+---
+
+### 第三阶段：迁移引擎内的平台特例
+
+**目标**：把引擎里散落的 `host.includes(...)` 判断下沉到适配器，彻底移除旧 `PLATFORM_OVERRIDES`。
+
+**迁移点**：
+1. `formatCnDate` 里的 Boss `YYYY-MM` vs 猎聘/智联中文年月 → 适配器 `transformers.date`。
+2. `fillForm` 里的 `isSplitContent = host.includes('zhipin.com')` → 适配器 `controlStrategies.textarea = 'split'`。
+3. 国聘 `detectGpDialog` 的模块标题列表 → 适配器 `getModuleRules`。
+4. `fillBossDegree` 等 Boss 特例 → 适配器 `transformers.degree`。
+5. 引擎中的 `RESUME_PAGE_RULES` → 由适配器 `getPlatformInfo().host` 动态生成。
+6. 删除旧的 `PLATFORM_OVERRIDES`。
+
+**验收标准**：
+- 全部 E2E 测试重新跑一遍并通过
+- 引擎中不再出现硬编码的平台 host 判断
+- `npm test` 通过
+
+---
+
+### 第四阶段：验证"低成本接入"（chn / gkld）
+
+**目标**：验证新平台只需写适配器 + 更新 manifest host 权限即可接入。
+
+**具体工作**：
+1. 基于已有的 `test/probes/chn.json` / `test/probes/gkld.json` 和 `schema/labels.json` 映射，写 `extension/content/platforms/chn.js` 和 `gkld.js`。
+2. 更新 `extension/manifest.json` 增加 `zhaopin.chnenergy.com.cn` 和 `www.gongkaoleida.com` 的 host 权限。
+3. 本地用 Playwright + cookies 跑填充测试（不点保存）。
+
+**验收标准**：
+- chn / gkld 的适配器文件存在且接口规范
+- `npm test` 通过
+- 本地填充测试能正确识别字段并写入（不点保存）
+
+---
+
+### 第五阶段：接入牛客网
+
+**目标**：按 SOP 完整走一遍新网站接入流程，作为新流程的首个案例。
+
+**具体工作**：
+1. 写 `test/probe-archive/probe-niuke.js`，用用户提供的 cookies 输出 `test/probes/niuke.json`。
+2. `npm run suggest niuke`，更新 `schema/labels.json`。
+3. 写 `extension/content/platforms/niuke.js`。
+4. 更新 `extension/manifest.json` 增加 `zhiyeapp.com`。
+5. 本地 Playwright + cookies 跑自动填充（不点保存），生成报告。
+6. 用户人工真站验证，迭代修复。
+
+**验收标准**：
+- 牛客网简历页教育/工作/项目三模块能正确填充
+- 失败字段进入报告面板，提示用户手动处理
+- 用户真站验证通过
+
+---
+
+## 分支策略
+
+- **主分支 `main`**：保持可发布状态，只接收已验证的合并。
+- **改造分支 `feature/platform-adapter-refactor`**：承载第一到第四阶段的所有改动。
+- **牛客网分支 `feature/platform-niuke`**：在第四阶段完成后，基于 `feature/platform-adapter-refactor` 开出，专门接入牛客网。避免牛客网的未知问题阻塞平台规则层改造。
+
+---
+
+## 风险与应对
+
+| 风险 | 应对 |
+|---|---|
+| 适配器注入机制在 content script 里有兼容问题 | 第一阶段先验证 build-extension.js 生成产物，再推进后续 |
+| 迁移过程中某平台 E2E 挂了 | 每个阶段结束后跑全量 E2E，阶段内不合并 |
+| 适配器接口表达能力不足 | 第一阶段预留扩展点，第三阶段根据实际迁移情况调整接口 |
+| 牛客网反爬/交互复杂 | 单独分支处理，不影响平台规则层主线 |
+
+---
+
+## 待决策事项
+
+1. 第一阶段完成后，是否立即进入第二阶段，还是先合并到 `main` 再开新分支？
+2. 第四阶段 chn / gkld 验证，是否需要用户提前准备 cookies？
+3. 第五阶段牛客网，cookies 文件名是否确定为 `test/cookies/nowcoder.json`？

@@ -25,6 +25,10 @@ const SECTION_DEFS = {
   summary: 'summaryItem',
   family: 'familyItem',
   award: 'awardItem',
+  computer: 'computerItem',
+  socialPractice: 'socialPracticeItem',
+  paper: 'paperItem',
+  research: 'researchItem',
 };
 
 function computeTier(dotKey, platforms, labels) {

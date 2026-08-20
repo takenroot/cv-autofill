@@ -81,8 +81,46 @@ npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待�
 
 ## 目标平台
 
-填充支持(扩展 host 权限): Boss 直聘(主力) / 猎聘 / 智联招聘 / 国聘(iguopin.com,仅 教育/工作实习/项目 三个弹层)。
+填充支持(扩展 host 权限): Boss 直聘(主力) / 猎聘 / 智联招聘 / 国聘(iguopin.com,仅 教育/工作实习/项目 三个弹层) / 国家电网招聘平台(zhaopin.sgcc.com.cn,CDP 脚本填充)。
 字段超集另覆盖: 公考雷达(gongkaoleida.com) / 国家能源集团招聘(zhaopin.chnenergy.com.cn) —— 已采集未接填充。
+
+## 国家电网招聘平台(SGCC)
+
+SGCC 招聘平台结构特殊(13 个模块/88 个字段),且后台标签页无法通过常规扩展借用,因此使用**CDP 直连专用浏览器**方案。但它仍然走项目标准字段工作流：probe 输出标准格式 → suggest-fields 查表 → schema/labels 同步 → fill 脚本按字段翻译层填充。
+
+```bash
+# 1. 在专用浏览器登录并打开简历页
+#    https://zhaopin.sgcc.com.cn/sgcchr/static/resumeWrite.html
+
+# 2. 字段探测(只采集结构,不采值),输出标准格式 test/probes/sgcc.json
+node test/probe-archive/probe-sgcc.js
+
+# 3. 字段映射查表(新平台/新字段时跑)
+node scripts/suggest-fields.js sgcc
+
+# 4. 一键填充(不自动保存/提交,最后一步留给人)
+node scripts/fill-sgcc.js --cv=test/fixtures/cv-sample.json
+```
+
+当前 SGCC 填充覆盖:
+- ✅ 基本信息(姓名/身份证/预计毕业时间/出生日期/身高/体重/学籍验证码/健康状况/参军情况)
+- ✅ 联系方式(手机/座机/邮箱/通信地址/邮编/微信/QQ)
+- ✅ 教育经历(学校/专业/学历/入学-毕业时间/研究方向/毕业论文/学历证书号/学位证书号/高考成绩/绩点/委培单位)
+- ✅ 主要家庭成员
+- ✅ 外语能力
+- ✅ 计算机能力
+- ✅ 资格证书
+- ✅ 主要社会实践/工作经历
+- ✅ 学术成果-论文
+- ✅ 学术成果-科研
+- ✅ 获奖情况
+- ✅ 其他情况说明
+
+待完善:
+- ⚠️ 多段经历自动追加(目前只填充每模块第一条)
+- ⚠️ 文件上传(电子附件)仅留字段位,不静默上传
+- ⚠️ 学历/学位等 select 型字段的精确点选(目前依赖 input 占位,select 逻辑待补充)
+- ⚠️ SGCC 家庭成员页面无"与本人关系"字段,该字段会报失败(页面事实)
 
 > 前程无忧（51job.com）已从目标中移除。
 

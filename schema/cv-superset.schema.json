@@ -23,7 +23,8 @@
             "liepin",
             "zhaopin",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "core"
         },
@@ -34,7 +35,8 @@
             "liepin",
             "zhaopin",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "core"
         },
@@ -45,7 +47,8 @@
             "liepin",
             "zhaopin",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "core"
         },
@@ -90,7 +93,8 @@
             "liepin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "common",
           "comment": "国能必填"
@@ -216,7 +220,8 @@
           "type": "string",
           "x-platforms": [
             "liepin",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail"
         },
@@ -415,10 +420,36 @@
             }
           }
         },
+        "idCard": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "身份证号。⚠️ 敏感;仅 SGCC 国家电网招聘平台使用"
+        },
+        "workStartDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "开始工作时间/预计毕业时间。SGCC 基本信息字段"
+        },
+        "studentStatusCode": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "学籍验证码。SGCC 基本信息字段"
+        },
         "health": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "sgcc"
           ],
           "x-tier": "longtail",
           "comment": "健康状况(校招必填)。⚠️ 敏感"
@@ -427,7 +458,8 @@
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
           "comment": "身高 cm(校招必填)。⚠️ 敏感"
@@ -436,7 +468,8 @@
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
           "comment": "体重 kg(校招必填)。⚠️ 敏感"
@@ -528,14 +561,16 @@
         "qq": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "comment": "QQ号"
         },
         "address": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "comment": "通信地址"
         },
@@ -552,6 +587,41 @@
             "gp"
           ],
           "comment": "目前行业 select(当前所在行业,≠期望行业 expectIndustry)"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "电子附件文件路径数组(SGCC 上传电子附件)。⚠️ 仅记录本地路径,不上传内容"
+        },
+        "remarks": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "其他情况说明(SGCC,≤200 字)"
+        },
+        "zipCode": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "邮政编码(SGCC)"
+        },
+        "landline": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "座机/固定电话(SGCC)"
         }
       }
     },
@@ -575,7 +645,11 @@
               "language",
               "training",
               "family",
-              "award"
+              "award",
+              "computer",
+              "socialPractice",
+              "paper",
+              "research"
             ]
           },
           "items": {
@@ -798,7 +872,8 @@
             "zhaopin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "core"
         },
@@ -810,7 +885,8 @@
             "zhaopin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "core"
         },
@@ -848,7 +924,8 @@
             "liepin",
             "zhaopin",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "core",
           "comment": "YYYY-MM 月精度(入学/就读开始)"
@@ -860,7 +937,8 @@
             "liepin",
             "zhaopin",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "common",
           "comment": "YYYY-MM;省略=至今"
@@ -893,10 +971,11 @@
         "thesisTitle": {
           "type": "string",
           "x-platforms": [
-            "boss"
+            "boss",
+            "sgcc"
           ],
           "x-tier": "longtail",
-          "comment": "毕设/论文题目(Boss 与描述是两个框)"
+          "comment": "毕设/论文题目(Boss 与 SGCC 都是独立框)"
         },
         "thesis": {
           "type": "string",
@@ -964,7 +1043,8 @@
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
           "comment": "班级或年级综合排名(排名/总人数,必填)"
@@ -979,16 +1059,48 @@
         "diplomaNumber": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "comment": "学历证书编号(毕业证)"
         },
         "degreeCertNumber": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "comment": "学位证书编号(学位证)"
+        },
+        "researchDirection": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "comment": "研究方向。SGCC 教育经历字段"
+        },
+        "gaokaoScore": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "comment": "高考成绩。SGCC 教育经历字段"
+        },
+        "gpa": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "绩点(SGCC)"
+        },
+        "cultivationUnit": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "委培单位(SGCC)"
         }
       }
     },
@@ -1118,7 +1230,8 @@
             "zhaopin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "core",
           "comment": "证书名称/资格证书"
@@ -1127,7 +1240,8 @@
           "type": "string",
           "x-platforms": [
             "liepin",
-            "chn"
+            "chn",
+            "sgcc"
           ],
           "x-tier": "common",
           "comment": "国能叫\"颁发单位\"(必填)"
@@ -1137,7 +1251,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "chn"
+            "chn",
+            "sgcc"
           ],
           "x-tier": "common",
           "comment": "获得时间,YYYY-MM 单点(v1 叫 period);国能叫\"取得时间\"(必填)"
@@ -1161,19 +1276,45 @@
         "certNumber": {
           "type": "string",
           "x-platforms": [
-            "chn"
+            "chn",
+            "sgcc"
           ],
           "x-tier": "longtail",
           "comment": "文号(必填)"
+        },
+        "level": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证书级别(SGCC 选填)"
+        },
+        "score": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "成绩(SGCC 选填)"
+        },
+        "note": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "其他备注(SGCC 选填,≤50 字)"
         }
-      }
+      },
+      "comment": "证书/资格。国能叫\"类别+等级+文号\";SGCC 资格证书与计算机能力共用此 item,SGCC 额外有成绩(score)+备注(note)。"
     },
     "languageItem": {
       "type": "object",
       "required": [
         "name"
       ],
-      "comment": "语言能力。⚠️ 平台间命名分歧:猎聘=语言+熟练程度(proficiency)+等级(level);智联=语种(name)+听说(listeningSpeaking)+读写(readingWriting)。超集取并集,按平台填子集。智联语种选项:英语/汉语/日语/法语/德语/俄语/韩语(朝鲜语)/西班牙语…",
+      "comment": "语言能力。⚠️ 平台间命名分歧:猎聘=语言+熟练程度(proficiency)+等级(level);智联=语种(name)+听说(listeningSpeaking)+读写(readingWriting);SGCC=语种(name)+熟练程度(proficiency)+获得时间(date)+认证机构(issuer)+成绩(score)+证书编号(certNumber)+备注(note)。超集取并集,按平台填子集。智联语种选项:英语/汉语/日语/法语/德语/俄语/韩语(朝鲜语)/西班牙语…",
       "properties": {
         "name": {
           "type": "string",
@@ -1181,7 +1322,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "chn"
+            "chn",
+            "sgcc"
           ],
           "x-tier": "core",
           "comment": "语种,如 英语;国能\"外国语种\"(校招语种1必填+语种2选填)"
@@ -1191,7 +1333,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "chn"
+            "chn",
+            "sgcc"
           ],
           "x-tier": "common",
           "comment": "熟练程度:一般/良好/熟练/精通;国能社招\"熟练程度\""
@@ -1219,6 +1362,46 @@
             "zhaopin"
           ],
           "comment": "读写能力(智联拆分)"
+        },
+        "date": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证书获得时间,YYYY-MM 单点(SGCC 必填)"
+        },
+        "issuer": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "认证机构(SGCC 必填)"
+        },
+        "score": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "成绩/分数(SGCC 必填)"
+        },
+        "certNumber": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证书编号(SGCC 必填)"
+        },
+        "note": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "其他备注(SGCC 选填,≤50 字)"
         }
       }
     },
@@ -1324,13 +1507,14 @@
         "name",
         "relationship"
       ],
-      "comment": "家庭成员(国能必填模块,国企背调特色)",
+      "comment": "家庭成员(国能必填模块,国企背调特色;SGCC 额外有手机/家庭住址)",
       "properties": {
         "name": {
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
           "comment": "姓名(必填)"
@@ -1339,37 +1523,57 @@
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
-          "comment": "出生日期(必填)"
+          "comment": "出生日期(必填;SGCC 必填)"
         },
         "relationship": {
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
-          "comment": "与本人关系(必填)"
+          "comment": "与本人关系(必填;SGCC 页面未显式展示,建议 father/mother/spouse/child/other)"
         },
         "unit": {
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
-          "comment": "工作单位(必填)"
+          "comment": "工作单位(必填;SGCC 选填)"
         },
         "position": {
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "x-tier": "longtail",
-          "comment": "职务(必填)"
+          "comment": "职务(必填;SGCC 选填)"
+        },
+        "phone": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "手机号码(SGCC 选填)"
+        },
+        "address": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "家庭住址(SGCC 选填)"
         },
         "isGroupStaff": {
           "type": "boolean",
@@ -1386,19 +1590,21 @@
       "required": [
         "name"
       ],
-      "comment": "荣誉奖励(国聘,多条目):奖励名称/获得时间/奖励级别/获奖等级/颁发机构/描述",
+      "comment": "荣誉奖励(国聘/SGCC,多条目):奖励名称/获得时间/奖励级别/获奖等级/颁发机构/描述;SGCC 额外有证书编号(certNumber)+备注(note)。",
       "properties": {
         "name": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "comment": "奖励名称"
         },
         "date": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "comment": "获得时间,YYYY-MM 单点"
         },
@@ -1419,7 +1625,8 @@
         "issuer": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "sgcc"
           ],
           "comment": "颁发机构"
         },
@@ -1429,6 +1636,269 @@
             "gp"
           ],
           "comment": "描述"
+        },
+        "certNumber": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证书编号(SGCC 选填)"
+        },
+        "note": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "其他备注(SGCC 选填,≤50 字)"
+        }
+      }
+    },
+    "computerItem": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "comment": "计算机能力(SGCC)。结构与 certificateItem 类似,复用字段:名称/级别/获得时间/成绩/发证单位/证书编号/备注。",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证书名称(SGCC 必填)"
+        },
+        "level": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "级别(SGCC 选填)"
+        },
+        "date": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证书获得时间,YYYY-MM 单点(SGCC 必填)"
+        },
+        "score": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "成绩(SGCC 选填)"
+        },
+        "issuer": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "发证单位(SGCC 必填)"
+        },
+        "certNumber": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证书编号(SGCC 选填)"
+        },
+        "note": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "其他备注(SGCC 选填,≤50 字)"
+        }
+      }
+    },
+    "socialPracticeItem": {
+      "type": "object",
+      "required": [
+        "startDate",
+        "endDate",
+        "position",
+        "company"
+      ],
+      "comment": "主要社会实践/工作经历(SGCC)。",
+      "properties": {
+        "startDate": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "开始时间,YYYY-MM(SGCC 必填)"
+        },
+        "endDate": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "结束时间,YYYY-MM(SGCC 必填)"
+        },
+        "position": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "职务/岗位(SGCC 必填)"
+        },
+        "company": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "单位(SGCC 必填)"
+        },
+        "witness": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "证明人(SGCC 选填)"
+        },
+        "summary": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "具体工作要点(SGCC 选填,≤60 字)"
+        }
+      }
+    },
+    "paperItem": {
+      "type": "object",
+      "required": [
+        "publisher",
+        "title",
+        "issue",
+        "date",
+        "authorOrder"
+      ],
+      "comment": "学术成果-论文(SGCC)。",
+      "properties": {
+        "publisher": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "期刊/收录机构名(SGCC 必填)"
+        },
+        "index": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "论文索引号(SGCC 选填)"
+        },
+        "title": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "论文名称(SGCC 必填)"
+        },
+        "issue": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "年度及期次(SGCC 必填)"
+        },
+        "date": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "发表时间,YYYY-MM(SGCC 必填)"
+        },
+        "authorOrder": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "作者排序(SGCC 必填)"
+        }
+      }
+    },
+    "researchItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "unit",
+        "startDate",
+        "endDate",
+        "projectNumber"
+      ],
+      "comment": "学术成果-科研(SGCC)。",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "项目名称(SGCC 必填)"
+        },
+        "unit": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "项目所属单位(SGCC 必填)"
+        },
+        "startDate": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "开始时间,YYYY-MM(SGCC 必填)"
+        },
+        "endDate": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "结束时间,YYYY-MM(SGCC 必填)"
+        },
+        "projectNumber": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "项目编号(SGCC 必填)"
+        },
+        "summary": {
+          "type": "string",
+          "x-platforms": [
+            "sgcc"
+          ],
+          "x-tier": "longtail",
+          "comment": "具体工作要点(SGCC 选填,≤100 字)"
         }
       }
     }

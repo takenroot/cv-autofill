@@ -8,3 +8,6 @@ test/gp-live-result.json
 
 # 真实简历数据(个人敏感信息)
 docs/resume-data.json
+
+# 运行时日志/截图
+logs/

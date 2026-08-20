@@ -1,11 +1,18 @@
 {
   "version": "2026-08-19",
   "fields": {
-    "award.date": {
+    "award.certNumber": {
       "platforms": [
-        "gp"
+        "sgcc"
       ],
       "tier": "longtail"
+    },
+    "award.date": {
+      "platforms": [
+        "gp",
+        "sgcc"
+      ],
+      "tier": "common"
     },
     "award.grade": {
       "platforms": [
@@ -15,9 +22,10 @@
     },
     "award.issuer": {
       "platforms": [
-        "gp"
+        "gp",
+        "sgcc"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "award.level": {
       "platforms": [
@@ -27,7 +35,14 @@
     },
     "award.name": {
       "platforms": [
-        "gp"
+        "gp",
+        "sgcc"
+      ],
+      "tier": "common"
+    },
+    "award.note": {
+      "platforms": [
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -51,7 +66,8 @@
     },
     "certificate.certNumber": {
       "platforms": [
-        "chn"
+        "chn",
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -59,16 +75,24 @@
       "platforms": [
         "boss",
         "liepin",
-        "chn"
+        "chn",
+        "sgcc"
       ],
       "tier": "common"
     },
     "certificate.issuer": {
       "platforms": [
         "liepin",
-        "chn"
+        "chn",
+        "sgcc"
       ],
       "tier": "common"
+    },
+    "certificate.level": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
     },
     "certificate.name": {
       "platforms": [
@@ -77,9 +101,64 @@
         "zhaopin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "core"
+    },
+    "certificate.note": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "certificate.score": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "computer.certNumber": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "computer.date": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "computer.issuer": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "computer.level": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "computer.name": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "computer.note": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "computer.score": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
     },
     "education.admissionBatch": {
       "platforms": [
@@ -98,7 +177,8 @@
     "education.classRank": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -109,6 +189,12 @@
         "zhaopin"
       ],
       "tier": "common"
+    },
+    "education.cultivationUnit": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
     },
     "education.degree": {
       "platforms": [
@@ -123,9 +209,10 @@
     },
     "education.degreeCertNumber": {
       "platforms": [
-        "gp"
+        "gp",
+        "sgcc"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "education.degreeLevel": {
       "platforms": [
@@ -145,9 +232,10 @@
     },
     "education.diplomaNumber": {
       "platforms": [
-        "gp"
+        "gp",
+        "sgcc"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "education.endDate": {
       "platforms": [
@@ -155,13 +243,26 @@
         "liepin",
         "zhaopin",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "common"
     },
     "education.freshGraduateStatus": {
       "platforms": [
         "gkld"
+      ],
+      "tier": "longtail"
+    },
+    "education.gaokaoScore": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "education.gpa": {
+      "platforms": [
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -178,7 +279,8 @@
         "zhaopin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "core"
     },
@@ -196,6 +298,12 @@
       ],
       "tier": "common"
     },
+    "education.researchDirection": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
     "education.school": {
       "platforms": [
         "boss",
@@ -203,7 +311,8 @@
         "zhaopin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "core"
     },
@@ -219,7 +328,8 @@
         "liepin",
         "zhaopin",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "core"
     },
@@ -231,7 +341,8 @@
     },
     "education.thesisTitle": {
       "platforms": [
-        "boss"
+        "boss",
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -378,10 +489,17 @@
       ],
       "tier": "longtail"
     },
+    "family.address": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
     "family.birthDate": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -394,28 +512,56 @@
     "family.name": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "family.phone": {
+      "platforms": [
+        "sgcc"
       ],
       "tier": "longtail"
     },
     "family.position": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "longtail"
     },
     "family.relationship": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "longtail"
     },
     "family.unit": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "language.certNumber": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "language.date": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "language.issuer": {
+      "platforms": [
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -438,15 +584,23 @@
         "boss",
         "liepin",
         "zhaopin",
-        "chn"
+        "chn",
+        "sgcc"
       ],
       "tier": "core"
+    },
+    "language.note": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
     },
     "language.proficiency": {
       "platforms": [
         "boss",
         "liepin",
-        "chn"
+        "chn",
+        "sgcc"
       ],
       "tier": "common"
     },
@@ -456,9 +610,58 @@
       ],
       "tier": "longtail"
     },
+    "language.score": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "paper.authorOrder": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "paper.date": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "paper.index": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "paper.issue": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "paper.publisher": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "paper.title": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
     "profile.address": {
       "platforms": [
-        "gp"
+        "gp",
+        "sgcc"
+      ],
+      "tier": "common"
+    },
+    "profile.attachments": {
+      "platforms": [
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -476,7 +679,8 @@
         "liepin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "common"
     },
@@ -500,7 +704,8 @@
         "liepin",
         "zhaopin",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "core"
     },
@@ -603,14 +808,16 @@
     },
     "profile.health": {
       "platforms": [
-        "chn"
+        "chn",
+        "sgcc"
       ],
       "tier": "longtail"
     },
     "profile.height": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -634,6 +841,12 @@
         "gp"
       ],
       "tier": "common"
+    },
+    "profile.idCard": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
     },
     "profile.idNumber": {
       "platforms": [
@@ -672,6 +885,12 @@
       ],
       "tier": "longtail"
     },
+    "profile.landline": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
     "profile.location": {
       "platforms": [
         "boss",
@@ -694,7 +913,8 @@
         "liepin",
         "zhaopin",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "core"
     },
@@ -725,7 +945,8 @@
         "liepin",
         "zhaopin",
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "core"
     },
@@ -752,9 +973,10 @@
     },
     "profile.qq": {
       "platforms": [
-        "gp"
+        "gp",
+        "sgcc"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "profile.referralSource": {
       "platforms": [
@@ -765,6 +987,12 @@
     "profile.relativeInGroup": {
       "platforms": [
         "chn"
+      ],
+      "tier": "longtail"
+    },
+    "profile.remarks": {
+      "platforms": [
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -786,6 +1014,12 @@
       ],
       "tier": "longtail"
     },
+    "profile.studentStatusCode": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
     "profile.title": {
       "platforms": [
         "boss",
@@ -797,14 +1031,22 @@
     "profile.wechat": {
       "platforms": [
         "liepin",
-        "gp"
+        "gp",
+        "sgcc"
       ],
       "tier": "longtail"
     },
     "profile.weight": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "profile.workStartDate": {
+      "platforms": [
+        "sgcc"
       ],
       "tier": "longtail"
     },
@@ -817,6 +1059,12 @@
         "gp"
       ],
       "tier": "core"
+    },
+    "profile.zipCode": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
     },
     "projects.endDate": {
       "platforms": [
@@ -896,6 +1144,42 @@
       ],
       "tier": "longtail"
     },
+    "research.endDate": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "research.name": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "research.projectNumber": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "research.startDate": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "research.summary": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "research.unit": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
     "skills.detail": {
       "platforms": [
         "boss",
@@ -912,6 +1196,42 @@
         "gkld"
       ],
       "tier": "core"
+    },
+    "socialPractice.company": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "socialPractice.endDate": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "socialPractice.position": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "socialPractice.startDate": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "socialPractice.summary": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
+    },
+    "socialPractice.witness": {
+      "platforms": [
+        "sgcc"
+      ],
+      "tier": "longtail"
     },
     "summary.items": {
       "platforms": [

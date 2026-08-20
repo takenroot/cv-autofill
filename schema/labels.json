@@ -381,6 +381,12 @@
         "学校名称 （此处仅填写完整学校名称，方便用人单位搜索）"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "*学校名称"
+      ],
+      "required": true
     }
   },
   "education.major": {
@@ -420,6 +426,12 @@
     "gp": {
       "labels": [
         "专业名称"
+      ],
+      "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "*专业名称"
       ],
       "required": true
     }
@@ -556,6 +568,12 @@
         "就读年月"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "*入学时间"
+      ],
+      "required": true
     }
   },
   "education.endDate": {
@@ -598,6 +616,12 @@
       ],
       "required": false,
       "note": "省略=至今"
+    },
+    "sgcc": {
+      "labels": [
+        "*毕业时间"
+      ],
+      "required": true
     }
   },
   "education.classRank": {
@@ -613,6 +637,12 @@
         "专业排名"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "专业排名"
+      ],
+      "required": false
     }
   },
   "education.majorCatalog": {
@@ -697,6 +727,12 @@
     "boss": {
       "labels": [
         "毕业设计/论文题目"
+      ],
+      "required": false
+    },
+    "sgcc": {
+      "labels": [
+        "毕业论文题目"
       ],
       "required": false
     },
@@ -1087,6 +1123,12 @@
       ],
       "required": true,
       "note": "分类+搜索选择器,仅证书名单字段"
+    },
+    "sgcc": {
+      "labels": [
+        "证书名称"
+      ],
+      "required": true
     }
   },
   "certificate.certLevel": {
@@ -1113,7 +1155,14 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "sgcc": {
+      "labels": [
+        "发证单位",
+        "发证机构"
+      ],
+      "required": true
+    }
   },
   "certificate.date": {
     "boss": {
@@ -1137,7 +1186,14 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "sgcc": {
+      "labels": [
+        "证书获得时间",
+        "获得时间"
+      ],
+      "required": true
+    }
   },
   "certificate.certNumber": {
     "chn": {
@@ -1146,7 +1202,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "sgcc": {
+      "labels": [
+        "证书编号"
+      ],
+      "required": false
+    }
   },
   "certificate.category": {
     "gkld": {
@@ -1186,7 +1248,14 @@
       "required": true,
       "note": "语种1必填+语种2选填"
     },
-    "inputType": "select"
+    "inputType": "select",
+    "sgcc": {
+      "labels": [
+        "语种名称",
+        "语种"
+      ],
+      "required": true
+    }
   },
   "language.proficiency": {
     "boss": {
@@ -1208,7 +1277,13 @@
       "required": true,
       "note": "社招"
     },
-    "inputType": "select"
+    "inputType": "select",
+    "sgcc": {
+      "labels": [
+        "熟练程度"
+      ],
+      "required": true
+    }
   },
   "language.level": {
     "boss": {
@@ -1304,6 +1379,12 @@
         "姓名"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
     }
   },
   "family.birthDate": {
@@ -1315,6 +1396,12 @@
     },
     "inputType": "text",
     "gp": {
+      "labels": [
+        "出生日期"
+      ],
+      "required": true
+    },
+    "sgcc": {
       "labels": [
         "出生日期"
       ],
@@ -1334,6 +1421,12 @@
         "关系"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "与本人关系"
+      ],
+      "required": false
     }
   },
   "family.unit": {
@@ -1349,6 +1442,12 @@
         "工作单位/就读院校"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "工作单位"
+      ],
+      "required": false
     }
   },
   "family.position": {
@@ -1364,6 +1463,13 @@
         "职务"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "职务",
+        "职务/岗位"
+      ],
+      "required": false
     }
   },
   "family.isGroupStaff": {
@@ -1406,6 +1512,12 @@
         "姓名"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "*姓名"
+      ],
+      "required": true
     }
   },
   "profile.phone": {
@@ -1443,6 +1555,12 @@
         "手机号"
       ],
       "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "手机号码"
+      ],
+      "required": true
     }
   },
   "profile.email": {
@@ -1474,6 +1592,12 @@
     "gp": {
       "labels": [
         "邮箱"
+      ],
+      "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "电子邮箱"
       ],
       "required": true
     }
@@ -1647,6 +1771,12 @@
     "gp": {
       "labels": [
         "出生日期"
+      ],
+      "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "*出生日期"
       ],
       "required": true
     }
@@ -1832,7 +1962,15 @@
       "required": true,
       "note": "敏感,校招"
     },
-    "inputType": "text"
+    "sgcc": {
+      "labels": [
+        "健康",
+        "健康状况"
+      ],
+      "required": true,
+      "note": "radio: 是/否"
+    },
+    "inputType": "radio"
   },
   "profile.height": {
     "chn": {
@@ -1848,6 +1986,14 @@
         "身高"
       ],
       "required": false
+    },
+    "sgcc": {
+      "labels": [
+        "身高",
+        "身高（cm）"
+      ],
+      "required": true,
+      "note": "cm"
     }
   },
   "profile.weight": {
@@ -1864,7 +2010,46 @@
         "体重"
       ],
       "required": false
+    },
+    "sgcc": {
+      "labels": [
+        "体重",
+        "体重（kg）"
+      ],
+      "required": true,
+      "note": "kg"
     }
+  },
+  "profile.idCard": {
+    "sgcc": {
+      "labels": [
+        "身份证号"
+      ],
+      "required": true,
+      "note": "敏感"
+    },
+    "inputType": "text"
+  },
+  "profile.workStartDate": {
+    "sgcc": {
+      "labels": [
+        "开始工作时间",
+        "预计毕业时间",
+        "预计毕业时间",
+        "(预计)毕业时间"
+      ],
+      "required": true
+    },
+    "inputType": "date"
+  },
+  "profile.studentStatusCode": {
+    "sgcc": {
+      "labels": [
+        "学籍验证码"
+      ],
+      "required": true
+    },
+    "inputType": "text"
   },
   "profile.isCaredCounty": {
     "chn": {
@@ -2144,6 +2329,12 @@
         "微信号"
       ],
       "required": false
+    },
+    "sgcc": {
+      "labels": [
+        "微信号"
+      ],
+      "required": false
     }
   },
   "profile.currentSalary": {
@@ -2217,6 +2408,13 @@
       "block_company",
       "对这家公司隐藏我的信息",
       "rc_select_1"
+    ],
+    "sgcc": [
+      "是",
+      "否",
+      "file",
+      "请选择",
+      "如果有其他未说明示意，请填写在下方的输入框中。"
     ]
   },
   "profile.qq": {
@@ -2226,7 +2424,13 @@
       ],
       "required": false
     },
-    "inputType": "text"
+    "inputType": "text",
+    "sgcc": {
+      "labels": [
+        "QQ号"
+      ],
+      "required": false
+    }
   },
   "profile.address": {
     "gp": {
@@ -2235,7 +2439,13 @@
       ],
       "required": false
     },
-    "inputType": "text"
+    "inputType": "text",
+    "sgcc": {
+      "labels": [
+        "*通信地址"
+      ],
+      "required": true
+    }
   },
   "profile.referralSource": {
     "gp": {
@@ -2271,12 +2481,42 @@
       ],
       "required": true
     },
+    "sgcc": {
+      "labels": [
+        "学历证书号"
+      ],
+      "required": false
+    },
     "inputType": "text"
   },
   "education.degreeCertNumber": {
     "gp": {
       "labels": [
         "学位证书编号"
+      ],
+      "required": true
+    },
+    "sgcc": {
+      "labels": [
+        "学位证书号"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "education.researchDirection": {
+    "sgcc": {
+      "labels": [
+        "研究方向"
+      ],
+      "required": false
+    },
+    "inputType": "text"
+  },
+  "education.gaokaoScore": {
+    "sgcc": {
+      "labels": [
+        "高考成绩"
       ],
       "required": true
     },
@@ -2361,7 +2601,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "sgcc": {
+      "labels": [
+        "获奖名称"
+      ],
+      "required": false
+    }
   },
   "award.date": {
     "gp": {
@@ -2370,7 +2616,13 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "sgcc": {
+      "labels": [
+        "获奖时间"
+      ],
+      "required": false
+    }
   },
   "award.level": {
     "gp": {
@@ -2399,7 +2651,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "sgcc": {
+      "labels": [
+        "发证单位"
+      ],
+      "required": false
+    }
   },
   "award.summary": {
     "gp": {
@@ -2409,5 +2667,352 @@
       "required": true
     },
     "inputType": "textarea"
+  },
+  "award.certNumber": {
+    "sgcc": {
+      "labels": [
+        "证书编号"
+      ],
+      "required": false
+    }
+  },
+  "award.note": {
+    "sgcc": {
+      "labels": [
+        "其他备注"
+      ],
+      "required": false
+    }
+  },
+  "certificate.level": {
+    "sgcc": {
+      "labels": [
+        "级别",
+        "证书级别"
+      ],
+      "required": false
+    }
+  },
+  "certificate.note": {
+    "sgcc": {
+      "labels": [
+        "其他备注"
+      ],
+      "required": false
+    }
+  },
+  "certificate.score": {
+    "sgcc": {
+      "labels": [
+        "成绩"
+      ],
+      "required": false
+    }
+  },
+  "computer.certNumber": {
+    "sgcc": {
+      "labels": [
+        "证书编号"
+      ],
+      "required": false
+    }
+  },
+  "computer.date": {
+    "sgcc": {
+      "labels": [
+        "证书获得时间"
+      ],
+      "required": true
+    }
+  },
+  "computer.issuer": {
+    "sgcc": {
+      "labels": [
+        "发证单位"
+      ],
+      "required": true
+    }
+  },
+  "computer.level": {
+    "sgcc": {
+      "labels": [
+        "级别"
+      ],
+      "required": false
+    }
+  },
+  "computer.name": {
+    "sgcc": {
+      "labels": [
+        "证书名称"
+      ],
+      "required": true
+    }
+  },
+  "computer.note": {
+    "sgcc": {
+      "labels": [
+        "其他备注"
+      ],
+      "required": false
+    }
+  },
+  "computer.score": {
+    "sgcc": {
+      "labels": [
+        "成绩"
+      ],
+      "required": false
+    }
+  },
+  "family.address": {
+    "sgcc": {
+      "labels": [
+        "家庭住址"
+      ],
+      "required": false
+    }
+  },
+  "family.phone": {
+    "sgcc": {
+      "labels": [
+        "手机号码"
+      ],
+      "required": false
+    }
+  },
+  "language.certNumber": {
+    "sgcc": {
+      "labels": [
+        "证书编号"
+      ],
+      "required": true
+    }
+  },
+  "language.date": {
+    "sgcc": {
+      "labels": [
+        "证书获得时间"
+      ],
+      "required": true
+    }
+  },
+  "language.issuer": {
+    "sgcc": {
+      "labels": [
+        "认证机构"
+      ],
+      "required": true
+    }
+  },
+  "language.note": {
+    "sgcc": {
+      "labels": [
+        "其他备注"
+      ],
+      "required": false
+    }
+  },
+  "language.score": {
+    "sgcc": {
+      "labels": [
+        "成绩"
+      ],
+      "required": true
+    }
+  },
+  "paper.authorOrder": {
+    "sgcc": {
+      "labels": [
+        "作者排序"
+      ],
+      "required": true
+    }
+  },
+  "paper.date": {
+    "sgcc": {
+      "labels": [
+        "发表时间"
+      ],
+      "required": true
+    }
+  },
+  "paper.index": {
+    "sgcc": {
+      "labels": [
+        "论文索引号"
+      ],
+      "required": false
+    }
+  },
+  "paper.issue": {
+    "sgcc": {
+      "labels": [
+        "年度及期次"
+      ],
+      "required": true
+    }
+  },
+  "paper.publisher": {
+    "sgcc": {
+      "labels": [
+        "期刊/收录机构名"
+      ],
+      "required": true
+    }
+  },
+  "paper.title": {
+    "sgcc": {
+      "labels": [
+        "论文名称"
+      ],
+      "required": true
+    }
+  },
+  "profile.attachments": {
+    "sgcc": {
+      "labels": [
+        "上传电子附件",
+        "电子附件"
+      ],
+      "required": false
+    }
+  },
+  "profile.remarks": {
+    "sgcc": {
+      "labels": [
+        "其他情况说明"
+      ],
+      "required": false
+    }
+  },
+  "research.endDate": {
+    "sgcc": {
+      "labels": [
+        "结束时间"
+      ],
+      "required": true
+    }
+  },
+  "research.name": {
+    "sgcc": {
+      "labels": [
+        "项目名称"
+      ],
+      "required": true
+    }
+  },
+  "research.projectNumber": {
+    "sgcc": {
+      "labels": [
+        "项目编号"
+      ],
+      "required": true
+    }
+  },
+  "research.startDate": {
+    "sgcc": {
+      "labels": [
+        "开始时间"
+      ],
+      "required": true
+    }
+  },
+  "research.summary": {
+    "sgcc": {
+      "labels": [
+        "具体工作要点"
+      ],
+      "required": false
+    }
+  },
+  "research.unit": {
+    "sgcc": {
+      "labels": [
+        "项目所属单位"
+      ],
+      "required": true
+    }
+  },
+  "socialPractice.company": {
+    "sgcc": {
+      "labels": [
+        "单位"
+      ],
+      "required": true
+    }
+  },
+  "socialPractice.endDate": {
+    "sgcc": {
+      "labels": [
+        "结束时间"
+      ],
+      "required": true
+    }
+  },
+  "socialPractice.position": {
+    "sgcc": {
+      "labels": [
+        "职务",
+        "职务/岗位"
+      ],
+      "required": true
+    }
+  },
+  "socialPractice.startDate": {
+    "sgcc": {
+      "labels": [
+        "开始时间"
+      ],
+      "required": true
+    }
+  },
+  "socialPractice.summary": {
+    "sgcc": {
+      "labels": [
+        "具体工作要点"
+      ],
+      "required": false
+    }
+  },
+  "socialPractice.witness": {
+    "sgcc": {
+      "labels": [
+        "证明人"
+      ],
+      "required": false
+    }
+  },
+  "profile.zipCode": {
+    "sgcc": {
+      "labels": [
+        "邮政编码"
+      ],
+      "required": true
+    }
+  },
+  "profile.landline": {
+    "sgcc": {
+      "labels": [
+        "座机"
+      ],
+      "required": false
+    }
+  },
+  "education.gpa": {
+    "sgcc": {
+      "labels": [
+        "绩点"
+      ],
+      "required": false
+    }
+  },
+  "education.cultivationUnit": {
+    "sgcc": {
+      "labels": [
+        "委培单位"
+      ],
+      "required": true
+    }
   }
 }

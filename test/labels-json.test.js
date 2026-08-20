@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const labels = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema/labels.json'), 'utf8'));
 const fields = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema/fields.json'), 'utf8')).fields;
 
-const KNOWN_PLATFORMS = new Set(['boss', 'liepin', 'zhaopin', 'gkld', 'chn', 'gp']);
+const KNOWN_PLATFORMS = new Set(['boss', 'liepin', 'zhaopin', 'gkld', 'chn', 'gp', 'sgcc']);
 const KEY_RE = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)*$/;
 const META_KEYS = new Set(['inputType']);
 

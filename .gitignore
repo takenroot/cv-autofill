@@ -3,6 +3,8 @@ test/cookies/
 test/*.png
 test/resume/
 test/dom/
+# 真站验证结果明细(含简历数据片段)
+test/gp-live-result.json
 
 # 真实简历数据(个人敏感信息)
 docs/resume-data.json

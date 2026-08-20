@@ -15,6 +15,7 @@ const PLATFORMS = [
   ['zhaopin', '智联'],
   ['gkld', '雷达'],
   ['chn', '国能'],
+  ['gp', '国聘'],
 ];
 const META_KEYS = new Set(['inputType']);
 const SECTION_DEFS = {
@@ -27,8 +28,9 @@ const SECTION_DEFS = {
   training: 'trainingItem',
   summary: 'summaryItem',
   family: 'familyItem',
+  award: 'awardItem',
 };
-const ARRAY_SECTIONS = new Set(['experience', 'education', 'projects', 'skills', 'certificate', 'language', 'training', 'family']);
+const ARRAY_SECTIONS = new Set(['experience', 'education', 'projects', 'skills', 'certificate', 'language', 'training', 'family', 'award']);
 
 // 别名展示: 过滤示例文案类 label(Boss 的 "例如:..." / 首行示例 / 组合选择器值 "本科 / 全日制"), 只留术语
 function displayAliases(entry) {
@@ -88,7 +90,8 @@ function regions(schema, labels) {
     education: table(sectionKeys(schema, 'education'), labels),
     projects: table(sectionKeys(schema, 'projects'), labels),
     mixed: table(mixedKeys, labels, { prefixed: true }),
-    family: table(sectionKeys(schema, 'family'), labels, { prefixed: true, onlyPlatforms: ['chn'] }),
+    family: table(sectionKeys(schema, 'family'), labels, { prefixed: true, onlyPlatforms: ['chn', 'gp'] }),
+    award: table(sectionKeys(schema, 'award'), labels, { prefixed: true, onlyPlatforms: ['gp'] }),
     profile: table(profileKeys(schema), labels),
   };
 }
@@ -109,7 +112,7 @@ if (require.main === module) {
   const labels = JSON.parse(fs.readFileSync(LABELS_PATH, 'utf8'));
   const doc = fs.readFileSync(DOC_PATH, 'utf8');
   fs.writeFileSync(DOC_PATH, buildMatrix(schema, labels, doc));
-  console.log(`✅ 生成 ${path.relative(process.cwd(), DOC_PATH)} 的 6 个表格区间`);
+  console.log(`✅ 生成 ${path.relative(process.cwd(), DOC_PATH)} 的 7 个表格区间`);
 }
 
 module.exports = { buildMatrix };

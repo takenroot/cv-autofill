@@ -229,9 +229,9 @@
     },
     {
       key: 'projectAchievements',
-      labels: ['项目业绩', '项目成果'],
+      labels: ['项目业绩', '项目成果', '项目职责'],
       names: [/^项目业绩|项目成果$/],
-      placeholders: ['项目业绩', '项目成果'],
+      placeholders: ['项目业绩', '项目成果', '项目职责'], // 职责也要 +30: gp 同窗"项目成果"label+placeholder 双命中 70 分,职责只 40 会被抢
     },
     {
       key: 'campus',
@@ -241,7 +241,7 @@
     },
     {
       key: 'company',
-      labels: ['公司名称', '公司', '企业名称', 'company', 'employer'],
+      labels: ['公司名称', '公司', '企业名称', '单位名称', 'company', 'employer'],
       names: [/^company$/i, /^employer$/i, /company|employer/i, /^公司名称|公司|企业名称$/],
       placeholders: ['请输入公司名称', '公司'],
     },
@@ -267,7 +267,7 @@
       key: 'major',
       labels: ['专业', '专业名称', 'major'],
       names: [/^major$/i, /major/i, /^专业|专业名称$/],
-      placeholders: ['请输入专业'],
+      placeholders: ['请输入专业', '请选择专业名称'], // "请选择专业名称"压过 gp 同窗的"专业分类"(两者都中 /major/i 和"专业")
     },
     {
       key: 'degree',
@@ -320,6 +320,13 @@
         projectLink: 'input[placeholder*="github.com/erik"]',
         projectSummary: 'textarea[placeholder*="描述该项目"]',
         projectAchievements: 'textarea[placeholder="请填写内容"]',
+      },
+    },
+    // 国聘: 单页全弹层。override 只用于"同窗近似字段"消歧,且 id 必须在弹层间唯一
+    // (#name/#birthdate 这类撞名 id 绝不能放这里;弹层门控 + 容器收窄负责其余的)
+    'c.iguopin.com': {
+      '*': {
+        degree: '#education', // 教育弹层"学历"框 id 就叫 education;"学位细分" id=degree-fe-* 会被 /degree/i +60 抢走
       },
     },
   };
@@ -425,9 +432,9 @@
     return score;
   }
 
-  function detectFields() {
+  function detectFields(root = document) {
     const inputs = Array.from(
-      document.querySelectorAll('input, textarea, select')
+      root.querySelectorAll('input, textarea, select')
     ).filter((el) => {
       const type = el.type;
       if (type === 'hidden' || type === 'submit' || type === 'button' || type === 'image') return false;
@@ -584,11 +591,16 @@
   // "2023.09 - 2025.07" / "2023年9月-2025年7月" → { start: '2023年09月', end: '2025年07月', current: false }
   // current=true 表示原文写着"至今"（对应站点的至今 checkbox，而非结束日期）
   function splitPeriod(period) {
-    const parts = String(period).split(/\s*[-–—~]\s*/).map((s) => s.trim()).filter(Boolean);
+    // 分隔符后面必须跟 4 位年份才切开: "2025-08 - 2026-08"(v2 破折号格式)内部的 - 不是分隔符
+    // "至今/现在"先剥离再解析: "2026-08 - 至今" 不切分,parts 只有一段,若带着"至今"
+    // 进 formatCnDate 会把 start 也误判 null(2026-08-20 真站项目模块 bug)
+    const current = /至今|现在|now/i.test(String(period));
+    const cleaned = String(period).replace(/至今|现在|now/gi, '');
+    const parts = cleaned.split(/\s*[-–—~]\s*(?=\d{4})/).map((s) => s.trim()).filter(Boolean);
     return {
       start: formatCnDate(parts[0]),
       end: formatCnDate(parts[1]),
-      current: /至今|现在|now/i.test(String(period)),
+      current,
     };
   }
 
@@ -750,18 +762,100 @@
     return normText(cur) === normText(value) ? 'same' : 'diff';
   }
 
+  // 国聘(iguopin): 单页 SPA,共享 /resume 无 URL 参数。
+  // 真站实测(2026-08-20, test/dom/gp/): 不是弹层!点 添加/编辑 后表单是**模块内联展开**的
+  // `.edit-section.<模块key>-edit-section`(如 work_experience-edit-section);
+  // 页面上的 ant-modal 是"有内容未保存"确认框,没有输入框,绝不能当表单容器。
+  // 只支持 教育/工作实习/项目 三个模块,其余(或无编辑区)返回 null。
+  function detectGpDialog() {
+    const visible = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    const visibleInputs = (el) => Array.from(el.querySelectorAll('input, textarea')).filter(visible);
+    const norm = (s) => (s || '').replace(/\s+/g, '');
+
+    // 1) 内联编辑区: 类名带模块 key,最可靠
+    const edit = Array.from(document.querySelectorAll('[class*="-edit-section"]'))
+      .filter(visible)
+      .find((el) => visibleInputs(el).length >= 2);
+    if (edit) {
+      const cls = String(edit.className);
+      let section = null;
+      if (/work_experience|work-experience/.test(cls)) section = 'experience';
+      else if (/education|edu/.test(cls)) section = 'education';
+      else if (/project/.test(cls)) section = 'projects';
+      if (!section) {
+        // 类名不认识(新模块命名)再退标题文本
+        const text = norm(edit.innerText);
+        if (/教育经历/.test(text)) section = 'education';
+        else if (/工作\/?实习|实习经历|工作经历/.test(text)) section = 'experience';
+        else if (/项目经历/.test(text)) section = 'projects';
+      }
+      console.log('[CV Auto-Fill] gp 编辑区识别:', section, '|', cls.slice(0, 60));
+      return { modal: edit, section };
+    }
+
+    // 2) 真弹层候选(防御: 后续改版可能改回弹层) + 结构化兜底
+    // 判别特征: 真表单容器只含一个模块标题;背景容器十个模块标题全有 → titleCount>1 一票否决
+    const GP_MODULE_TITLES = ['基本信息', '求职意向', '教育经历', '工作/实习经历', '项目经历', '资格证书', '荣誉奖励', '家庭成员', '自我评价'];
+    const titleCount = (el) => {
+      const t = norm(el.innerText);
+      return GP_MODULE_TITLES.filter((m) => t.includes(norm(m))).length;
+    };
+    const cands = Array.from(
+      document.querySelectorAll(
+        '[role="dialog"], .ant-modal, .el-dialog, [class*="modal" i], [class*="dialog" i], [class*="drawer" i], [class*="popup" i]'
+      )
+    ).filter((el) => visible(el) && visibleInputs(el).length >= 2);
+    const heads = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,span,p'))
+      .filter(visible)
+      .filter((e) => {
+        const t = norm(e.innerText);
+        return GP_MODULE_TITLES.some((m) => t.startsWith('添加' + norm(m)) || t.startsWith('编辑' + norm(m)) || t === norm(m));
+      });
+    for (const head of heads) {
+      let node = head.parentElement;
+      for (let i = 0; i < 8 && node && node !== document.body; i++, node = node.parentElement) {
+        if (visibleInputs(node).length >= 3) {
+          cands.push(node);
+          break;
+        }
+      }
+    }
+    const modal =
+      cands
+        .filter((el) => titleCount(el) === 1)
+        .sort((a, b) => visibleInputs(b).length - visibleInputs(a).length)[0] || null;
+    if (!modal) return { modal: null, section: null };
+    const text = norm(modal.innerText);
+    let section = null;
+    if (/教育经历/.test(text)) section = 'education';
+    else if (/工作\/?实习|实习经历|工作经历/.test(text)) section = 'experience';
+    else if (/项目经历/.test(text)) section = 'projects';
+    console.log('[CV Auto-Fill] gp 编辑区识别(弹层路径):', section, '|', String(modal.className).slice(0, 60));
+    return { modal, section };
+  }
+
   async function fillForm(cv) {
-    const fields = detectFields();
+    const isGp = (window.__cvAutofillHostname || location.hostname).includes('iguopin');
+    const gpDialog = isGp ? detectGpDialog() : null;
+    // 填充扫描收窄到弹层容器,消除跨弹层/背景页 id 歧义
+    const scanRoot = gpDialog?.modal || document;
+    const fields = detectFields(scanRoot);
     const report = { filled: [], skipped: [], unknown: [] };
 
     // 模块页门控：猎聘 eduExp 页只填 education，workExp 页只填 experience，
     // 否则 experience 会抢走 eduExp 页的开始/结束时间框
     const editType = new URLSearchParams(location.search).get('editType') || '';
     let onlySection = { workExp: 'experience', eduExp: 'education', projectExp: 'projects' }[editType];
+    // 国聘: onlySection 由弹层标题决定,不走 editType/锚点推断
+    if (isGp) onlySection = gpDialog.section;
 
     // 猎聘式独立模块页(editType)没有任何 profile 字段:
     // profile 映射必须整组跳过,否则姓名会填进项目页 #name、工作年限会填进教育页 #experience(#2/#3)
-    if (!editType) {
+    // 国聘同理: 只填三个 section 弹层,profile 整组不填(家庭成员弹层有同名 id,必串)
+    if (!editType && !isGp) {
       const mappings = {
         fullName: cv.fullName,
         firstName: cv.firstName,
@@ -803,14 +897,15 @@
 
     // 智联等内联面板没有 URL 参数：按可见锚点字段推断当前打开的模块
     // （看到"公司名称"就是工作经历面板，看到"学校名称"就是教育面板；多个锚点说明是整页表单，不门控）
-    if (!onlySection) {
+    // 国聘已由弹层标题门控,跳过锚点推断
+    if (!onlySection && !isGp) {
       const visibleInputs = Array.from(document.querySelectorAll('input, textarea')).filter((el) => {
         const rect = el.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0;
       });
       const has = (re) => visibleInputs.some((el) => re.test(el.placeholder || ''));
       const anchors = [];
-      if (has(/公司名称|工作单位|华品博睿/)) anchors.push('experience');
+      if (has(/公司名称|工作单位|单位名称|华品博睿/)) anchors.push('experience');
       if (has(/学校名称|院校名称|例如：北京大学/)) anchors.push('education');
       if (has(/项目名称|直聘网/)) anchors.push('projects');
       // 智联项目面板 placeholder 无信号("必填"),用容器类做锚点
@@ -819,20 +914,27 @@
       if (anchors.length === 1) onlySection = anchors[0];
     }
 
+    // 国聘非目标弹层(基本信息/求职意向/证书/荣誉/家庭成员/自我评价,或无弹层): 只标黄不填
+    if (isGp && !onlySection) {
+      highlightUnknown(fields, report, scanRoot);
+      console.log('[CV Auto-Fill] Report:', report);
+      return report;
+    }
+
     const host = window.__cvAutofillHostname || location.hostname;
     const isSplitContent = host.includes('zhipin.com'); // Boss 工作内容/业绩双框拆分(#4);猎聘/智联合并填
 
     // 身份字段(公司/学校/项目名)的元素定位:覆盖选择器优先,否则按规则打分。
     // 用于"编辑面板绑定检查":面板身份框已被占用且≠CV 选中段 → 整段不填,防止串数据(#5)
-    function findFieldEl(key) {
+    function findFieldEl(key, root = document) {
       const sel = getPlatformOverride(key);
       if (sel) {
-        const el = document.querySelector(sel);
+        const el = root.querySelector(sel);
         if (el) return el;
       }
       const rule = FIELD_RULES.find((r) => r.key === key) || { labels: [key], names: [new RegExp(key, 'i')] };
       let best = null;
-      for (const el of document.querySelectorAll('input, textarea, select')) {
+      for (const el of root.querySelectorAll('input, textarea, select')) {
         if (['hidden', 'submit', 'button'].includes(el.type)) continue;
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
@@ -847,10 +949,10 @@
     // 说明面板属于别的已存条目 → 整段不填,防止把下一段数据串进旧条目。
     // (只查身份框不够:智联编辑面板的公司/职位是自定义组件,input.value 读不到)
     // 返回占用它的 key,未占用返回 null
-    function panelBoundToOther(pairs) {
+    function panelBoundToOther(pairs, root = document) {
       for (const [key, value] of pairs) {
         if (!value) continue;
-        const el = findFieldEl(key);
+        const el = findFieldEl(key, root);
         if (el && occupancy(el, value) === 'diff') return key;
       }
       return null;
@@ -868,7 +970,7 @@
       const boundBy = panelBoundToOther([
         ['company', exp.company],
         [isSplitContent ? 'workContent' : 'highlights', isSplitContent ? exp.summary : mergedExp],
-      ]);
+      ], scanRoot);
       if (boundBy) {
         report.skipped.push({ key: 'experience', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
       } else {
@@ -880,10 +982,11 @@
             ['company', 'position', 'period', 'workContent', 'achievements'],
             { ...exp, workContent: exp.summary, achievements: exp.highlights },
             report,
-            label
+            label,
+            scanRoot
           );
         } else {
-          await fillRepeatedSection(['company', 'position', 'period', 'highlights'], { ...exp, highlights: mergedExp }, report, label);
+          await fillRepeatedSection(['company', 'position', 'period', 'highlights'], { ...exp, highlights: mergedExp }, report, label, scanRoot);
         }
       }
       }
@@ -898,14 +1001,14 @@
         const boundBy = panelBoundToOther([
           ['school', picked.item.school],
           ['major', picked.item.major],
-        ]);
+        ], scanRoot);
         if (boundBy) {
           report.skipped.push({ key: 'education', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
         } else {
           const label = `education[${picked.index}]`;
           if (picked.manual) report.filled.push({ key: 'education', value: `手动选择第 ${picked.index + 1} 段` });
           else if (picked.index > 0) report.filled.push({ key: 'education', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
-          await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label);
+          await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label, scanRoot);
         }
       }
     }
@@ -922,7 +1025,7 @@
         const boundBy = panelBoundToOther([
           ['projectName', proj.name],
           ['projectSummary', isSplitContent ? proj.summary : mergedProj],
-        ]);
+        ], scanRoot);
         if (boundBy) {
           report.skipped.push({ key: 'projects', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
         } else {
@@ -941,14 +1044,32 @@
                 projectAchievements: proj.highlights,
               },
               report,
-              label
+              label,
+              scanRoot
+            );
+          } else if (isGp) {
+            // 国聘项目弹层三框: 介绍←summary、角色←role、职责←highlights(命中"项目职责"别名);
+            // "项目成果"框无数据可填,留黄
+            await fillRepeatedSection(
+              ['projectName', 'projectRole', 'period', 'projectSummary', 'projectAchievements'],
+              {
+                projectName: proj.name,
+                projectRole: proj.role,
+                period: proj.period,
+                projectSummary: proj.summary,
+                projectAchievements: proj.highlights,
+              },
+              report,
+              label,
+              scanRoot
             );
           } else {
             await fillRepeatedSection(
               ['projectName', 'period', 'projectSummary'],
               { projectName: proj.name, period: proj.period, projectSummary: mergedProj },
               report,
-              label
+              label,
+              scanRoot
             );
           }
         }
@@ -956,7 +1077,7 @@
     }
 
     // 高亮未匹配字段
-    highlightUnknown(fields, report);
+    highlightUnknown(fields, report, scanRoot);
 
     console.log('[CV Auto-Fill] Report:', report);
     return report;
@@ -999,8 +1120,8 @@
     return (el.value || '').includes(degree.slice(0, 2));
   }
 
-  async function fillRepeatedSection(keys, data, report, label) {
-    const inputs = Array.from(document.querySelectorAll('input, textarea, select')).filter((el) => {
+  async function fillRepeatedSection(keys, data, report, label, root = document) {
+    const inputs = Array.from(root.querySelectorAll('input, textarea, select')).filter((el) => {
       const type = el.type;
       return type !== 'hidden' && type !== 'submit' && type !== 'button';
     });
@@ -1043,6 +1164,14 @@
               any = true;
               continue;
             }
+            // gp 等 antd DatePicker(`.ant-picker` 包裹的 readonly 框): 原生写值组件层不认,
+            // 属假成功(报告 filled 但保存时丢)。直接报手动点选,不写字(填错不如不填)。
+            // 注意不能用 el.readOnly 判断: Boss 的日期框也是 readonly 但 setValue 有效。
+            if (el.closest('.ant-picker, .ant-input-affix-wrapper-readonly')) {
+              report.skipped.push({ key: `${label}.period.${tag}`, reason: '日期控件为只读选择器,请手动点选' });
+              any = true;
+              continue;
+            }
             if (await setValue(el, val, key)) {
               if (isDateGarbage(el)) {
                 clearValue(el);
@@ -1070,6 +1199,10 @@
               any = true;
             } else if (zj) {
               report.filled.push({ key: `${label}.period.current`, value: '至今（已勾选）' });
+              any = true;
+            } else {
+              // 页面没有"至今"勾选框(gp 项目编辑区): 不静默, 结束时间留给用户
+              report.skipped.push({ key: `${label}.period.current`, reason: '至今:未找到勾选框,结束时间请手动处理' });
               any = true;
             }
           }
@@ -1107,7 +1240,7 @@
       // 平台覆盖选择器优先（rc_select_* 等零文本信号字段）
       const overrideSel = getPlatformOverride(key);
       if (overrideSel) {
-        const el = document.querySelector(overrideSel);
+        const el = root.querySelector(overrideSel);
         if (el && !el.classList.contains(FILLED_CLASS)) {
           const occ = occupancy(el, value);
           if (occ === 'same') {
@@ -1128,28 +1261,41 @@
         }
       }
 
-      // 找一个未填充且匹配的字段
-      let matched = false;
+      // 找一个未填充且匹配的字段: 取得分最高的,不是 DOM 里第一个过线的
+      // (同窗近似字段消歧: gp 教育弹层"专业分类"排在"专业名称"前,两者都过线,先到先得会填错框)
+      const rule = FIELD_RULES.find((r) => r.key === key) || { labels: [key], names: [new RegExp(key, 'i')] };
+      let bestEl = null;
+      let bestScore = 0;
       for (const el of inputs) {
         if (el.classList.contains(FILLED_CLASS)) continue;
-        const score = matchScore(el, FIELD_RULES.find((r) => r.key === key) || { labels: [key], names: [new RegExp(key, 'i')] });
-        if (score >= 30) {
-          matched = true;
-          const occ = occupancy(el, value);
-          if (occ === 'same') {
-            el.classList.add(FILLED_CLASS);
-            report.filled.push({ key: `${label}.${key}`, value: '已是该值,未改动' });
-            break;
-          }
-          if (occ === 'diff') {
-            report.skipped.push({ key: `${label}.${key}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
-            break;
-          }
+        // checkbox/radio 不是文本候选(gp 编辑区有 id=block_company 的"屏蔽该公司"checkbox,
+        // 名字带 company 得分反而最高,会把 setValue 打到 checkbox 上静默失败)
+        const t = el.type;
+        if (t === 'checkbox' || t === 'radio' || t === 'file') continue;
+        const score = matchScore(el, rule);
+        if (score > bestScore) {
+          bestScore = score;
+          bestEl = el;
+        }
+      }
+      let matched = false;
+      if (bestEl && bestScore >= 30) {
+        matched = true;
+        const el = bestEl;
+        const occ = occupancy(el, value);
+        if (occ === 'same') {
+          el.classList.add(FILLED_CLASS);
+          report.filled.push({ key: `${label}.${key}`, value: '已是该值,未改动' });
+        } else if (occ === 'diff') {
+          report.skipped.push({ key: `${label}.${key}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
+        } else {
           const ok = await setValue(el, value, key);
           if (ok) {
             el.classList.add(FILLED_CLASS);
             report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
-            break;
+          } else {
+            // 填不进必须报出来,不能静默丢(填错不如不填)
+            report.skipped.push({ key: `${label}.${key}`, reason: '控件未接受写入,请手动填写' });
           }
         }
       }
@@ -1158,9 +1304,9 @@
     }
   }
 
-  function highlightUnknown(fields, report) {
+  function highlightUnknown(fields, report, root = document) {
     // 所有可见输入中未被填充的，且不是按钮/隐藏字段的，标黄
-    const allInputs = document.querySelectorAll('input, textarea, select');
+    const allInputs = root.querySelectorAll('input, textarea, select');
     for (const el of allInputs) {
       if (el.classList.contains(FILLED_CLASS)) continue;
       const type = el.type;
@@ -1181,7 +1327,7 @@
       if (el.classList.contains(FILLED_CLASS)) return false;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return false;
-      return /华品博睿|公司名称|工作单位|例如：北京大学|学校名称|院校名称|直聘网|项目名称/.test(el.placeholder || '');
+      return /华品博睿|公司名称|工作单位|单位名称|例如：北京大学|学校名称|院校名称|直聘网|项目名称/.test(el.placeholder || '');
     });
   }
 

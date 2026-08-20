@@ -2,12 +2,13 @@
   "manifest_version": 3,
   "name": "CV Auto-Fill",
   "version": "0.5.0",
-  "description": "用结构化 CV JSON 自动填充招聘网站简历表单(Boss直聘/猎聘/智联),不自动提交。",
+  "description": "用结构化 CV JSON 自动填充招聘网站简历表单(Boss直聘/猎聘/智联/国聘),不自动提交。",
   "permissions": ["storage"],
   "host_permissions": [
     "https://www.zhipin.com/*",
     "https://*.liepin.com/*",
-    "https://*.zhaopin.com/*"
+    "https://*.zhaopin.com/*",
+    "https://*.iguopin.com/*"
   ],
   "action": {
     "default_popup": "popup/popup.html",
@@ -18,7 +19,8 @@
       "matches": [
         "https://www.zhipin.com/*",
         "https://*.liepin.com/*",
-        "https://*.zhaopin.com/*"
+        "https://*.zhaopin.com/*",
+        "https://*.iguopin.com/*"
       ],
       "js": ["content/content.js"],
       "run_at": "document_idle"

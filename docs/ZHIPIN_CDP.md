@@ -28,7 +28,9 @@ chrome.exe --remote-debugging-port=9222
 
 Claude 会从 WSL 通过 `http://<Windows主机IP>:9222` attach 进去探测。
 
-> 如果连接失败，可能是 Windows 防火墙拦了 9222 端口。临时方案：在 Windows PowerShell(管理员)执行
+> 2026-08-20 注:当前主力路径是 **MV3 浏览器扩展**(`extension/`)。CDP 仍保留用于国聘等 SPA 内联编辑页的真站验证,以及 Patchright/手动 DOM 复制等备选方案。
+>
+> 如果 CDP 连接失败，可能是 Windows 防火墙拦了 9222 端口。临时方案：在 Windows PowerShell(管理员)执行
 > `New-NetFirewallRule -DisplayName "CDP" -Direction Inbound -LocalPort 9222 -Protocol TCP -Action Allow`
 
 ## 备选方案（如果你不想用 CDP)

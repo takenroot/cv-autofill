@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### 变更(2026-08-20 功能决策,用户拍板)
+
+六项功能调整,逐条决策与理由:
+
+1. **按钮文案**:不再叫「自动填充简历」。自动填充开关关(默认)时显示「手动填充简历」;开时显示「自动填充·已开启」,按钮仍可点击重填。popup 切换开关即时刷新(chrome.storage.onChanged)
+2. **DOM 解析日志**:关键决策点全打 `console.log('[CV Auto-Fill]', ...)`(fillForm 入口/mode、detectFields 匹配汇总、选段结果、整段保护命中、字段匹配得分、setValue 失败的元素身份);报告面板底部提示去控制台看日志。定位线上填错不再靠猜
+3. **安全行为只在自动填充生效(行为反转)**:`fillForm(cv, mode)`,按钮=manual、面板监听=auto。手动模式下:清上轮标绿、已有不同内容直接覆盖(报告注"已覆盖: 旧值")、跳过整段绑定保护、全部已存在时按选中段覆盖填入。理由:用户场景"填错了换一段重填填不上"。自动模式行为不变。两模式共有的防填错安全网保留(checkbox 不参与文本匹配、antd 只读日期不写字、setValue 失败必报、永不自动提交)
+4. **URL 过滤**:只在在线简历页显示按钮和自动填充(`RESUME_PAGE_RULES`:Boss `/web/geek/resume`、猎聘 `/resume`、智联 `i.zhaopin.com/resume`、国聘 `c.iguopin.com/resume`);同域名其它页面不显示。SPA pushState/replaceState/popstate 监听路由切换。manifest matches 保持域名级(SPA 需要 content script 常驻)
+5. **全平台只填 教育/工作/项目 三模块**:fillForm 的 profile 映射块(姓名/邮箱/电话/籍贯/性别/生日/工作年限/头衔/github/自我介绍)整组删除,猎聘 selfAssess override 同步删除;其它模块(基本信息/求职意向/证书/荣誉/家庭成员/自我评价)一律标黄留人工,之后有需要再做
+6. **选段重填可用**:配合 #3,拨选段箭头换段后点按钮即可覆盖重填(此前被占用保护挡住)
+
+连带修复:**position 规则加 avoid 负向词**("期望")——profile 停填后"期望职位"框(expectPosition)与工作经历职位同分 100,DOM 靠前抢走了 position 值(e2e 基础回归实测暴露);matchScore 新增 `avoid` 机制(命中 -60)
+
 ### 修复(国聘真站验证,2026-08-20)
 
 - **弹层形态纠正**:真站点"添加/编辑"不是弹层,是模块内联展开的 `.edit-section.<模块key>-edit-section`;页面上的 `.ant-modal` 只是"确定退出编辑吗"确认框。`detectGpDialog()` 改为优先识别可见内联编辑区(类名映射 work_experience→experience 等),保留弹层候选+结构化兜底

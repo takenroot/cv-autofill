@@ -1,8 +1,7 @@
 # Schema v2 — Phase B (cv-autofill 侧升级)
 
 > 交接文档 (2026-08-19). cv 侧 Phase A 已完成并合入 main。
-> **契约全文以 cv 仓库 `docs/SCHEMA_V2.md` 为准** (v1→v2 字段对照表 + 迁移规则), 本文只列 cv-autofill 要做的动作。
-> 在**新分支 `schema-v2-dict`** 上做, 原数据/原分支不动 (用户明确要求).
+> **状态 (2026-08-20): 本文动作清单已全部完成并合入 main。** 当前引擎已读 `startDate`/`endDate`、`workYears`、`nativePlace`、degreeType/jobStatus 码映射;`schema/fields.json` 已同步;扩展 content.js 已重建。本文作为历史记录保留。
 
 ## v2 变更摘要 (相对 cv-autofill 现有字典)
 

@@ -43,12 +43,12 @@ project/cv-autofill/
 1. `node scripts/build-extension.js`(如 userscript 有改动)
 2. Edge/Chrome 打开 `edge://extensions` 或 `chrome://extensions`,开"开发人员模式",**加载已解压的扩展** → 选 `extension/` 目录
 3. 点工具栏 CV Auto-Fill 图标 → **上传 CV JSON 文件**(自动校验+预览)
-4. 打开 Boss/猎聘/智联任意模块的编辑页(如工作经历→编辑)
+4. 打开 Boss/猎聘/智联/国聘**简历页**任意模块的编辑页(如工作经历→编辑;只在简历页显示按钮,同域名其它页面不出现)
 5. **多段经历先在选段条上拨 ‹ › 选段**(悬浮按钮上方,如"工作 2/3 运维开发工程师 · 某公司";不拨则自动选"页面上还没有的第一段")
-6. 点页面右下角「自动填充简历」→ **只填当前模块**,标黄的是需手动填的
+6. 点页面右下角「手动填充简历」→ **只填当前模块**(全平台只填 教育/工作/项目),标黄的是需手动填的
 7. **扩展不会自动提交表单**,填完人工检查再提交
 
-安全铁律:**已有内容的输入框一律不覆盖**——同值报"已是该值",异值报"已有不同内容,未覆盖";编辑面板身份/内容不符时整段跳过。选段记录存 sessionStorage,刷新不丢。
+安全模型(2026-08-20 决策):**占用保护只在自动填充生效**——自动填充(默认关,popup 开启)遇到已有内容不覆盖、面板归属不符整段跳过;手动点按钮=覆盖重填(报告注明"已覆盖: 旧值"),拨选段箭头换段即可重填。两模式都不会:自动提交、写 antd 只读日期控件、把值填进 checkbox。解析过程日志在控制台(过滤 `[CV Auto-Fill]`)。选段记录存 sessionStorage,刷新不丢。
 
 ## 本地测试
 
@@ -60,7 +60,7 @@ npm test                       # 数据链四个测试(fields/labels/matrix/sugg
 npx serve -l 8765 . &          # 或任意带 Cache-Control: no-store 的服务
 node test/e2e.test.js            # 基础回归
 node test/e2e-boss.test.js       # Boss 夹具(10 场景:占用保护/空面板/多段/快照/手动选段)
-node test/e2e-gp.test.js         # 国聘弹层(11 场景:模块门控/三弹层填充/家庭成员防串/占用/多段/真站回归)
+node test/e2e-gp.test.js         # 国聘弹层(14 场景:模块门控/三弹层填充/家庭成员防串/占用/多段/真站回归/手动覆盖/URL过滤)
 node test/e2e-extension.test.js  # 扩展 content
 node test/e2e-popup.test.js      # popup
 # 真实站点回归(需 test/cookies/ 有效登录态):

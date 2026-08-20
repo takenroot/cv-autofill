@@ -85,6 +85,16 @@
 ### #11 猎聘技能标签代替专业技能
 - 用户判断:非重点 → P3
 
+## 国聘(iguopin)已知坑
+
+- **编辑区是内联展开不是弹层(2026-08-20 真站实测)**:点"添加/编辑"后模块内联展开 `.edit-section.<模块key>-edit-section`(如 `work_experience-edit-section`);页面上的 `.ant-modal` 只是"有内容没有保存,确定退出编辑吗"确认框(按钮文本带空格:"取 消"/"确 定")。`detectGpDialog` 优先识别可见内联编辑区,保留弹层候选 + 结构化兜底(模块标题→含输入框的祖先),不赌单一类名
+- **弹层 id 跨模块撞名**:家庭成员弹层有 `#name/#birthdate/#company_name/#position`,与基本信息/工作经历完全同名;项目弹层 `#introduction` 与工作经历"工作内容"同名。所以 gp 不能用 host 级 PLATFORM_OVERRIDES 钉选择器,必须编辑区门控 + 容器内扫描(`detectGpDialog` + scanRoot)。override 只允许放弹层间唯一的 id(如 `#education` 学历框)
+- **部分 id 带低代码生成后缀**:`-fe-1601-customization`(telephone/email/major 等 14 个),重部署可能变;匹配靠 label/placeholder,不钉全 id
+- **antd Select 占用读不到**:已选值展示在 `.ant-select-selection-item`,input.value 永远读空 → `occupancy()` 对 select 永远判 empty,重开已填弹层会重复触发填充(绑段检查靠 textarea 内容框兜底)。真站复现后再加 occupancy 的 antd 分支
+- **antd 日期框只读,写不进去(2026-08-20 实测)**:`.ant-picker`/`ant-input-affix-wrapper-readonly` 包裹的 readonly 控件,原生写值是假成功(报 filled 保存时丢)。引擎已改为不写字、报"请手动点选"。注意 Boss 日期框也 readonly 但写入有效,不能按 readOnly 一刀切。后续增强方向:驱动日历面板点选(未做)
+- **checkbox 会抢文本字段的匹配(2026-08-20 实测)**:`#block_company`("对这家公司隐藏我的信息")id 含 company 得分压过真 `company_name`。best-score 匹配已跳过 checkbox/radio/file
+- **填充范围(2026-08-19 用户决策)**:只填 教育/工作实习/项目 三个模块;基本信息/求职意向/证书/荣誉奖励(award)/家庭成员/自我评价 一律标黄不填,之后有需要再补
+
 ## 约束与原则(写进后续实现)
 
 1. **不触发反制**:Boss 走真实浏览器扩展路径,不碰自动化实例;任何"自动"仅限用户主动点按钮/面板打开后的当前模块

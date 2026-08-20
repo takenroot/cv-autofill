@@ -4,6 +4,28 @@
 
 ## [Unreleased]
 
+### 修复(国聘真站验证,2026-08-20)
+
+- **弹层形态纠正**:真站点"添加/编辑"不是弹层,是模块内联展开的 `.edit-section.<模块key>-edit-section`;页面上的 `.ant-modal` 只是"确定退出编辑吗"确认框。`detectGpDialog()` 改为优先识别可见内联编辑区(类名映射 work_experience→experience 等),保留弹层候选+结构化兜底
+- **company 静默消失**:工作编辑区 `#block_company`("对这家公司隐藏我的信息"checkbox)id 含 company 得分 130 压过真 `company_name`(100),setValue 打到 checkbox 静默失败。修:best-score 匹配跳过 checkbox/radio/file;setValue 失败一律进 skipped(原静默吞)
+- **antd 日期框假成功**:gp 日期是 `.ant-picker`/`ant-input-affix-wrapper-readonly` 包裹的只读控件,原生写值组件层不认(报 filled 保存时丢)。修:此类控件不写字,报"日期控件为只读选择器,请手动点选"。不能用 readOnly 判断(Boss 日期框也 readonly 但写入有效)
+- **splitPeriod "至今"误杀 start**:"2026-08 - 至今" 不切分,整段含"至今"被 formatCnDate 判 null → start/end 全丢报 "start/end setValue failed"。修:先剥离"至今"再解析;页面无"至今"勾选框时补 skipped 提示(原静默)
+
+### 新增(国聘填充支持)
+
+- **扩展支持国聘(iguopin.com)**:只填 教育/工作实习/项目 三个模块(用户决策,其余标黄不填)。
+  - **模块门控 + 容器收窄**:gp 是单页 SPA,9 模块共享 /resume,无 editType 可门控;且模块间 id 撞名(家庭成员 `#name/#birthdate/#company_name`)。`detectGpDialog()` 识别当前编辑区模块,profile 映射在 gp 整站跳过,`detectFields`/`fillRepeatedSection`/`panelBoundToOther`/`highlightUnknown` 全部加容器参数收窄到编辑区内
+  - 项目弹层三框:介绍←summary、角色←role、职责←highlights("项目职责"别名);"项目成果"框无数据留黄
+  - manifest 加 `*.iguopin.com`;`test/e2e-gp.test.js` 11 场景(合成夹具结构照抄 test/probes/gp.json):三弹层填充/家庭成员防串(#3 回归)/无弹层不填/占用保护/多段匹配/拒绝背景容器/内联编辑区/真站 bug 回归
+  - `test/verify-gp-live.js`:真站 CDP 验证脚本(裸 WebSocket 直连 localhost:9222,绕过 Playwright connectOverCDP 对 Edge 的握手超时);只点添加/编辑,填完一律放弃修改退出,数据不落库
+- **PLATFORM_FIELDS.md 补国聘列**:build-matrix PLATFORMS +gp、新增 award 表格区间(六、荣誉奖励,gp 独有);家庭成员表改 国能/国聘 双平台
+
+### 修复(v2 同步遗留)
+
+- **splitPeriod 破折号日期误切**:v2 resume 用 `2025-08` 格式,旧正则在日期内部的 `-` 上切开 → start/end 全 null 静默丢失;"分隔符后必须跟 4 位年份"才切。影响所有平台的 period 填充
+- **fillRepeatedSection 通用匹配改最高分优先**(原是"DOM 第一个过 30 分"):gp 教育弹层"专业分类"排在"专业名称"前,同分先到先得会填错框;degree 同名冲突(学历框 id=`education` vs 学位细分 id=`degree-fe-*` 被 /degree/i 抢)用 gp override `#education` 消歧
+- major placeholders 加"请选择专业名称"、projectAchievements placeholders 加"项目职责"(label 文本会把 placeholder 关键词也命中,+30 分差能压过同窗近似字段)
+
 ### 变更(schema v2 同步)
 
 - **对接 cv 项目 schema v2**(契约 `cv/docs/SCHEMA_V2.md`,schemaVersion 2026-08-19):

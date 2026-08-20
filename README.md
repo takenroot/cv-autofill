@@ -19,7 +19,7 @@ project/cv-autofill/
 │   ├── probe.js              # 通用平台字段转储(配置驱动)
 │   └── suggest-fields.js     # 转储→词典查表→字段归纳报告
 ├── schema/
-│   ├── cv-superset.schema.json # 五平台字段超集(JSON Schema,含 x-platforms 元数据)
+│   ├── cv-superset.schema.json # 六平台字段超集(JSON Schema,含 x-platforms 元数据)
 │   ├── labels.json             # 别名词典+每平台事实(必填/备注/输入类型)
 │   └── fields.json             # ⚠️ 生成物,勿手改(scripts/build-fields.js);CV 项目的上游字段接口
 ├── platforms.config.json     # 各平台 probe 配置(模块 URL/cookies/夹具)
@@ -60,6 +60,7 @@ npm test                       # 数据链四个测试(fields/labels/matrix/sugg
 npx serve -l 8765 . &          # 或任意带 Cache-Control: no-store 的服务
 node test/e2e.test.js            # 基础回归
 node test/e2e-boss.test.js       # Boss 夹具(10 场景:占用保护/空面板/多段/快照/手动选段)
+node test/e2e-gp.test.js         # 国聘弹层(11 场景:模块门控/三弹层填充/家庭成员防串/占用/多段/真站回归)
 node test/e2e-extension.test.js  # 扩展 content
 node test/e2e-popup.test.js      # popup
 # 真实站点回归(需 test/cookies/ 有效登录态):
@@ -80,7 +81,7 @@ npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待�
 
 ## 目标平台
 
-填充支持(扩展 host 权限): Boss 直聘(主力) / 猎聘 / 智联招聘。
+填充支持(扩展 host 权限): Boss 直聘(主力) / 猎聘 / 智联招聘 / 国聘(iguopin.com,仅 教育/工作实习/项目 三个弹层)。
 字段超集另覆盖: 公考雷达(gongkaoleida.com) / 国家能源集团招聘(zhaopin.chnenergy.com.cn) —— 已采集未接填充。
 
 > 前程无忧（51job.com）已从目标中移除。

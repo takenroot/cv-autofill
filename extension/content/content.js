@@ -7,6 +7,24 @@
   const HIGHLIGHT_CLASS = 'cv-autofill-highlight';
   const FILLED_CLASS = 'cv-autofill-filled';
 
+  // 统一调试日志: 控制台过滤 "[CV Auto-Fill]" 即可看到完整解析过程(2026-08-20 决策#2)
+  const dbg = (...args) => console.log('[CV Auto-Fill]', ...args);
+
+  // 只在在线简历页展示扩展功能,同域名其它页面不注入按钮/不自动填充(2026-08-20 决策#4)
+  // URL 依据: test/probe-archive/ 各站 probe 脚本实测的简历页地址
+  const RESUME_PAGE_RULES = [
+    { host: 'zhipin.com', path: /^\/web\/geek\/resume/ }, // Boss 简历页
+    { host: 'liepin.com', path: /^\/resume/ }, // c.liepin.com/resume(/edit)
+    { host: 'i.zhaopin.com', path: /^\/resume/ }, // 智联简历(i 子域)
+    { host: 'c.iguopin.com', path: /^\/resume/ }, // 国聘简历
+  ];
+  function isResumePage() {
+    // 测试可伪装 host/path(file:// 页面 hostname 为空)
+    const host = window.__cvAutofillHostname || location.hostname;
+    const path = window.__cvAutofillPath || location.pathname;
+    return RESUME_PAGE_RULES.some((r) => host.includes(r.host) && r.path.test(path));
+  }
+
   // ===== 1. CV 数据规范化 =====
 
   // 码→中文 label(与 cv config.js CODE_LABELS 一致;v2 起 degreeType/jobStatus 存码,平台选项是中文)
@@ -240,6 +258,9 @@
       labels: ['职位名称', '职位', '岗位', 'job title', 'position'],
       names: [/^position$/i, /^job[_\-]?title$/i, /position|title/i, /^职位名称|职位|岗位$/],
       placeholders: ['请输入职位名称', '职位'],
+      // "期望职位"框(expectPosition)不是工作经历职位: 三模块收窄后 title 不再先占框,
+      // position 会被它同分抢走(e2e 基础回归实测),含"期望"直接负分
+      avoid: ['期望'],
     },
     {
       key: 'period',
@@ -282,9 +303,7 @@
         position: '#rc_select_2',
         highlights: '#duty', // 职责业绩合并框 ← summary+achievements 合并文本
       },
-      selfAssess: {
-        summary: '#selfAssess',
-      },
+      // selfAssess(summary) override 已随"只填三模块"决策(2026-08-20)删除
     },
     // 智联项目面板: 名称框 placeholder 只有"必填"二字,描述框是鸡汤文案,通用匹配必漏(#8)
     // 锚点也摸不到 → 面板容器级覆盖
@@ -417,6 +436,11 @@
           break;
         }
       }
+    }
+
+    // 负向关键词: 同名字段的"李鬼框"(如"期望职位"之于工作经历职位)
+    if (rule.avoid && rule.avoid.some((kw) => text.includes(kw.toLowerCase()))) {
+      score -= 60;
     }
 
     return score;
@@ -741,6 +765,16 @@
     const p = pickEntry(items, SECTION_META[section].id);
     return p && { ...p, manual: false };
   }
+  // 手动模式(决策#3): 全部已存在时不再跳过——按拨箭头选的段(没拨则第 1 段)覆盖填入,
+  // override 标记让调用处在报告里注明这是覆盖重填
+  function resolveEntryForMode(section, items, isManual) {
+    const p = resolveEntry(section, items);
+    if (p) return p;
+    if (!isManual || !items.length) return null;
+    const sel = getPicks()[section];
+    const idx = Number.isInteger(sel) && sel >= 0 && sel < items.length ? sel : 0;
+    return { item: items[idx], index: idx, manual: true, override: true };
+  }
 
   // 已有内容不覆盖: 空框才填;已是目标值→标绿报"未改动";不同内容→skipped 报原因
   // 返回 'empty' | 'same' | 'diff'
@@ -827,12 +861,23 @@
     return { modal, section };
   }
 
-  async function fillForm(cv) {
+  // mode: 'auto'(watchPanels 自动触发,占用保护全开) / 'manual'(用户点按钮,2026-08-20 决策#3:
+  // 手动模式下占用保护不生效——已有内容直接覆盖重填,解决"填错了换一段重填填不上")
+  async function fillForm(cv, mode = 'auto') {
+    const isManual = mode === 'manual';
+    dbg('fillForm 开始 | host:', window.__cvAutofillHostname || location.hostname, '| url:', location.pathname, '| mode:', mode);
     const isGp = (window.__cvAutofillHostname || location.hostname).includes('iguopin');
     const gpDialog = isGp ? detectGpDialog() : null;
     // 填充扫描收窄到弹层容器,消除跨弹层/背景页 id 歧义
     const scanRoot = gpDialog?.modal || document;
+    // 手动重填: 清掉上轮填充的标绿,允许同模块反复填
+    if (isManual) {
+      const n = scanRoot.querySelectorAll('.' + FILLED_CLASS).length;
+      scanRoot.querySelectorAll('.' + FILLED_CLASS).forEach((el) => el.classList.remove(FILLED_CLASS));
+      if (n) dbg('手动模式: 清除上轮填充标记', n, '处');
+    }
     const fields = detectFields(scanRoot);
+    dbg('detectFields 匹配:', Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, `${f.el.id || f.el.placeholder || f.el.tagName}(${f.score})`])));
     const report = { filled: [], skipped: [], unknown: [] };
 
     // 模块页门控：猎聘 eduExp 页只填 education，workExp 页只填 experience，
@@ -842,48 +887,8 @@
     // 国聘: onlySection 由弹层标题决定,不走 editType/锚点推断
     if (isGp) onlySection = gpDialog.section;
 
-    // 猎聘式独立模块页(editType)没有任何 profile 字段:
-    // profile 映射必须整组跳过,否则姓名会填进项目页 #name、工作年限会填进教育页 #experience(#2/#3)
-    // 国聘同理: 只填三个 section 弹层,profile 整组不填(家庭成员弹层有同名 id,必串)
-    if (!editType && !isGp) {
-      const mappings = {
-        fullName: cv.fullName,
-        firstName: cv.firstName,
-        lastName: cv.lastName,
-        email: cv.email,
-        phone: cv.phone,
-        nativePlace: cv.nativePlace, // 籍贯框填籍贯(v2 修正语义错位);平台"现居地"框 cv 无数据,不再误填
-        gender: cv.gender,
-        birthDate: cv.birthDate,
-        experienceYears: cv.experienceYears,
-        title: cv.title,
-        github: cv.github,
-        summary: cv.summary,
-      };
-
-      for (const [key, value] of Object.entries(mappings)) {
-        const field = fields[key];
-        if (field && value) {
-          const occ = occupancy(field.el, value);
-          if (occ === 'same') {
-            field.el.classList.add(FILLED_CLASS);
-            report.filled.push({ key, value: '已是该值,未改动' });
-          } else if (occ === 'diff') {
-            report.skipped.push({ key, reason: `已有不同内容,未覆盖: ${String(field.el.value).slice(0, 20)}` });
-          } else {
-            const ok = await setValue(field.el, value, key);
-            if (ok) {
-              field.el.classList.add(FILLED_CLASS);
-              report.filled.push({ key, value: String(value).slice(0, 50) });
-            } else {
-              report.skipped.push({ key, reason: 'setValue failed' });
-            }
-          }
-        } else if (value) {
-          report.unknown.push({ key, value: String(value).slice(0, 50) });
-        }
-      }
-    }
+    // (2026-08-20 决策#5) 全平台只填 教育/工作/项目 三模块;基本信息等 profile 字段不再填充,
+    // 原 profile mappings 块已删除(历史见 git)。非目标区域的可见输入框一律标黄留人工。
 
     // 智联等内联面板没有 URL 参数：按可见锚点字段推断当前打开的模块
     // （看到"公司名称"就是工作经历面板，看到"学校名称"就是教育面板；多个锚点说明是整页表单，不门控）
@@ -951,21 +956,25 @@
     // 工作经历：Boss 拆成 工作内容←summary + 业绩←achievements;其他平台合并进一个框
     // #5: 按 公司+职位 在页面文本里识别已存在条目,填"CV 有而页面没有"的第一段
     if ((!onlySection || onlySection === 'experience') && cv.experience.length > 0) {
-      const picked = resolveEntry('experience', cv.experience);
+      const picked = resolveEntryForMode('experience', cv.experience, isManual);
+      dbg('选段 experience:', picked ? `第 ${picked.index + 1} 段(${picked.manual ? '手动' : '自动'}${picked.override ? ',覆盖重填' : ''})` : '全部已存在,跳过');
       if (!picked) {
         report.filled.push({ key: 'experience', value: `CV ${cv.experience.length} 段页面上都已存在,跳过` });
       } else {
       const exp = picked.item;
       const mergedExp = [exp.summary, exp.highlights].filter(Boolean).join('\n');
-      const boundBy = panelBoundToOther([
+      // 整段保护仅自动模式(决策#3): 手动模式用户明确要重填,直接覆盖
+      const boundBy = isManual ? null : panelBoundToOther([
         ['company', exp.company],
         [isSplitContent ? 'workContent' : 'highlights', isSplitContent ? exp.summary : mergedExp],
       ], scanRoot);
       if (boundBy) {
+        dbg('整段保护命中 experience:', boundBy);
         report.skipped.push({ key: 'experience', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
       } else {
         const label = `experience[${picked.index}]`;
-        if (picked.manual) report.filled.push({ key: 'experience', value: `手动选择第 ${picked.index + 1} 段` });
+        if (picked.override) report.filled.push({ key: 'experience', value: `页面已存在同名片段,按第 ${picked.index + 1} 段覆盖填入` });
+        else if (picked.manual) report.filled.push({ key: 'experience', value: `手动选择第 ${picked.index + 1} 段` });
         else if (picked.index > 0) report.filled.push({ key: 'experience', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
         if (isSplitContent) {
           await fillRepeatedSection(
@@ -973,10 +982,11 @@
             { ...exp, workContent: exp.summary, achievements: exp.highlights },
             report,
             label,
-            scanRoot
+            scanRoot,
+            isManual
           );
         } else {
-          await fillRepeatedSection(['company', 'position', 'period', 'highlights'], { ...exp, highlights: mergedExp }, report, label, scanRoot);
+          await fillRepeatedSection(['company', 'position', 'period', 'highlights'], { ...exp, highlights: mergedExp }, report, label, scanRoot, isManual);
         }
       }
       }
@@ -984,21 +994,24 @@
 
     // 教育背景(#5: 按 学校+专业 识别已存在条目)
     if ((!onlySection || onlySection === 'education') && cv.education.length > 0) {
-      const picked = resolveEntry('education', cv.education);
+      const picked = resolveEntryForMode('education', cv.education, isManual);
+      dbg('选段 education:', picked ? `第 ${picked.index + 1} 段(${picked.manual ? '手动' : '自动'}${picked.override ? ',覆盖重填' : ''})` : '全部已存在,跳过');
       if (!picked) {
         report.filled.push({ key: 'education', value: `CV ${cv.education.length} 段页面上都已存在,跳过` });
       } else {
-        const boundBy = panelBoundToOther([
+        const boundBy = isManual ? null : panelBoundToOther([
           ['school', picked.item.school],
           ['major', picked.item.major],
         ], scanRoot);
         if (boundBy) {
+          dbg('整段保护命中 education:', boundBy);
           report.skipped.push({ key: 'education', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
         } else {
           const label = `education[${picked.index}]`;
-          if (picked.manual) report.filled.push({ key: 'education', value: `手动选择第 ${picked.index + 1} 段` });
+          if (picked.override) report.filled.push({ key: 'education', value: `页面已存在同名片段,按第 ${picked.index + 1} 段覆盖填入` });
+          else if (picked.manual) report.filled.push({ key: 'education', value: `手动选择第 ${picked.index + 1} 段` });
           else if (picked.index > 0) report.filled.push({ key: 'education', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
-          await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label, scanRoot);
+          await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label, scanRoot, isManual);
         }
       }
     }
@@ -1006,21 +1019,24 @@
     // 项目经历(#6: 此前整个 section 缺失,Boss 项目页零填充;智联描述+业绩合并一整块)
     // #5: 按项目名识别已存在条目
     if ((!onlySection || onlySection === 'projects') && cv.projects.length > 0) {
-      const picked = resolveEntry('projects', cv.projects);
+      const picked = resolveEntryForMode('projects', cv.projects, isManual);
+      dbg('选段 projects:', picked ? `第 ${picked.index + 1} 段(${picked.manual ? '手动' : '自动'}${picked.override ? ',覆盖重填' : ''})` : '全部已存在,跳过');
       if (!picked) {
         report.filled.push({ key: 'projects', value: `CV ${cv.projects.length} 段页面上都已存在,跳过` });
       } else {
         const proj = picked.item;
         const mergedProj = [proj.summary, proj.highlights].filter(Boolean).join('\n');
-        const boundBy = panelBoundToOther([
+        const boundBy = isManual ? null : panelBoundToOther([
           ['projectName', proj.name],
           ['projectSummary', isSplitContent ? proj.summary : mergedProj],
         ], scanRoot);
         if (boundBy) {
+          dbg('整段保护命中 projects:', boundBy);
           report.skipped.push({ key: 'projects', reason: `面板已有"${boundBy}"的其他内容,未填充(防止串改已存条目)` });
         } else {
           const label = `projects[${picked.index}]`;
-          if (picked.manual) report.filled.push({ key: 'projects', value: `手动选择第 ${picked.index + 1} 段` });
+          if (picked.override) report.filled.push({ key: 'projects', value: `页面已存在同名片段,按第 ${picked.index + 1} 段覆盖填入` });
+          else if (picked.manual) report.filled.push({ key: 'projects', value: `手动选择第 ${picked.index + 1} 段` });
           else if (picked.index > 0) report.filled.push({ key: 'projects', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
           if (isSplitContent) {
             await fillRepeatedSection(
@@ -1035,7 +1051,8 @@
               },
               report,
               label,
-              scanRoot
+              scanRoot,
+              isManual
             );
           } else if (isGp) {
             // 国聘项目弹层三框: 介绍←summary、角色←role、职责←highlights(命中"项目职责"别名);
@@ -1051,7 +1068,8 @@
               },
               report,
               label,
-              scanRoot
+              scanRoot,
+              isManual
             );
           } else {
             await fillRepeatedSection(
@@ -1059,7 +1077,8 @@
               { projectName: proj.name, period: proj.period, projectSummary: mergedProj },
               report,
               label,
-              scanRoot
+              scanRoot,
+              isManual
             );
           }
         }
@@ -1110,7 +1129,7 @@
     return (el.value || '').includes(degree.slice(0, 2));
   }
 
-  async function fillRepeatedSection(keys, data, report, label, root = document) {
+  async function fillRepeatedSection(keys, data, report, label, root = document, isManual = false) {
     const inputs = Array.from(root.querySelectorAll('input, textarea, select')).filter((el) => {
       const type = el.type;
       return type !== 'hidden' && type !== 'submit' && type !== 'button';
@@ -1149,7 +1168,7 @@
               any = true;
               continue;
             }
-            if (occ === 'diff') {
+            if (occ === 'diff' && !isManual) {
               report.skipped.push({ key: `${label}.period.${tag}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
               any = true;
               continue;
@@ -1162,6 +1181,7 @@
               any = true;
               continue;
             }
+            const oldVal = isManual && occ === 'diff' ? String(el.value).slice(0, 20) : '';
             if (await setValue(el, val, key)) {
               if (isDateGarbage(el)) {
                 clearValue(el);
@@ -1169,7 +1189,8 @@
                 any = true; // 已处理,不再报通用失败
               } else {
                 el.classList.add(FILLED_CLASS);
-                report.filled.push({ key: `${label}.period.${tag}`, value: val });
+                // 手动模式覆盖重填时在报告里注明旧值被覆盖(决策#3)
+                report.filled.push({ key: `${label}.period.${tag}`, value: val + (oldVal ? `(已覆盖: ${oldVal})` : '') });
                 any = true;
               }
             }
@@ -1206,15 +1227,17 @@
         const sel = getPlatformOverride('degree');
         const el = sel && document.querySelector(sel);
         if (el && !el.classList.contains(FILLED_CLASS)) {
-          // 已占用(#5): 值含目标学历→未改动;不同学历→不覆盖
+          // 已占用(#5): 值含目标学历→未改动;不同学历→自动模式不覆盖,手动模式重选覆盖(决策#3)
           if (el.value) {
             if (normText(el.value).includes(normText(value))) {
               el.classList.add(FILLED_CLASS);
               report.filled.push({ key: `${label}.degree`, value: '已是该值,未改动' });
-            } else {
-              report.skipped.push({ key: `${label}.degree`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
+              continue;
             }
-            continue;
+            if (!isManual) {
+              report.skipped.push({ key: `${label}.degree`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
+              continue;
+            }
           }
           const ok = await fillBossDegree(el, value, data.degreeType);
           if (ok) {
@@ -1236,14 +1259,16 @@
           if (occ === 'same') {
             el.classList.add(FILLED_CLASS);
             report.filled.push({ key: `${label}.${key}`, value: '已是该值,未改动' });
-          } else if (occ === 'diff') {
+          } else if (occ === 'diff' && !isManual) {
             report.skipped.push({ key: `${label}.${key}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
           } else {
+            const oldVal = occ === 'diff' ? String(el.value).slice(0, 20) : '';
             const ok = await setValue(el, value, key);
             if (ok) {
               el.classList.add(FILLED_CLASS);
-              report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
+              report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) + (oldVal ? `(已覆盖: ${oldVal})` : '') });
             } else {
+              dbg('override setValue 失败:', key, '→', el.id || el.placeholder || el.className);
               report.skipped.push({ key: `${label}.${key}`, reason: 'override setValue failed' });
             }
           }
@@ -1271,26 +1296,32 @@
       let matched = false;
       if (bestEl && bestScore >= 30) {
         matched = true;
+        dbg('字段匹配:', key, '→', bestEl.id || bestEl.placeholder || bestEl.className, `(${bestScore}分)`);
         const el = bestEl;
         const occ = occupancy(el, value);
         if (occ === 'same') {
           el.classList.add(FILLED_CLASS);
           report.filled.push({ key: `${label}.${key}`, value: '已是该值,未改动' });
-        } else if (occ === 'diff') {
+        } else if (occ === 'diff' && !isManual) {
           report.skipped.push({ key: `${label}.${key}`, reason: `已有不同内容,未覆盖: ${String(el.value).slice(0, 20)}` });
         } else {
+          const oldVal = occ === 'diff' ? String(el.value).slice(0, 20) : '';
           const ok = await setValue(el, value, key);
           if (ok) {
             el.classList.add(FILLED_CLASS);
-            report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) });
+            report.filled.push({ key: `${label}.${key}`, value: String(value).slice(0, 50) + (oldVal ? `(已覆盖: ${oldVal})` : '') });
           } else {
             // 填不进必须报出来,不能静默丢(填错不如不填)
+            dbg('setValue 失败:', key, '→', el.id || el.placeholder || el.className, '| readonly:', el.readOnly);
             report.skipped.push({ key: `${label}.${key}`, reason: '控件未接受写入,请手动填写' });
           }
         }
       }
       // 有值但全场没找到输入框:报出来,不静默丢(如 Boss 教育时间段仅年份选择器无文本框)
-      if (!matched) report.skipped.push({ key: `${label}.${key}`, reason: '未找到匹配输入框,请手动填写' });
+      if (!matched) {
+        dbg('未找到匹配输入框:', key, '| 候选规则:', rule.labels || key);
+        report.skipped.push({ key: `${label}.${key}`, reason: '未找到匹配输入框,请手动填写' });
+      }
     }
   }
 
@@ -1326,6 +1357,7 @@
     const observer = new MutationObserver(() => {
       clearTimeout(timer);
       timer = setTimeout(async () => {
+        if (!isResumePage()) return; // 只在简历页自动填充(决策#4)
         snapshotVisibleText(); // 面板未开时持续刷新条目快照(#5 数据源),面板开着时自动跳过
         if (Date.now() - lastAutoFill < 10000) return; // 冷却,防止填充失败时死循环
         if (!(await getAutoFillEnabled())) return;
@@ -1333,8 +1365,8 @@
         lastAutoFill = Date.now();
         const cv = await loadCv();
         if (!cv) return;
-        const report = await fillForm(cv);
-        console.log('[CV Auto-Fill] auto filled:', report.filled.length, 'fields');
+        const report = await fillForm(cv, 'auto');
+        dbg('auto filled:', report.filled.length, 'fields');
         showReportPanel(report);
       }, 800);
     });
@@ -1481,7 +1513,7 @@
         ${manualLabels.size ? `<div class="cvr-sec cvr-warn">🟡 需你手动处理 ${manualLabels.size} 处(页面已标黄)<ul>${manualItems}</ul></div>` : ''}
         ${report.skipped.length ? `<div class="cvr-sec cvr-warn">⚠️ 匹配到但填入失败 ${report.skipped.length} 项<ul>${skippedItems}</ul></div>` : ''}
         ${report.unknown.length ? `<div class="cvr-sec">ℹ️ CV 有数据但本页没有对应框 ${report.unknown.length} 项<ul>${unknownItems}</ul></div>` : ''}
-        <div class="cvr-foot">检查无误后请手动点保存 —— 扩展永远不会自动提交</div>
+        <div class="cvr-foot">检查无误后请手动点保存 —— 扩展永远不会自动提交<br>填错/没填上? 看控制台详细解析日志(过滤 [CV Auto-Fill])</div>
       </div>`;
     panel.querySelector('.cvr-close').addEventListener('click', () => panel.remove());
     document.body.appendChild(panel);
@@ -1491,9 +1523,40 @@
     if (document.getElementById('cv-autofill-btn')) return;
     const btn = document.createElement('button');
     btn.id = 'cv-autofill-btn';
-    btn.textContent = '自动填充简历';
     btn.addEventListener('click', onFillClick);
     document.body.appendChild(btn);
+    refreshButtonLabel();
+  }
+
+  // 按钮文案跟随自动填充开关(决策#1): 关=「手动填充简历」,开=「自动填充·已开启」(仍可点击重填)
+  async function refreshButtonLabel() {
+    const btn = document.getElementById('cv-autofill-btn');
+    if (!btn) return;
+    btn.textContent = (await getAutoFillEnabled()) ? '自动填充·已开启' : '手动填充简历';
+  }
+
+  // 简历页进出切换(决策#4): 在简历页显示按钮,离开即移除;SPA 路由变化时重判
+  function syncPageUI() {
+    if (isResumePage()) {
+      createButton();
+    } else {
+      document.getElementById('cv-autofill-btn')?.remove();
+      document.getElementById('cv-pick-bar')?.remove();
+    }
+  }
+
+  // SPA 不刷新页面,hook 路由变化重新判断页面归属
+  function watchRouteChanges() {
+    const onRoute = () => setTimeout(syncPageUI, 300);
+    for (const m of ['pushState', 'replaceState']) {
+      const orig = history[m];
+      history[m] = function (...args) {
+        const r = orig.apply(this, args);
+        onRoute();
+        return r;
+      };
+    }
+    window.addEventListener('popstate', onRoute);
   }
 
   // 多段经历选择条: 每段超过 1 条的 section 一行,箭头切换"要填哪段"。
@@ -1562,17 +1625,25 @@
       return;
     }
 
-    const report = await fillForm(cv);
+    const report = await fillForm(cv, 'manual');
     showReportPanel(report);
   }
 
   function init() {
     injectStyles();
-    createButton();
-    watchPanels();
+    syncPageUI(); // 只在简历页创建按钮(决策#4)
+    watchRouteChanges();
+    watchPanels(); // 内部自行判断 isResumePage
+    // 扩展环境: popup 里切换自动填充开关后即时刷新按钮文案(决策#1)
+    if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area === 'local' && changes.cv_autofill_auto) refreshButtonLabel();
+      });
+    }
     setTimeout(snapshotVisibleText, 2000); // SPA 首屏渲染完成后抓一次条目快照
     // 快照之后建选段条(多段经历才显示);此时快照就绪,"自动"标签显示的是真实将填段
     setTimeout(async () => {
+      if (!isResumePage()) return;
       const cv = await loadCv();
       if (cv) renderPickBar(cv);
     }, 2500);
@@ -1598,6 +1669,7 @@
     getPicks,
     setPick,
     renderPickBar,
+    isResumePage,
     FIELD_RULES,
   };
 })();

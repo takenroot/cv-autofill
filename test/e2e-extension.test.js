@@ -30,6 +30,7 @@ async function run() {
       },
     };
     window.__cvAutofillHostname = 'www.zhipin.com';
+    window.__cvAutofillPath = '/web/geek/resume'; // file:// 页面 pathname 不是简历页,伪装绕过 URL 过滤(决策#4)
   }, RESUME);
 
   await page.addScriptTag({ content: CONTENT_JS });
@@ -79,6 +80,7 @@ async function run() {
       },
     };
     window.__cvAutofillHostname = 'www.zhipin.com';
+    window.__cvAutofillPath = '/web/geek/resume'; // file:// 页面 pathname 不是简历页,伪装绕过 URL 过滤(决策#4)
     // 夹具自带用户已保存的数据,先清空才能模拟"空表单等填充"(否则门控正确跳过,测试空转)
     document.querySelectorAll('input, textarea').forEach((el) => {
       if (el.type !== 'hidden' && el.type !== 'checkbox') el.value = '';

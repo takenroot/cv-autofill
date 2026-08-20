@@ -74,18 +74,19 @@ async function run() {
   await browser.close();
 
   const expected = {
-    name: cv.profile.name,
-    email: cv.profile.email,
-    phone: cv.profile.phone,
-    genderMale: cv.profile.gender === '男',
-    genderFemale: cv.profile.gender === '女',
-    birthday: cv.profile.birthDate,
-    city: cv.profile.nativePlace, // 籍贯(v2 名实合一)
-    currentCity: '', // 现居城市: cv 不存该字段,v2 起停填(此前误填籍贯)
-    workYears: '5',
-    expectPosition: cv.profile.title,
-    githubUrl: cv.profile.github,
-    selfIntro: cv.sections.find((s) => s.type === 'summary')?.items.join('\n'),
+    // 2026-08-20 决策#5: 全平台只填 教育/工作/项目 三模块;以下 profile/求职意向字段全部停填
+    name: '',
+    email: '',
+    phone: '',
+    genderMale: false,
+    genderFemale: false,
+    birthday: '',
+    city: '',
+    currentCity: '',
+    workYears: '',
+    expectPosition: '',
+    githubUrl: '',
+    selfIntro: '',
     company: cv.sections.find((s) => s.type === 'experience')?.items[0]?.company,
     position: cv.sections.find((s) => s.type === 'experience')?.items[0]?.position,
     // v2: startDate/endDate → 引擎合成 "YYYY-MM - YYYY-MM|至今"

@@ -89,10 +89,10 @@ const FAMILY_FIELDS = [
   { tag: 'input', id: 'position', label: '职务', ph: '请填写职务' },
 ];
 
-async function fillOn(page, html, { prefill = {} } = {}) {
+async function fillOn(page, html, { prefill = {}, mode = 'auto' } = {}) {
   await page.setContent(html);
   return page.evaluate(
-    ({ scriptSource, resume, prefill }) => {
+    ({ scriptSource, resume, prefill, mode }) => {
       window.GM_getValue = () => '';
       window.GM_setValue = () => {};
       window.GM_registerMenuCommand = () => {};
@@ -103,7 +103,7 @@ async function fillOn(page, html, { prefill = {} } = {}) {
         if (el) el.value = v;
       }
       const cv = window.__cvAutofill.normalizeCv(resume);
-      return window.__cvAutofill.fillForm(cv).then((report) => {
+      return window.__cvAutofill.fillForm(cv, mode).then((report) => {
         const val = (id) => document.getElementById(id)?.value ?? null;
         const byPh = (ph) => Array.from(document.querySelectorAll(`[placeholder="${ph}"]`)).map((e) => e.value);
         return {
@@ -131,7 +131,7 @@ async function fillOn(page, html, { prefill = {} } = {}) {
         };
       });
     },
-    { scriptSource: USERSCRIPT, resume: RESUME, prefill }
+    { scriptSource: USERSCRIPT, resume: RESUME, prefill, mode }
   );
 }
 
@@ -264,6 +264,49 @@ async function run() {
     ['period.start.skipped', r.report.skipped.some((f) => f.key.endsWith('period.start') && f.reason.includes('只读选择器'))],
     ['period.end.skipped', r.report.skipped.some((f) => f.key.endsWith('period.end') && f.reason.includes('只读选择器'))],
   ], r);
+
+  // --- K: 手动模式(2026-08-20 决策#3): 占用保护只在自动模式生效,手动=覆盖重填 ---
+  // 自动对照: 面板已有别条目内容 → 整段保护跳过
+  r = await fillOn(page, buildPage('添加工作/实习经历', EXP_FIELDS), { prefill: { company_name: '别的公司', job_name: '别的职位' } });
+  check('手动覆盖.auto对照(整段保护)', [
+    ['auto.boundSkipped', r.report.skipped.some((f) => f.key === 'experience' && f.reason.includes('面板已有'))],
+    ['auto.untouched', r.values.company === '别的公司'],
+  ], r);
+  // 手动: 同页面重填 → 覆盖旧值,报告注明"已覆盖"
+  r = await fillOn(page, buildPage('添加工作/实习经历', EXP_FIELDS), { prefill: { company_name: '别的公司', job_name: '别的职位' }, mode: 'manual' });
+  check('手动覆盖.重填', [
+    ['manual.overwrote', r.values.company === EXP.company],
+    ['manual.position', r.values.position === EXP.position],
+    ['manual.reportCover', r.report.filled.some((f) => String(f.value).includes('已覆盖'))],
+  ], r);
+
+  // --- L: URL 过滤(决策#4): 只在简历页认页面(上一场景的页面里 __cvAutofill 还在,直接用) ---
+  const urlChecks = await page.evaluate(() => {
+    const api = window.__cvAutofill;
+    const t = (host, path) => {
+      window.__cvAutofillHostname = host;
+      window.__cvAutofillPath = path;
+      return api.isResumePage();
+    };
+    return {
+      bossResume: t('www.zhipin.com', '/web/geek/resume'),
+      bossHome: t('www.zhipin.com', '/'),
+      liepinResume: t('c.liepin.com', '/resume/edit'),
+      zhaopinResume: t('i.zhaopin.com', '/resume/'),
+      zhaopinWww: t('www.zhaopin.com', '/resume/'), // www 子域不是简历域
+      gpResume: t('c.iguopin.com', '/resume'),
+      gpOther: t('c.iguopin.com', '/jobs'),
+    };
+  });
+  check('URL过滤.只认简历页', [
+    ['boss.resume', urlChecks.bossResume === true],
+    ['boss.home', urlChecks.bossHome === false],
+    ['liepin.resume', urlChecks.liepinResume === true],
+    ['zhaopin.i', urlChecks.zhaopinResume === true],
+    ['zhaopin.www', urlChecks.zhaopinWww === false],
+    ['gp.resume', urlChecks.gpResume === true],
+    ['gp.other', urlChecks.gpOther === false],
+  ], { report: { filled: [], skipped: [] } });
 
   await browser.close();
   if (!ok) process.exit(1);

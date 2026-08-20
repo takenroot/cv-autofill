@@ -44,7 +44,7 @@ const extensionUI = `  async function loadCv() {
       return;
     }
 
-    const report = await fillForm(cv);
+    const report = await fillForm(cv, 'manual');
     showReportPanel(report);
   }
 

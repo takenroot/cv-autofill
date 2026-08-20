@@ -201,7 +201,7 @@ async function run() {
       eval(${JSON.stringify(USERSCRIPT)});
       const api = window.__cvAutofill;
       const cv = api.normalizeCv(${JSON.stringify(RESUME)});
-      const report = await api.fillForm(cv);
+      const report = await api.fillForm(cv, 'manual'); // 模拟用户点按钮的真实路径(决策#3 手动模式)
       const inputs = Array.from(document.querySelectorAll('input, textarea'))
         .filter((el) => {
           const r = el.getBoundingClientRect();

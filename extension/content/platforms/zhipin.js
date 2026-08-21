@@ -75,7 +75,14 @@ export function getNotes() {
 
 // 第二阶段预留接口（草案见 docs/PLATFORM_RULES.md），第三阶段消费
 export function getPlatformInfo() {
-  return { name: 'Boss直聘', host: /zhipin\.com/, supportAutoFill: true, defaultModules: ['education', 'experience', 'projects'] };
+  return {
+    name: 'Boss直聘',
+    host: /zhipin\.com/,
+    supportAutoFill: true,
+    defaultModules: ['education', 'experience', 'projects'],
+    // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集(替代旧 RESUME_PAGE_RULES)
+    resumePath: /^\/web\/geek\/resume/,
+  };
 }
 export function getModuleRules() {
   return {

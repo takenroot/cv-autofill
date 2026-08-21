@@ -44,7 +44,14 @@ export function getNotes() {
 
 // 第二阶段预留接口(草案见 docs/PLATFORM_RULES.md),第三阶段消费
 export function getPlatformInfo() {
-  return { name: '猎聘', host: /liepin\.com/, supportAutoFill: true, defaultModules: ['education', 'experience'] };
+  return {
+    name: '猎聘',
+    host: /c\.liepin\.com/, // 第三阶段 Phase 4: 精确匹配 c.liepin.com(与原 RESUME_PAGE_RULES['c.liepin.com'] 一致)
+    supportAutoFill: true,
+    defaultModules: ['education', 'experience'],
+    // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集
+    resumePath: /^\/resume/,
+  };
 }
 export function getModuleRules() {
   return {

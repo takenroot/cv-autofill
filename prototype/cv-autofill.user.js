@@ -21,18 +21,31 @@
   const dbg = (...args) => console.log('[CV Auto-Fill]', ...args);
 
   // 只在在线简历页展示扩展功能,同域名其它页面不注入按钮/不自动填充(2026-08-20 决策#4)
-  // URL 依据: test/probe-archive/ 各站 probe 脚本实测的简历页地址
-  const RESUME_PAGE_RULES = [
-    { host: 'zhipin.com', path: /^\/web\/geek\/resume/ }, // Boss 简历页
-    { host: 'liepin.com', path: /^\/resume/ }, // c.liepin.com/resume(/edit)
-    { host: 'i.zhaopin.com', path: /^\/resume/ }, // 智联简历(i 子域)
-    { host: 'c.iguopin.com', path: /^\/resume/ }, // 国聘简历
-  ];
+  // 第三阶段 Phase 4: 旧 RESUME_PAGE_RULES 数组从 user.js 删除;改为遍历非 generic 适配器收集
+  // getPlatformInfo().resumePath。第一次调用时构建 + 缓存,后续路由切换命中缓存。
+  // URL 依据: test/probe-archive/ 各站 probe 脚本实测的简历页地址,见各平台 getPlatformInfo()。
+  let resumePageRulesCache = null;
+  function collectResumePageRules() {
+    if (resumePageRulesCache !== null) return resumePageRulesCache;
+    const rules = [];
+    // candidates 在 PlatformRegistry 里(第一阶段基础设施),由 build-extension.js 注入;
+    // generic.js 不声明 resumePath → 自然不出现在规则列表(决策 L)。
+    for (const a of PlatformRegistry.candidates) {
+      if (a && a.isGeneric) continue; // 跳过 generic 兜底
+      const info = (typeof a.getPlatformInfo === 'function') ? a.getPlatformInfo() : null;
+      if (info && info.resumePath instanceof RegExp && info.host instanceof RegExp) {
+        // host 用 info.host 正则直接匹配 — 保留精确性(如 /i\.zhaopin\.com/ 排除 www.zhaopin.com)
+        rules.push({ host: info.host, path: info.resumePath });
+      }
+    }
+    resumePageRulesCache = rules;
+    return rules;
+  }
   function isResumePage() {
     // 测试可伪装 host/path(file:// 页面 hostname 为空)
     const host = window.__cvAutofillHostname || location.hostname;
     const path = window.__cvAutofillPath || location.pathname;
-    return RESUME_PAGE_RULES.some((r) => host.includes(r.host) && r.path.test(path));
+    return collectResumePageRules().some((r) => r.host.test(host) && r.path.test(path));
   }
 
   // ===== 1. CV 数据规范化 =====
@@ -1661,7 +1674,11 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
-    init();
+    // 第三阶段 Phase 4 修复: init() 内部 syncPageUI/watchPanels 依赖
+    // PlatformRegistry.candidates(由 build-extension.js 末尾的适配器 IIFE 块注册)。
+    // user.js IIFE 末尾同步调 init 时,适配器 IIFE 块还未执行 — 推迟到 setTimeout(0)
+    // 让适配器 IIFE 先跑完再启动 init。
+    setTimeout(init, 0);
   }
 
   // 暴露核心 API，便于测试和扩展迁移

@@ -31,7 +31,14 @@ export function getNotes() {
 
 // 第二阶段预留接口(草案见 docs/PLATFORM_RULES.md),第三阶段消费
 export function getPlatformInfo() {
-  return { name: '智联招聘', host: /zhaopin\.com/, supportAutoFill: true, defaultModules: ['experience', 'projects'] };
+  return {
+    name: '智联招聘',
+    host: /i\.zhaopin\.com/, // 第三阶段 Phase 4: 精确匹配 i.zhaopin.com 排除 www 子域(与原 RESUME_PAGE_RULES['i.zhaopin.com'] 一致)
+    supportAutoFill: true,
+    defaultModules: ['experience', 'projects'],
+    // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集
+    resumePath: /^\/resume/,
+  };
 }
 export function getModuleRules() {
   return {

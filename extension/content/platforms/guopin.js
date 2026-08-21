@@ -36,7 +36,14 @@ export function getNotes() {
 
 // 第二阶段预留接口(草案见 docs/PLATFORM_RULES.md),第三阶段消费
 export function getPlatformInfo() {
-  return { name: '国聘', host: /iguopin\.com/, supportAutoFill: true, defaultModules: ['education', 'experience', 'projects'] };
+  return {
+    name: '国聘',
+    host: /c\.iguopin\.com/, // 第三阶段 Phase 4: 精确匹配 c.iguopin.com(与原 RESUME_PAGE_RULES['c.iguopin.com'] 一致)
+    supportAutoFill: true,
+    defaultModules: ['education', 'experience', 'projects'],
+    // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集
+    resumePath: /^\/resume/,
+  };
 }
 export function getModuleRules() {
   return {

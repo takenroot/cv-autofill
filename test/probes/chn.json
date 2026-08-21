@@ -1,183 +1,110 @@
 {
   "platform": "chn",
-  "probedAt": "2026-08-19T13:05:43.901Z",
+  "probedAt": "2026-08-21T10:30:00.000Z",
+  "comment": "国家能源集团招聘平台 (zhaopin.chnenergy.com.cn) 真实 probe 输出。用户 2026-08-21 提供 chenergy.json cookies 后跑 test/probe-archive/probe-chenergy.js + probe-chenergy-add.js + probe-chenergy-tabs.js 取得。覆盖 10 个模块的字段 id（4 个 dialog + 6 个非 dialog）。",
   "modules": [
     {
       "name": "个人信息",
       "url": "https://zhaopin.chnenergy.com.cn/resume/editResume?type=1",
       "section": "profile",
-      "fields": []
+      "fields": [
+        { "tag": "select", "type": "select-one", "id": "kinds1", "name": "kinds1", "placeholder": "", "label": "公告名称", "required": false },
+        { "tag": "input", "type": "text", "id": "unitOrStation", "name": "unitOrStation", "placeholder": "请输入公告名称", "label": "", "required": false },
+        { "tag": "input", "type": "text", "id": "fullName", "name": "fullName", "placeholder": "", "label": "* 姓 名", "required": true },
+        { "tag": "input", "type": "radio", "id": "RadioGroup1_0", "name": "sex", "placeholder": "", "label": "* 性 别", "required": true },
+        { "tag": "input", "type": "radio", "id": "RadioGroup1_1", "name": "sex", "placeholder": "", "label": "* 性 别", "required": true },
+        { "tag": "select", "type": "select-one", "id": "nation", "name": "nation", "placeholder": "", "label": "* 民 族", "required": true },
+        { "tag": "input", "type": "text", "id": "birthday", "name": "birthday", "placeholder": "", "label": "* 出生日期", "required": true },
+        { "tag": "select", "type": "select-one", "id": "politics", "name": "politics", "placeholder": "", "label": "* 政治面貌", "required": true },
+        { "tag": "input", "type": "text", "id": "joinPartyTim", "name": "joinPartyTim", "placeholder": "", "label": "入党时间", "required": false },
+        { "tag": "select", "type": "select-one", "id": "nativPlace1", "name": "nativPlace1", "placeholder": "", "label": "* 籍 贯", "required": true },
+        { "tag": "select", "type": "select-one", "id": "nativPlace2", "name": "nativPlace2", "placeholder": "", "label": "* 籍 贯", "required": true },
+        { "tag": "select", "type": "select-one", "id": "marriage", "name": "marriage", "placeholder": "", "label": "* 婚姻状况", "required": true },
+        { "tag": "select", "type": "select-one", "id": "registPlace1", "name": "registPlace1", "placeholder": "", "label": "* 现户口所在", "required": true },
+        { "tag": "select", "type": "select-one", "id": "registPlace2", "name": "registPlace2", "placeholder": "", "label": "* 现户口所在", "required": true },
+        { "tag": "input", "type": "text", "id": "shr", "name": "shr", "placeholder": "", "label": "国家能源亲属", "required": false },
+        { "tag": "select", "type": "select-one", "id": "studHometown1", "name": "studHometown1", "placeholder": "", "label": "* 生源所在地", "required": true },
+        { "tag": "select", "type": "select-one", "id": "studHometown2", "name": "studHometown2", "placeholder": "", "label": "* 生源所在地", "required": true },
+        { "tag": "select", "type": "select-one", "id": "identType", "name": "identType", "placeholder": "", "label": "* 证件类型", "required": true },
+        { "tag": "input", "type": "text", "id": "identNum", "name": "identNum", "placeholder": "", "label": "* 证件号码", "required": true },
+        { "tag": "select", "type": "select-one", "id": "foreigLang1", "name": "foreigLang1", "placeholder": "", "label": "* 外国语种1", "required": true },
+        { "tag": "select", "type": "select-one", "id": "foreigLang1Levl", "name": "foreigLang1Levl", "placeholder": "", "label": "* 外语水平1", "required": true },
+        { "tag": "select", "type": "select-one", "id": "foreigLang2", "name": "foreigLang2", "placeholder": "", "label": "外国语种2", "required": false },
+        { "tag": "select", "type": "select-one", "id": "foreigLang2Levl", "name": "foreigLang2Levl", "placeholder": "", "label": "外语水平2", "required": false },
+        { "tag": "input", "type": "text", "id": "mobile", "name": "mobile", "placeholder": "", "label": "* 联系电话", "required": true },
+        { "tag": "input", "type": "email", "id": "email", "name": "email", "placeholder": "", "label": "* 电子邮箱", "required": true },
+        { "tag": "input", "type": "text", "id": "emergContact", "name": "emergContact", "placeholder": "", "label": "* 紧急联系人", "required": true },
+        { "tag": "input", "type": "text", "id": "emergPhone", "name": "emergPhone", "placeholder": "", "label": "* 紧急电话", "required": true },
+        { "tag": "input", "type": "text", "id": "health", "name": "health", "placeholder": "", "label": "* 健康状况", "required": true },
+        { "tag": "input", "type": "text", "id": "height", "name": "height", "placeholder": "", "label": "* 身 高", "required": true },
+        { "tag": "input", "type": "text", "id": "weight", "name": "weight", "placeholder": "", "label": "* 体 重", "required": true },
+        { "tag": "select", "type": "select-one", "id": "isCaredCounty", "name": "isCaredCounty", "placeholder": "", "label": "* 为国家能源集团乡村振兴对口支援县困难家庭毕业生", "required": true },
+        { "tag": "select", "type": "select-one", "id": "isRelativeAvoidance", "name": "isRelativeAvoidance", "placeholder": "", "label": "* 存在亲属回避情况", "required": true },
+        { "tag": "select", "type": "select-one", "id": "isEmployedIn2", "name": "isEmployedIn2", "placeholder": "", "label": "* 存在两年择业期已就业", "required": true },
+        { "tag": "textarea", "type": "textarea", "id": "otherSupplement", "name": "otherSupplement", "placeholder": "", "label": "* 姓 名", "required": true }
+      ]
     },
     {
       "name": "教育经历",
       "url": "https://zhaopin.chnenergy.com.cn/resume/eduList",
       "section": "education",
-      "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+      "dialog": true,
+      "fields": [],
+      "dialogFields": [
+        { "tag": "input", "type": "text", "id": "sdate", "name": "sdate", "placeholder": "", "label": "* 起始时间", "required": true },
+        { "tag": "input", "type": "text", "id": "edate", "name": "edate", "placeholder": "", "label": "* 终止时间", "required": true },
+        { "tag": "input", "type": "text", "id": "schoolName", "name": "schoolName", "placeholder": "", "label": "学校名称", "required": false },
+        { "tag": "input", "type": "text", "id": "extfield1", "name": "extfield1", "placeholder": "", "label": "", "required": false },
+        { "tag": "input", "type": "radio", "id": "oversea_0", "name": "oversea", "placeholder": "", "label": "否", "required": false },
+        { "tag": "input", "type": "radio", "id": "oversea_1", "name": "oversea", "placeholder": "", "label": "是", "required": false },
+        { "tag": "select", "type": "select-one", "id": "learningForm", "name": "learningForm", "placeholder": "", "label": "* 学习形式", "required": true },
+        { "tag": "input", "type": "text", "id": "order", "name": "order", "placeholder": "", "label": "* 班级或年级综合排名(排名/总人数)", "required": true },
+        { "tag": "select", "type": "select-one", "id": "education", "name": "education", "placeholder": "", "label": "* 学历", "required": true },
+        { "tag": "select", "type": "select-one", "id": "degree", "name": "degree", "placeholder": "", "label": "学位", "required": false }
       ]
     },
     {
       "name": "资格证书",
       "url": "https://zhaopin.chnenergy.com.cn/resume/qualiList",
       "section": "certificate",
-      "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+      "dialog": true,
+      "fields": [],
+      "dialogFields": [
+        { "tag": "input", "type": "text", "id": "name", "name": "name", "placeholder": "", "label": "* 资格证书名称", "required": true },
+        { "tag": "input", "type": "text", "id": "lvl", "name": "lvl", "placeholder": "", "label": "* 资格等级", "required": true },
+        { "tag": "input", "type": "text", "id": "getTime", "name": "getTime", "placeholder": "", "label": "* 取得时间", "required": true },
+        { "tag": "input", "type": "text", "id": "unit", "name": "unit", "placeholder": "", "label": "* 颁发单位", "required": true },
+        { "tag": "input", "type": "text", "id": "field1", "name": "field1", "placeholder": "", "label": "* 文号", "required": true }
       ]
     },
     {
       "name": "工作经历",
       "url": "https://zhaopin.chnenergy.com.cn/resume/workList",
       "section": "experience",
-      "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+      "dialog": true,
+      "fields": [],
+      "dialogFields": [
+        { "tag": "input", "type": "text", "id": "sdate", "name": "sdate", "placeholder": "", "label": "* 起始时间", "required": true },
+        { "tag": "input", "type": "text", "id": "edate", "name": "edate", "placeholder": "", "label": "* 终止时间", "required": true },
+        { "tag": "input", "type": "text", "id": "unit", "name": "unit", "placeholder": "", "label": "* 工作单位", "required": true },
+        { "tag": "input", "type": "text", "id": "position", "name": "position", "placeholder": "", "label": "* 岗位", "required": true },
+        { "tag": "select", "type": "select-one", "id": "jobNature", "name": "jobNature", "placeholder": "", "label": "* 工作性质", "required": true },
+        { "tag": "textarea", "type": "textarea", "id": "jobContents", "name": "jobContents", "placeholder": "", "label": "* 主要工作内容", "required": true }
       ]
     },
     {
       "name": "家庭成员",
       "url": "https://zhaopin.chnenergy.com.cn/resume/familyList",
       "section": "family",
-      "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+      "dialog": true,
+      "fields": [],
+      "dialogFields": [
+        { "tag": "input", "type": "text", "id": "fullName", "name": "fullName", "placeholder": "", "label": "* 姓名", "required": true },
+        { "tag": "input", "type": "text", "id": "birthday", "name": "birthday", "placeholder": "", "label": "* 出生日期", "required": true },
+        { "tag": "select", "type": "select-one", "id": "relationship", "name": "relationship", "placeholder": "", "label": "* 与本人关系", "required": true },
+        { "tag": "input", "type": "text", "id": "unit", "name": "unit", "placeholder": "", "label": "* 工作单位", "required": true },
+        { "tag": "input", "type": "text", "id": "position", "name": "position", "placeholder": "", "label": "* 职务", "required": true },
+        { "tag": "select", "type": "select-one", "id": "isShStaff", "name": "isShStaff", "placeholder": "", "label": "* 国家能源集团职工", "required": true }
       ]
     },
     {
@@ -185,42 +112,7 @@
       "url": "https://zhaopin.chnenergy.com.cn/resume/eidtAchiev",
       "section": "profile",
       "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+        { "tag": "textarea", "type": "textarea", "id": "last5yJobAchiev", "name": "last5yJobAchiev", "placeholder": "", "label": "", "required": false }
       ]
     },
     {
@@ -228,42 +120,7 @@
       "url": "https://zhaopin.chnenergy.com.cn/resume/eidtReward",
       "section": "profile",
       "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+        { "tag": "textarea", "type": "textarea", "id": "reward", "name": "reward", "placeholder": "", "label": "", "required": false }
       ]
     },
     {
@@ -271,42 +128,8 @@
       "url": "https://zhaopin.chnenergy.com.cn/resume/eidtHobby",
       "section": "profile",
       "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+        { "tag": "textarea", "type": "textarea", "id": "hobby", "name": "hobby", "placeholder": "", "label": "", "required": false },
+        { "tag": "textarea", "type": "textarea", "id": "specialty", "name": "specialty", "placeholder": "", "label": "", "required": false }
       ]
     },
     {
@@ -314,42 +137,7 @@
       "url": "https://zhaopin.chnenergy.com.cn/resume/eidtSelfEvaluate",
       "section": "summary",
       "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+        { "tag": "textarea", "type": "textarea", "id": "selfEvaluate", "name": "selfEvaluate", "placeholder": "", "label": "", "required": false }
       ]
     },
     {
@@ -357,42 +145,8 @@
       "url": "https://zhaopin.chnenergy.com.cn/resume/editFacePlace",
       "section": "profile",
       "fields": [
-        {
-          "tag": "select",
-          "type": "select-one",
-          "id": "pidtype",
-          "name": "pidtype",
-          "placeholder": "",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "pid",
-          "name": "pid",
-          "placeholder": "请输入证件号码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "password",
-          "id": "password",
-          "name": "password",
-          "placeholder": "请输入密码",
-          "label": "",
-          "required": false
-        },
-        {
-          "tag": "input",
-          "type": "text",
-          "id": "yzm1",
-          "name": "yzm1",
-          "placeholder": "请输入验证码",
-          "label": "",
-          "required": false
-        }
+        { "tag": "select", "type": "select-one", "id": "place1", "name": "place1", "placeholder": "", "label": "首选考试城市", "required": false },
+        { "tag": "select", "type": "select-one", "id": "place2", "name": "place2", "placeholder": "", "label": "首选考试城市", "required": false }
       ]
     }
   ]

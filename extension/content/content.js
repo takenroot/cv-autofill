@@ -1676,9 +1676,9 @@
 (function () {
   var __adapter = (function () {
 // 国家能源集团招聘 (zhaopin.chnenergy.com.cn) 平台适配器
-// 第四阶段骨架版 (2026-08-21): 仅实现 7 方法接口 + getNotes,getOverrides() 返回空对象。
-// 真实 selector 待用户提供 cookies 后跑 test/probe-archive/probe-chenergy.js
-// (及 add/tabs) 补充 probe 数据再写入。
+// 第四阶段 (2026-08-21):
+//   - 骨架版 commit 42de329: 7 方法接口 + getOverrides() 空对象
+//   - 写真实 selector commit (本文件): probe-chenergy*.js 输出写真实 selector
 //
 // 已知架构 (来自 platforms.config.json + README + probe-chenergy.js 注释):
 //   - 10 个模块,分散在 /resume/* URL 下:
@@ -1700,20 +1700,48 @@ function detect() {
   return getPlatformInfo().host.test(host);
 }
 function getOverrides() {
-  // TODO: 等真实 probe 数据填入 selector。
-  // 当前 test/probes/chn.json 是未登录 probe 输出,fields 都是登录表单字段
-  // (pidtype/pid/password/yzm1),不能作为简历表单 selector。
-  // 待用户提供 cookies 跑 test/probe-archive/probe-chenergy*.js 后,
-  // 把真实 id/name/placeholder 映射写到这里,平台 rules 见 docs/PLATFORM_RULES.md。
-  return {};
+  // 写真实 selector (来自 probe-chenergy-add.js + probe-chenergy-tabs.js):
+  //   教育经历(dialog): sdate / edate / schoolName / extfield1(major) / education(degree) / degree(degreeType)
+  //   资格证书(dialog): name / lvl / getTime / unit / field1(certNo)
+  //   工作经历(dialog): sdate / edate / unit / position / jobContents(summary+achievements)
+  //   家庭成员(dialog): fullName / birthday / relationship / unit / position
+  //   自我评价(非dialog): selfEvaluate
+  //
+  // 关键 id 映射:
+  //   - period: splitPeriod 拆出 sdate / edate(fillRepeatedSection 自动)
+  //   - CV.education.major → extfield1 (probe 字段 label 未明,推测是"专业",真站手测时验证)
+  //   - CV.experience.summary + achievements → jobContents (合并 textarea)
+  //   - CV.certificate.certNo → field1 (probe 显示"文号",真站验证)
+  return {
+    // 教育经历 dialog
+    school: { selector: '#schoolName' },
+    major: { selector: '#extfield1' }, // 推测 extfield1 = 专业,真站手测时验证 label
+    degree: { selector: '#education' }, // select:学历
+    degreeType: { selector: '#degree' }, // select:学位
+    sdate: { selector: '#sdate' }, // period.start;fillRepeatedSection 自动拆 splitPeriod
+    edate: { selector: '#edate' }, // period.end
+    // 工作经历 dialog
+    company: { selector: '#unit' },
+    position: { selector: '#position' },
+    jobContents: { selector: '#jobContents' }, // 合并 summary + achievements;fillRepeatedSection 用 mergedExp 逻辑
+    // 家庭成员 dialog
+    fullName: { selector: '#fullName' }, // family 的 name(注:与 profile 撞名但不在同页面)
+    birthday: { selector: '#birthday' }, // family 的 birthday
+    relationship: { selector: '#relationship' },
+    // 资格证书 dialog
+    certificateName: { selector: '#name' },
+    certificateLevel: { selector: '#lvl' },
+    getTime: { selector: '#getTime' }, // 资格取得时间
+    certificateIssuer: { selector: '#unit' }, // 颁发单位
+    certificateNumber: { selector: '#field1' }, // 文号(certNo),真站验证
+    // 自我评价(非 dialog,直接挂在页面)
+    selfEvaluate: { selector: '#selfEvaluate' }, // 写入 CV.summary
+  };
 }
 function getNotes() {
   return [
     '国家能源集团招聘 (https://zhaopin.chnenergy.com.cn) — 央企校招/社招平台',
-    '第四阶段骨架版 (2026-08-21): 仅实现 7 方法接口,getOverrides() 返回空对象',
-    'TODO: 真实 selector 待用户提供 cookies (test/cookies/chenergy.json) 后',
-    '     跑 test/probe-archive/probe-chenergy.js + probe-chenergy-add.js + probe-chenergy-tabs.js',
-    '     补充 test/probes/chn.json (当前未登录 probe 输出登录表单字段)',
+    '第四阶段写真实 selector (2026-08-21): getOverrides() 写真实字段 id,5 模块填充',
     '',
     '已知架构 (来自 platforms.config.json):',
     '  - 10 个模块,分散在 /resume/* URL 下',
@@ -1725,19 +1753,35 @@ function getNotes() {
     '    奖惩情况(/resume/eidtReward) / 爱好特长(/resume/eidtHobby) /',
     '    自我评价(/resume/eidtSelfEvaluate) / 首选考试城市(/resume/editFacePlace)',
     '',
-    '填充范围 (待定):',
-    '  - 决策"全平台只填三模块"在 chn 没有"项目"模块',
-    '  - 暂定 defaultModules = [education, experience]',
-    '  - family/certificate/summary 是否纳入待用户决策',
+    '填充范围 (用户决策 2026-08-21):',
+    '  - defaultModules = [education, experience, family, certificate, summary]',
+    '  - 理由: chn 无"项目"模块;education/experience/family/certificate',
+    '    4 模块字段清晰典型;summary(自我评价)单 textarea 零成本',
+    '  - profile 类 5 模块未纳入(字段 30+ + 中文枚举 CV 没存)',
     '',
-    '真站填充测试需 test/cookies/chenergy.json (用户提供);',
-    '猎聘 IP 封控问题在 chn 不一定存在 (央企内网,未实测)',
+    '已写真实 selector (本文件 getOverrides()):',
+    '  教育经历: #schoolName #extfield1(major,待验证) #education #degree #sdate #edate',
+    '  工作经历: #unit #position #jobContents(summary+achievements 合并)',
+    '  家庭成员: #fullName #birthday #relationship',
+    '  资格证书: #name #lvl #getTime #unit #field1(certNo)',
+    '  自我评价: #selfEvaluate',
     '',
-    '离线/真站探测脚本:',
-    '  - test/probe-archive/probe-chenergy.js (基本信息页)',
-    '  - test/probe-archive/probe-chenergy-add.js (添加 dialog)',
-    '  - test/probe-archive/probe-chenergy-tabs.js (各 Tab/模块)',
-    '  - test/probes/chn.json (当前未登录 probe 输出,登录表单字段,不可用)',
+    '已知撞名风险(暂不处理,真站手测时验证):',
+    '  - family.fullName / profile.fullName',
+    '  - family.birthday / profile.birthday',
+    '  - 4 个 dialog 模块的 sdate/edate(unit/position): 多 dialog 同时打开时理论撞',
+    '',
+    '真站手测步骤:',
+    '  1. 浏览器访问 https://zhaopin.chnenergy.com.cn/resume/editResume',
+    '  2. 点开"教育经历"或"工作经历"的"新增"按钮 → 弹层',
+    '  3. 点扩展 popup 上传 CV JSON(已上传则跳过)',
+    '  4. 点右下角"手动填充简历"按钮',
+    '  5. 看效果:哪些填了 ✅ / 哪些没填(标黄) / 控制台 [CV Auto-Fill] 日志',
+    '',
+    '探测脚本(probe-archive/,用户已提供 chenergy.json cookies 后跑的):',
+    '  - probe-chenergy.js (基本信息页 - 30+ profile 字段)',
+    '  - probe-chenergy-add.js (4 个 dialog 字段)',
+    '  - probe-chenergy-tabs.js (10 个模块表头+字段)',
   ];
 }
 
@@ -1747,15 +1791,15 @@ function getPlatformInfo() {
     name: '国家能源集团招聘',
     host: /^zhaopin\.chnenergy\.com\.cn/, // 第四阶段:^ 锚定避免误匹配 (e.g. 类似子串域名)
     supportAutoFill: true,
-    defaultModules: ['education', 'experience'], // 待真实 probe + 用户决策后调整
+    defaultModules: ['education', 'experience', 'family', 'certificate', 'summary'], // 用户决策(2026-08-21):chn 无"项目"模块,扩展到 5 模块;profile 类 5 模块未纳入(字段太多+中文枚举)
     // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集
     resumePath: /^\/resume/,
   };
 }
 function getModuleRules() {
-  // 基于 platforms.config.json 的 10 个模块。
-  // TODO: entryMarker / isDialog / dialogSelector 待真实 probe 后从 DOM 结构补全
-  // (chn 弹层间是否撞名未知,先按 isDialog:true 通用处理)。
+  // 基于真实 probe 数据(probe-chenergy-add.js + probe-chenergy-tabs.js)。
+  // dialogSelector 暂留 undefined — 真站手测时观察弹层 DOM 类名补全。
+  // entryMarker 按 probe 表头字段推断。
   return {
     profile: {
       title: '个人信息',
@@ -1788,7 +1832,7 @@ function getModuleRules() {
       section: 'family',
       isDialog: true,
       dialogSelector: undefined,
-      entryMarker: { field: 'name' }, // 推测
+      entryMarker: { field: 'fullName' }, // 真实 probe 字段是 #fullName
     },
     summary: {
       title: '自我评价',
@@ -1800,16 +1844,13 @@ function getModuleRules() {
   };
 }
 function getControlStrategies() {
-  // TODO: 等真实 probe 数据验证。
-  // chn 跟国聘都是央企/类 antd 站点,但 chn 是否 antd 技术栈未知。
-  // 保守起步:全 native,等真站出现复杂控件(antd Select / 只读 datepicker)
-  // 再按需细化(参考 guopin.js 的 manual / antd)。
+  // chn 用 jQuery 风格(非 antd),暂全 native。
+  // 真站出现复杂控件(自定义 select/datepicker)再细化(参考 guopin.js 的 manual / antd)。
   return { datepicker: 'native', select: 'native', textarea: 'native' };
 }
 function getFieldTransformers() {
-  // TODO: 等真实 probe 数据验证日期格式。
-  // 国聘/猎聘/智联用中文年月(YYYY年MM月),Boss 用 YYYY-MM。
-  // chn 未实测,先用通用中文占位。
+  // chn 日期格式未实测,先用通用中文年月占位。
+  // 真站验证若用 YYYY-MM 或 YYYY.MM 格式,改这里。
   return {
     date: (year, month) => `${year}年${String(month).padStart(2, '0')}月`,
   };

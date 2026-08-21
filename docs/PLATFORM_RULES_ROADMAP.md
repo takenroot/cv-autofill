@@ -186,5 +186,131 @@ Boss 学历组合选择器(#9)目前只在 zhipin.js 内 `fillCompositeDegree` �
 ## 待决策事项
 
 1. ~~第一阶段完成后，是否立即进入第二阶段，还是先合并到 `main` 再开新分支？~~ ✅ 已决定:渐进式推进,每阶段 commit 在 `feature/platform-adapter-refactor` 分支,第三阶段完工后一并合 main
-2. 第四阶段 chn / gkld 验证，是否需要用户提前准备 cookies？
-3. 第五阶段牛客网，cookies 文件名是否确定为 `test/cookies/nowcoder.json`？
+2. 第四阶段 chn / gkld 验证，是否需要用户提前准备 cookies？⏸ 已搁置:chn 雪藏,gkld 不做
+3. 第五阶段牛客网，cookies 文件名是否确定为 `test/cookies/nowcoder.json`？⏸ 待用户决定何时启动第五阶段
+
+---
+
+## 类似项目借鉴调研（2026-08-21）
+
+按用户 2026-08-21 决策做借鉴调研（找 mode 不同的开源项目做对照），结论如下：
+
+### 调研对象
+
+- **loks666/get_jobs**（8126 stars，Java + Spring Boot + Playwright + Vue）：覆盖 Boss/前程无忧/猎聘/智联，与本项目策略范围最接近
+- **vvvsrx/get_jobs**（5 stars，Python + FastAPI）：同上但用户量少
+- **cuongnbms/smart-fill-extension**（2 stars，Chrome MV3 + jQuery + faker）：用 jQuery + faker 填假数据测试表单，**不是真简历投递**
+- **friuns2/cdp-autofill**（1 stars）：名字误导，实际是 AI 驱动（OpenRouter + Grok-4）推断填充
+- **garynks/job-app-autofill**（1 stars，Chrome MV3）：12 KB 极简扩展，通用 regex 匹配（`full[_ -]?name` 这种）
+
+**结论**：3 个 1-2 stars 项目不值得借鉴。loks666 是唯一值得看的（8000+ stars，用户量大），但其架构（Java + Playwright 启动 Chromium）与本项目（Chrome MV3 寄生扩展）根本不同。
+
+### 调研的具体技术点
+
+**loks666 平台代码组织**（src/main/java/com/getjobs/worker/）：
+
+```
+boss/      Boss.java (52K) + BossConfig.java + Locators.java (3K)
+liepin/    Liepin.java (28K) + LiepinConfig.java + Locators.java (881B)
+job51/     Job51.java (38K) + Job51Config.java          ← 无 Locators.java
+zhilian/   ZhiLian.java (25K) + ZhilianConfig.java     ← 无 Locators.java
+```
+
+- **每个平台一个目录**（含 Locators.java + Config.java + 主逻辑）
+- **Locators.java 集中 selector**（仅 Boss/liepin 有，job51/zhilian 直接 inline）
+- **CSS selector + xpath 混合**
+- **无平台配置文件**（selector 全部硬编码 Java 源码里）
+
+**与本项目对比**：
+
+| 维度 | 我们 | loks666 |
+|---|---|---|
+| 形态 | Chrome MV3 扩展寄生 | Java 桌面应用启动 Chromium |
+| Selector 维护 | `platforms/<name>.js` 单文件按 7 方法分类 | `Locators.java` 单文件按页面区域分类 |
+| 配置 vs 代码 | selector 在 `getOverrides()`（代码） | selector 在 `Locators.java`（代码） |
+| 平台代码组织 | 一文件 = 一平台 | 一目录 = 一平台 |
+
+**结论**：loks666 4 平台架构不一致（3 种结构），不如我们第三阶段 `PlatformAdapter` 7 方法结构化。
+
+### 借鉴价值判断
+
+| 借鉴方向 | 价值 | 原因 |
+|---|---|---|
+| Locators.java 单独文件 | **低** | 我们的 `platforms/<name>.js` 已经结构化（100-180 行），再抽反而过度 |
+| 按页面区域分类 selector | **低（未来）** | 我们当前只填编辑页，按字段 key 分类够用；未来支持聊天/详情页时才有价值 |
+| CSS + xpath 混合 | **中（未来）** | 一些场景（国聘 `-fe-1601-customization` 动态后缀）CSS 不好表达，可加 `xpath` 字段 |
+| 用户自定义 selector 覆盖 | **中（未来）** | 让用户在不修改引擎的情况下覆盖适配器 selector |
+
+**直接借鉴结论**：**我们的 `PlatformAdapter` 7 方法设计比 loks666 更结构化**。本次调研证实了第三阶段决策正确。
+
+### Boss 反爬：loks666 怎么处理的（关键发现）
+
+**问题**：loks666 做 Boss 自动投递，Boss 的 warlock 反爬极严。他怎么过的？
+
+**答案**：**他没过**。他用 Playwright 启动 Chromium + **避开 Boss 主页** + 走 API 拦截：
+
+- `page.navigate("https://www.zhipin.com/web/geek/chat")` — 打开聊天页（但实际不用）
+- `page.navigate(url)` 直接访问 **搜索结果页 URL**（带关键词、城市码）
+- **不访问 Boss 主页**（warlock 在主页检测 Playwright 痕迹）
+- 在 `attachJobDetailResponseListener()` 里 **拦截 XHR 响应**（`processJobDetailJsonAndInsert(body)`）—— 直接读后端 JSON 数据
+- `anti-detection.js` 是 `addInitScript`，**只在 `location.origin === "https://www.zhipin.com"` 时执行**，做 console.toString + Function.prototype.toString 劫持
+
+**anti-detection.js 实际效果**：
+- 它只针对**间接检测**（防止 DevTools 检测、CDP 考察包装函数）
+- **不针对 Boss 主反爬**（warlock 直接检测 navigator.webdriver、CDP 痕迹等）
+- 对 Boss 真站反爬**不太有效**—— loks666 实际是避开主页走 API
+
+**与本项目对比**：
+
+| 维度 | 我们 | loks666 |
+|---|---|---|
+| 启动浏览器 | **不启动**（用户真实浏览器） | Playwright 启动（自带痕迹） |
+| Boss 主页 | **不访问**（用户在真站手动） | **不访问**（避开） |
+| Boss 搜索 | **不访问**（用户手动搜） | **避开走 API** |
+| 真站反爬 | **0 痕迹**（无自动化） | 中等痕迹（Playwright/CDP） |
+
+**结论**：我们对 Boss 没反爬问题，**因为我们不自动化浏览器**。loks666 有反爬问题，**但他用避开而非对抗**。两边都不真正过 warlock。
+
+### Boss 真站 console / DevTools 检测（2026-08-21 用户新发现）
+
+**用户反馈**：Boss 直聘对 F12 / 浏览器开发者工具的检测**极其严格**。在 Boss 相关页面打开 console（DevTools），会**立刻重定向到 about:blank**。
+
+**这个发现的潜在价值**：
+
+- loks666 的 anti-detection.js 只针对 `console.log` 输出过滤（防止 DevTools 检测 console 行为）
+- **Boss 真实检测范围更大**：F12/console 打开本身就被检测（不是检测 console 输出，是检测 DevTools 工具）
+- **如果能绕过 DevTools 检测**，自动填充工作的**链路更完整**：
+  - 当前：boss e2e 必须用离线 DOM 夹具（真站会被 warlock 重定向）
+  - 未来：真站也能跑自动化填充测试（避免 about:blank 重定向）
+
+**绕过 DevTools 检测的可能方向**（待评估，未实现）：
+
+1. **检测目标**：DevTools 打开后 `window.outerHeight - window.innerHeight` 变化、debugger 语句被触发、`console.log` 调用栈深度、performance API
+2. **绕过思路**：
+   - 用 CDP `Network.setBlockedURLs` 拦截 warlock 检测脚本（Playwright 路径）
+   - 重写 `outerWidth/innerWidth/console.log` 等 API（anti-detection.js 思路，但需更完整）
+   - 给 Boss 主页添加 URL 参数绕过检测（如果存在）
+3. **本项目视角**：
+   - 我们是 Chrome MV3 扩展，**DevTools 打开不归我们管**（用户自己操作）
+   - **但如果用户开了 DevTools，扩展的 content script 仍在 Boss 页面跑**——Boss 检测到 DevTools 后整页重定向 about:blank，**扩展也跟着死**
+   - **绕过思路**：扩展 content script 在 `MutationObserver` 检测到 body 内容变化为 about:blank 时，**自动恢复 Boss 页面**（不太可行，因为浏览器已经导航走了）
+   - **更现实思路**：**让用户在**"隐身窗口"**（无 DevTools 打开）下使用扩展，但这要求用户行为改变，**UX 不友好**
+
+**当前建议**（2026-08-21）：
+- **不立即做** Boss F12/console 检测绕过（绕过成本高、UX 不友好）
+- boss e2e 继续用离线 DOM 夹具（test/dom/boss/）—— 已验证 10 场景
+- **如果未来手动验证表明扩展在真站 DevTools 关闭状态下工作良好**，再考虑是否值得研究 DevTools 检测绕过
+- **保留调研结论在本文件**，作为后续决策参考
+
+### 借鉴调研总结
+
+| 决策 | 结论 |
+|---|---|
+| 是否借鉴 loks666 架构 | **不** —— 架构根本不同 |
+| 是否借鉴 loks666 Locators 模式 | **不** —— 我们的 7 方法更好 |
+| 是否借鉴 anti-detection.js | **不**（Playwright 路径专属） |
+| 是否研究 Boss DevTools 检测绕过 | **暂不**（成本高/UX 不友好，boss e2e 用离线夹具够用） |
+| 是否加 `xpath` 字段到 `getOverrides()` | **未来**（等真有场景） |
+| 是否加"用户自定义 selector 覆盖" | **未来**（等用户提需求） |
+
+**这次调研的本质**：**确认我们的第三阶段决策正确**（平台适配器接口、引擎平台无关、渐进式迁移），**没引入新功能也没改变架构**。

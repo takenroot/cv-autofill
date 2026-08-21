@@ -85,7 +85,7 @@ export function getModuleRules() {
   };
 }
 export function getControlStrategies() {
-  return { datepicker: 'native', select: 'manual', textarea: 'split' }; // split = Boss 双框拆分
+  return { datepicker: 'native', select: 'manual', textarea: 'split', compositeSelect: true }; // compositeSelect = 启用 degree 组合选择器 fillCompositeDegree
 }
 export function getFieldTransformers() {
   return {
@@ -97,4 +97,32 @@ export function getFieldTransformers() {
       return type ? `${deg} / ${type}` : `${deg} / 全日制`;
     },
   };
+}
+
+// Boss 学历组合选择器(#9): readonly input 点开双列面板,纯文本填入不生效。
+// 引擎 fillRepeatedSection 检测到 key==='degree' 时,通过适配器调用此函数。
+// 第三阶段 Phase 2: 从 user.js 整函数外置到此,只依赖标准 DOM API(click/click/MouseEvent/setTimeout),
+// 不调 user.js IIFE 内部 dbg/setNativeValue 等 — 适配器代码在 IIFE 外注入,作用域隔离(见 scripts/lib/platform-adapter-iife.js)。
+// 日志改用 console.log('[CV Auto-Fill]', ...) 前缀与引擎统一。
+export async function fillCompositeDegree(el, degree, degreeType) {
+  const want2 = degreeType || '全日制';
+  const clickOption = (text) => {
+    const cand = Array.from(document.querySelectorAll('li, div, span')).filter((o) => {
+      const r = o.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return false;
+      const t = (o.innerText || '').trim();
+      return t === text && !Array.from(o.children).some((c) => (c.innerText || '').trim() === t);
+    });
+    if (!cand.length) return false;
+    cand[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    cand[0].click();
+    return true;
+  };
+  el.click();
+  await new Promise((r) => setTimeout(r, 600));
+  if (!clickOption(degree)) return false;
+  await new Promise((r) => setTimeout(r, 400));
+  if (!clickOption(want2)) return false;
+  await new Promise((r) => setTimeout(r, 300));
+  return (el.value || '').includes(degree.slice(0, 2));
 }

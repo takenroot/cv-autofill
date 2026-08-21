@@ -30,7 +30,9 @@ function buildAdapterIIFE(platformsDir = DEFAULT_PLATFORMS_DIR) {
     });
   // 第二阶段草案接口(见 docs/PLATFORM_RULES.md)。legacy 适配器只有前三项,
   // 用 typeof 守卫;缺失方法返回 undefined,调用方按"未实现"处理。
-  const SLOTS = ['detect', 'getOverrides', 'getNotes', 'getPlatformInfo', 'getModuleRules', 'getControlStrategies', 'getFieldTransformers'];
+  // 第三阶段 Phase 2 起加入 fillCompositeDegree — zhipin.js 导出,user.js 通过适配器调用
+  // (Boss 学历"本科 / 全日制"组合选择器 #9)。
+  const SLOTS = ['detect', 'getOverrides', 'getNotes', 'getPlatformInfo', 'getModuleRules', 'getControlStrategies', 'getFieldTransformers', 'fillCompositeDegree'];
   return files.map((f) => {
     const code = fs.readFileSync(path.join(platformsDir, f), 'utf8');
     const mod = path.basename(f, '.js');

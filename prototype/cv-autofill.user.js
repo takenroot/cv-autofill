@@ -986,8 +986,10 @@
       return report;
     }
 
-    const host = window.__cvAutofillHostname || location.hostname;
-    const isSplitContent = host.includes('zhipin.com'); // Boss 工作内容/业绩双框拆分(#4);猎聘/智联合并填
+    // 第三阶段 Phase 2: 工作内容/业绩拆框行为从 host.includes('zhipin.com') 改为读
+    // config.controlStrategies.textarea === 'split'。zhipin.js 设 'split'(Boss 双框 #4),
+    // 其它适配器不设或设 'merge'(猎聘/智联默认合并填入一个 textarea)。
+    const isSplitContent = getPlatformConfig(getPlatformAdapter()).controlStrategies.textarea === 'split';
 
     // 身份字段(公司/学校/项目名)的元素定位:覆盖选择器优先,否则按规则打分。
     // 用于"编辑面板绑定检查":面板身份框已被占用且≠CV 选中段 → 整段不填,防止串数据(#5)
@@ -1182,28 +1184,8 @@
 
   // Boss 学历是"本科 / 全日制"组合选择器(#9): readonly input 点开双列面板,纯文本填入不生效。
   // CV 只有学历没有学制时默认补"全日制"(用户决策: 非全日制在 CV 里显式标 degreeType)。
-  async function fillBossDegree(el, degree, degreeType) {
-    const want2 = degreeType || '全日制';
-    const clickOption = (text) => {
-      const cand = Array.from(document.querySelectorAll('li, div, span')).filter((o) => {
-        const r = o.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) return false;
-        const t = (o.innerText || '').trim();
-        return t === text && !Array.from(o.children).some((c) => (c.innerText || '').trim() === t);
-      });
-      if (!cand.length) return false;
-      cand[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-      cand[0].click();
-      return true;
-    };
-    el.click();
-    await new Promise((r) => setTimeout(r, 600));
-    if (!clickOption(degree)) return false;
-    await new Promise((r) => setTimeout(r, 400));
-    if (!clickOption(want2)) return false;
-    await new Promise((r) => setTimeout(r, 300));
-    return (el.value || '').includes(degree.slice(0, 2));
-  }
+  // 第三阶段 Phase 2: 整函数已迁至 extension/content/platforms/zhipin.js fillCompositeDegree。
+  // 触发条件:controlStrategies.compositeSelect=true 且 key==='degree'。
 
   async function fillRepeatedSection(keys, data, report, label, root = document, isManual = false, section = null) {
     const inputs = Array.from(root.querySelectorAll('input, textarea, select')).filter((el) => {
@@ -1298,8 +1280,13 @@
         }
       }
 
-      // Boss 学历组合选择器(#9): 点开面板选"学历 / 学制"两段,缺学制默认全日制
-      if (key === 'degree' && (window.__cvAutofillHostname || location.hostname).includes('zhipin.com')) {
+      // 第三阶段 Phase 2: 组合选择器(degree)处理下沉到适配器。
+      // 触发条件:config.controlStrategies.compositeSelect === true 且当前适配器导出 fillCompositeDegree。
+      // zhipin.js 是当前唯一启用此能力的平台(Boss 学历"本科 / 全日制"组合 #9)。
+      // 触发不再用 host.includes('zhipin.com') 判断。
+      const cfgPhase2 = getPlatformConfig(getPlatformAdapter());
+      const adapter = getPlatformAdapter();
+      if (key === 'degree' && cfgPhase2.controlStrategies.compositeSelect && adapter && typeof adapter.fillCompositeDegree === 'function') {
         const sel = getPlatformOverride('degree', 'education');
         const el = sel && document.querySelector(sel);
         if (el && !el.classList.contains(FILLED_CLASS)) {
@@ -1315,7 +1302,7 @@
               continue;
             }
           }
-          const ok = await fillBossDegree(el, value, data.degreeType);
+          const ok = await adapter.fillCompositeDegree(el, value, data.degreeType);
           if (ok) {
             el.classList.add(FILLED_CLASS);
             report.filled.push({ key: `${label}.degree`, value: `${value} / ${data.degreeType || '全日制'}` });

@@ -87,6 +87,20 @@
 
 **目标**：验证新平台只需写适配器 + 更新 manifest host 权限即可接入。
 
+**实际执行情况**（2026-08-21 骨架版 commit 42de329）：
+
+- **范围**：只做了 chn，**gkld 经评估不需要做**（用户决策）。chn 骨架适配器完整，getOverrides() 返回空对象待补 selectors。
+- **probe 数据现状**：`test/probes/chn.json` 是未登录 probe 输出，10 个模块的 fields 都是登录表单字段（pidtype/pid/password/yzm1），**不能直接用作 selector 来源**。`test/probe-archive/probe-chenergy.js` 等补充脚本需 cookies 才能跑（test/cookies/chenergy.json 不存在本地）。
+- **manifest host 权限**：加 `https://zhaopin.chnenergy.com.cn/*`。
+- **新增 `test/adapter-smoke.test.js`**：适配器接口契约冒烟测试（无浏览器），5 平台（zhipin/liepin/zhaopin/guopin/chn）+ generic 全部接口 OK。**这个测试在写时发现了第三阶段 Phase 4 的真实 bug**。
+- **顺带修复 Phase 4 bug**：Phase 4 commit `4428efb` 声称"host 正则收紧为精确匹配"，但**只改了 getPlatformInfo().host，未改 detect 函数内的 inline 正则**。导致 liepin / zhaopin / guopin 仍误匹配 www 子域（如 `/zhaopin\.com/.test('www.zhaopin.com')` = true）。Phase 4 冒烟测试误匹配负例直接发现，修复方式：5 个适配器 detect() 统一复用 `getPlatformInfo().host` 作唯一来源，避免双源不一致。
+- **下一阶段（用户提供 cookies 后）**：
+  1. 跑 `test/probe-archive/probe-chenergy.js` + `probe-chenergy-add.js` + `probe-chenergy-tabs.js` 补充 probe 数据
+  2. 更新 `test/probes/chn.json` 为真实字段结构
+  3. 把真实 selector 写进 `chn.js` 的 `getOverrides()`
+  4. 写 `test/e2e-chn.test.js` 跑 Playwright + cookies 填充测试（不点保存）
+  5. 真实填充覆盖率需用户真站验证
+
 **具体工作**：
 1. 基于已有的 `test/probes/chn.json` / `test/probes/gkld.json` 和 `schema/labels.json` 映射，写 `extension/content/platforms/chn.js` 和 `gkld.js`。
 2. 更新 `extension/manifest.json` 增加 `zhaopin.chnenergy.com.cn` 和 `www.gongkaoleida.com` 的 host 权限。

@@ -7,6 +7,9 @@ const path = require('path');
 
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
 const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../prototype/cv-autofill.user.js'), 'utf8');
+// 第二阶段起:platforms/*.js 是事实源,user.js 裸文件不带适配器代码 → eval 后追加适配器 IIFE 注入
+const { buildAdapterIIFE } = require('../scripts/lib/platform-adapter-iife');
+const ADAPTER_IIFE = buildAdapterIIFE();
 const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, 'resume/resume-data.json'), 'utf8'));
 
 const SECTIONS = {
@@ -85,11 +88,11 @@ async function run() {
     await page.waitForTimeout(2500);
 
     const { report, values } = await page.evaluate(
-      async ({ scriptSource, resume }) => {
+      async ({ scriptSource, resume, adapterIIFE }) => {
         window.GM_getValue = () => '';
         window.GM_setValue = () => {};
         window.GM_registerMenuCommand = () => {};
-        eval(scriptSource);
+        eval(scriptSource + '\n' + adapterIIFE);
         const cv = window.__cvAutofill.normalizeCv(resume);
         const r = await window.__cvAutofill.fillForm(cv);
         const values = Array.from(document.querySelectorAll('input, textarea'))
@@ -97,7 +100,7 @@ async function run() {
           .map((e) => ({ placeholder: (e.placeholder || '').slice(0, 15), id: e.id, value: e.value.slice(0, 30) }));
         return { report: r, values };
       },
-      { scriptSource: USERSCRIPT, resume: RESUME }
+      { scriptSource: USERSCRIPT, resume: RESUME, adapterIIFE: ADAPTER_IIFE }
     );
 
     console.log(`\n=== ${name} ===`);

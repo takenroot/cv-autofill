@@ -300,21 +300,8 @@
 
   // 平台已知选择器覆盖（真机实测）：rc_select_* 这类零文本信号的字段通用打分摸不到，
   // 按 host + editType(猎聘模块参数)直接指定。MV3 迁移时由 platforms/*.js 取代。
+  // 第二阶段(2026-08-21): Boss / 猎聘事实源已迁移,剩余智联 / 国聘
   const PLATFORM_OVERRIDES = {
-    'c.liepin.com': {
-      eduExp: {
-        school: '#rc_select_0',
-        degree: '#degree',
-        major: '#rc_select_2',
-        campus: '#experience', // 猎聘 eduExp 的 #experience 是"在校经历",不是工作年限(#2)
-      },
-      workExp: {
-        company: '#rc_select_0',
-        position: '#rc_select_2',
-        highlights: '#duty', // 职责业绩合并框 ← summary+achievements 合并文本
-      },
-      // selfAssess(summary) override 已随"只填三模块"决策(2026-08-20)删除
-    },
     // 智联项目面板: 名称框 placeholder 只有"必填"二字,描述框是鸡汤文案,通用匹配必漏(#8)
     // 锚点也摸不到 → 面板容器级覆盖
     'i.zhaopin.com': {

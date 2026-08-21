@@ -10,9 +10,10 @@
 // 剥 `export` 后包成 IIFE 注入 content.js / e2e。一律用 `export function` 形式。
 
 export function detect() {
-  // 第二阶段:跟 user.js 其它 host 判断保持一致,优先 __cvAutofillHostname (e2e 用)
+  // 第三阶段 Phase 4 + 第四阶段冒烟测试发现:detect 复用 getPlatformInfo().host 作唯一来源,
+  // 避免双源不一致(getPlatformInfo() 已收紧为 /^zhipin\.com/ 等)。
   const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;
-  return /zhipin\.com/.test(host);
+  return getPlatformInfo().host.test(host);
 }
 
 export function getOverrides() {

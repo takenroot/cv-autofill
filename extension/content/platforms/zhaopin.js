@@ -3,8 +3,9 @@
 // 旧 PLATFORM_OVERRIDES['i.zhaopin.com']['*'] 只有 2 条 override,都是项目面板的容器级覆盖。
 
 export function detect() {
+  // 复用 getPlatformInfo().host (^i.zhaopin.com) 作为唯一来源。
   const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;
-  return /zhaopin\.com/.test(host);
+  return getPlatformInfo().host.test(host);
 }
 
 export function getOverrides() {
@@ -33,7 +34,7 @@ export function getNotes() {
 export function getPlatformInfo() {
   return {
     name: '智联招聘',
-    host: /i\.zhaopin\.com/, // 第三阶段 Phase 4: 精确匹配 i.zhaopin.com 排除 www 子域(与原 RESUME_PAGE_RULES['i.zhaopin.com'] 一致)
+    host: /^i\.zhaopin\.com/, // 第三阶段 Phase 4 + 第四阶段冒烟测试收紧:^ 锚定排除 www.zhaopin.com 子串误匹配
     supportAutoFill: true,
     defaultModules: ['experience', 'projects'],
     // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集

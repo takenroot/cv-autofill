@@ -8,7 +8,8 @@
     "https://www.zhipin.com/*",
     "https://*.liepin.com/*",
     "https://*.zhaopin.com/*",
-    "https://*.iguopin.com/*"
+    "https://*.iguopin.com/*",
+    "https://zhaopin.chnenergy.com.cn/*"
   ],
   "action": {
     "default_popup": "popup/popup.html",
@@ -20,7 +21,8 @@
         "https://www.zhipin.com/*",
         "https://*.liepin.com/*",
         "https://*.zhaopin.com/*",
-        "https://*.iguopin.com/*"
+        "https://*.iguopin.com/*",
+        "https://zhaopin.chnenergy.com.cn/*"
       ],
       "js": ["content/content.js"],
       "run_at": "document_idle"

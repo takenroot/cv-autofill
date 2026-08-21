@@ -8,8 +8,9 @@
 // 其余靠编辑区门控 + 容器内扫描。
 
 export function detect() {
+  // 复用 getPlatformInfo().host (^c.iguopin.com) 作为唯一来源。
   const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;
-  return /iguopin\.com/.test(host);
+  return getPlatformInfo().host.test(host);
 }
 
 export function getOverrides() {
@@ -38,7 +39,7 @@ export function getNotes() {
 export function getPlatformInfo() {
   return {
     name: '国聘',
-    host: /c\.iguopin\.com/, // 第三阶段 Phase 4: 精确匹配 c.iguopin.com(与原 RESUME_PAGE_RULES['c.iguopin.com'] 一致)
+    host: /^c\.iguopin\.com/, // 第三阶段 Phase 4 + 第四阶段冒烟测试收紧:^ 锚定排除 www.iguopin.com 子串误匹配
     supportAutoFill: true,
     defaultModules: ['education', 'experience', 'projects'],
     // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集

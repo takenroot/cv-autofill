@@ -8,8 +8,9 @@
 // 反爬说明:08-18 起猎聘对自动化实例 IP 级封控,自动化验证路线报废,只能用户手动验证。
 
 export function detect() {
+  // 复用 getPlatformInfo().host (^c.liepin.com) 作为唯一来源,避免双源不一致。
   const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;
-  return /liepin\.com/.test(host);
+  return getPlatformInfo().host.test(host);
 }
 
 export function getOverrides() {
@@ -46,7 +47,7 @@ export function getNotes() {
 export function getPlatformInfo() {
   return {
     name: '猎聘',
-    host: /c\.liepin\.com/, // 第三阶段 Phase 4: 精确匹配 c.liepin.com(与原 RESUME_PAGE_RULES['c.liepin.com'] 一致)
+    host: /^c\.liepin\.com/, // 第三阶段 Phase 4 + 第四阶段冒烟测试收紧:^ 锚定排除 www.liepin.com 子串误匹配
     supportAutoFill: true,
     defaultModules: ['education', 'experience'],
     // 第三阶段 Phase 4: URL 路径规则,user.js isResumePage 动态收集

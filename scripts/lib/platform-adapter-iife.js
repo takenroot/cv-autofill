@@ -32,7 +32,9 @@ function buildAdapterIIFE(platformsDir = DEFAULT_PLATFORMS_DIR) {
   // 用 typeof 守卫;缺失方法返回 undefined,调用方按"未实现"处理。
   // 第三阶段 Phase 2 起加入 fillCompositeDegree — zhipin.js 导出,user.js 通过适配器调用
   // (Boss 学历"本科 / 全日制"组合选择器 #9)。
-  const SLOTS = ['detect', 'getOverrides', 'getNotes', 'getPlatformInfo', 'getModuleRules', 'getControlStrategies', 'getFieldTransformers', 'fillCompositeDegree'];
+  // 第三阶段 Phase 3 起加入 detectEditSection — guopin.js 导出,user.js fillForm 入口调用
+  // (国聘"内联编辑区 / 弹层"识别,原 detectGpDialog 整函数外置)。
+  const SLOTS = ['detect', 'getOverrides', 'getNotes', 'getPlatformInfo', 'getModuleRules', 'getControlStrategies', 'getFieldTransformers', 'fillCompositeDegree', 'detectEditSection'];
   return files.map((f) => {
     const code = fs.readFileSync(path.join(platformsDir, f), 'utf8');
     const mod = path.basename(f, '.js');

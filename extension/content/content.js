@@ -851,83 +851,20 @@
   // `.edit-section.<模块key>-edit-section`(如 work_experience-edit-section);
   // 页面上的 ant-modal 是"有内容未保存"确认框,没有输入框,绝不能当表单容器。
   // 只支持 教育/工作实习/项目 三个模块,其余(或无编辑区)返回 null。
-  function detectGpDialog() {
-    const visible = (el) => {
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    };
-    const visibleInputs = (el) => Array.from(el.querySelectorAll('input, textarea')).filter(visible);
-    const norm = (s) => (s || '').replace(/\s+/g, '');
-
-    // 1) 内联编辑区: 类名带模块 key,最可靠
-    const edit = Array.from(document.querySelectorAll('[class*="-edit-section"]'))
-      .filter(visible)
-      .find((el) => visibleInputs(el).length >= 2);
-    if (edit) {
-      const cls = String(edit.className);
-      let section = null;
-      if (/work_experience|work-experience/.test(cls)) section = 'experience';
-      else if (/education|edu/.test(cls)) section = 'education';
-      else if (/project/.test(cls)) section = 'projects';
-      if (!section) {
-        // 类名不认识(新模块命名)再退标题文本
-        const text = norm(edit.innerText);
-        if (/教育经历/.test(text)) section = 'education';
-        else if (/工作\/?实习|实习经历|工作经历/.test(text)) section = 'experience';
-        else if (/项目经历/.test(text)) section = 'projects';
-      }
-      console.log('[CV Auto-Fill] gp 编辑区识别:', section, '|', cls.slice(0, 60));
-      return { modal: edit, section };
-    }
-
-    // 2) 真弹层候选(防御: 后续改版可能改回弹层) + 结构化兜底
-    // 判别特征: 真表单容器只含一个模块标题;背景容器十个模块标题全有 → titleCount>1 一票否决
-    const GP_MODULE_TITLES = ['基本信息', '求职意向', '教育经历', '工作/实习经历', '项目经历', '资格证书', '荣誉奖励', '家庭成员', '自我评价'];
-    const titleCount = (el) => {
-      const t = norm(el.innerText);
-      return GP_MODULE_TITLES.filter((m) => t.includes(norm(m))).length;
-    };
-    const cands = Array.from(
-      document.querySelectorAll(
-        '[role="dialog"], .ant-modal, .el-dialog, [class*="modal" i], [class*="dialog" i], [class*="drawer" i], [class*="popup" i]'
-      )
-    ).filter((el) => visible(el) && visibleInputs(el).length >= 2);
-    const heads = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,span,p'))
-      .filter(visible)
-      .filter((e) => {
-        const t = norm(e.innerText);
-        return GP_MODULE_TITLES.some((m) => t.startsWith('添加' + norm(m)) || t.startsWith('编辑' + norm(m)) || t === norm(m));
-      });
-    for (const head of heads) {
-      let node = head.parentElement;
-      for (let i = 0; i < 8 && node && node !== document.body; i++, node = node.parentElement) {
-        if (visibleInputs(node).length >= 3) {
-          cands.push(node);
-          break;
-        }
-      }
-    }
-    const modal =
-      cands
-        .filter((el) => titleCount(el) === 1)
-        .sort((a, b) => visibleInputs(b).length - visibleInputs(a).length)[0] || null;
-    if (!modal) return { modal: null, section: null };
-    const text = norm(modal.innerText);
-    let section = null;
-    if (/教育经历/.test(text)) section = 'education';
-    else if (/工作\/?实习|实习经历|工作经历/.test(text)) section = 'experience';
-    else if (/项目经历/.test(text)) section = 'projects';
-    console.log('[CV Auto-Fill] gp 编辑区识别(弹层路径):', section, '|', String(modal.className).slice(0, 60));
-    return { modal, section };
-  }
+  // 第三阶段 Phase 3: 整函数 + 内部分解迁至 extension/content/platforms/guopin.js detectEditSection。
+  // 调用点 (fillForm 入口) 改为读 adapter.detectEditSection()。通用 JS 工具(visible/normText 等)
+  // user.js 内置实现,适配器不依赖。
 
   // mode: 'auto'(watchPanels 自动触发,占用保护全开) / 'manual'(用户点按钮,2026-08-20 决策#3:
   // 手动模式下占用保护不生效——已有内容直接覆盖重填,解决"填错了换一段重填填不上")
   async function fillForm(cv, mode = 'auto') {
     const isManual = mode === 'manual';
     dbg('fillForm 开始 | host:', window.__cvAutofillHostname || location.hostname, '| url:', location.pathname, '| mode:', mode);
-    const isGp = (window.__cvAutofillHostname || location.hostname).includes('iguopin');
-    const gpDialog = isGp ? detectGpDialog() : null;
+    // 第三阶段 Phase 3: isGp 不再用 host.includes('iguopin') 判断,改为"当前适配器是否提供 detectEditSection"。
+    // guopin.js 是当前唯一提供此能力的平台(原 detectGpDialog 整函数外置)。
+    const adapterPhase3 = getPlatformAdapter();
+    const isGp = !!(adapterPhase3 && typeof adapterPhase3.detectEditSection === 'function');
+    const gpDialog = isGp ? adapterPhase3.detectEditSection() : { modal: null, section: null };
     // 填充扫描收窄到弹层容器,消除跨弹层/背景页 id 歧义
     const scanRoot = gpDialog?.modal || document;
     // 手动重填: 清掉上轮填充的标绿,允许同模块反复填
@@ -1811,6 +1748,96 @@ function getFieldTransformers() {
   };
 }
 
+// ===== 第三阶段 Phase 3: 编辑区识别（detectEditSection）=====
+// 整函数从 prototype/cv-autofill.user.js detectGpDialog 外置;内部分解为数据 + 算法。
+// 调用方:user.js fillForm 入口,通过 adapter.detectEditSection() 调用。
+// 只依赖标准 DOM API(BOM + document),不调 user.js IIFE 内部工具。
+
+// 数据:国聘 9 个模块标题(用于结构化兜底 + 弹层标题识别)
+const GP_MODULE_TITLES = [
+  '基本信息', '求职意向', '教育经历', '工作/实习经历', '项目经历',
+  '资格证书', '荣誉奖励', '家庭成员', '自我评价',
+];
+
+// 数据:内联编辑区类名 → section 映射。类名映射比标题文本更稳定(标题可能因 A/B 测试变种)
+const CLASS_SECTION_PATTERNS = [
+  { re: /work_experience|work-experience/, section: 'experience' },
+  { re: /education|edu/, section: 'education' },
+  { re: /project/, section: 'projects' },
+];
+
+// 算法:识别当前编辑区(内联展开优先,弹层兜底),返回 { modal: Element|null, section: 'education'|'experience'|'projects'|null }
+// 编辑区是模块内联展开的 .edit-section.<模块key>-edit-section(如 work_experience-edit-section);
+// 页面上的 .ant-modal 是"有内容未保存"确认框,没有输入框,绝不能当表单容器(只支持 教育/工作实习/项目 三个模块)
+function detectEditSection() {
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const visibleInputs = (el) => Array.from(el.querySelectorAll('input, textarea')).filter(visible);
+  const norm = (s) => (s || '').replace(/\s+/g, '');
+
+  // 1) 内联编辑区: 类名带模块 key,最可靠
+  const edit = Array.from(document.querySelectorAll('[class*="-edit-section"]'))
+    .filter(visible)
+    .find((el) => visibleInputs(el).length >= 2);
+  if (edit) {
+    const cls = String(edit.className);
+    let section = null;
+    for (const { re, section: s } of CLASS_SECTION_PATTERNS) {
+      if (re.test(cls)) { section = s; break; }
+    }
+    if (!section) {
+      // 类名不认识(新模块命名)再退标题文本
+      const text = norm(edit.innerText);
+      if (/教育经历/.test(text)) section = 'education';
+      else if (/工作\/?实习|实习经历|工作经历/.test(text)) section = 'experience';
+      else if (/项目经历/.test(text)) section = 'projects';
+    }
+    console.log('[CV Auto-Fill] gp 编辑区识别:', section, '|', cls.slice(0, 60));
+    return { modal: edit, section };
+  }
+
+  // 2) 真弹层候选(防御: 后续改版可能改回弹层) + 结构化兜底
+  // 判别特征: 真表单容器只含一个模块标题;背景容器十个模块标题全有 → titleCount>1 一票否决
+  const titleCount = (el) => {
+    const t = norm(el.innerText);
+    return GP_MODULE_TITLES.filter((m) => t.includes(norm(m))).length;
+  };
+  const cands = Array.from(
+    document.querySelectorAll(
+      '[role="dialog"], .ant-modal, .el-dialog, [class*="modal" i], [class*="dialog" i], [class*="drawer" i], [class*="popup" i]'
+    )
+  ).filter((el) => visible(el) && visibleInputs(el).length >= 2);
+  const heads = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,span,p'))
+    .filter(visible)
+    .filter((e) => {
+      const t = norm(e.innerText);
+      return GP_MODULE_TITLES.some((m) => t.startsWith('添加' + norm(m)) || t.startsWith('编辑' + norm(m)) || t === norm(m));
+    });
+  for (const head of heads) {
+    let node = head.parentElement;
+    for (let i = 0; i < 8 && node && node !== document.body; i++, node = node.parentElement) {
+      if (visibleInputs(node).length >= 3) {
+        cands.push(node);
+        break;
+      }
+    }
+  }
+  const modal =
+    cands
+      .filter((el) => titleCount(el) === 1)
+      .sort((a, b) => visibleInputs(b).length - visibleInputs(a).length)[0] || null;
+  if (!modal) return { modal: null, section: null };
+  const text = norm(modal.innerText);
+  let section = null;
+  if (/教育经历/.test(text)) section = 'education';
+  else if (/工作\/?实习|实习经历|工作经历/.test(text)) section = 'experience';
+  else if (/项目经历/.test(text)) section = 'projects';
+  console.log('[CV Auto-Fill] gp 编辑区识别(弹层路径):', section, '|', String(modal.className).slice(0, 60));
+  return { modal, section };
+}
+
 return {
     detect: typeof detect === 'function' ? detect : undefined,
     getOverrides: typeof getOverrides === 'function' ? getOverrides : undefined,
@@ -1819,7 +1846,8 @@ return {
     getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
-    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined
+    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -1907,7 +1935,8 @@ return {
     getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
-    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined
+    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -1982,7 +2011,8 @@ return {
     getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
-    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined
+    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2127,7 +2157,8 @@ return {
     getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
-    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined
+    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2161,7 +2192,8 @@ return {
     getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
-    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined
+    fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
 };
   })();
   __adapter.isGeneric = true;

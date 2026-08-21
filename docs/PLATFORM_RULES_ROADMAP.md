@@ -126,6 +126,28 @@
 
 ---
 
+## 第三阶段实际执行情况（2026-08-21 落地）
+
+第三阶段共 5 个 commit,按 Phase 1 → 5 顺序,每个 commit 后跑全量 e2e:
+
+| Phase | commit | 关键改动 |
+|---|---|---|
+| 1 | `f51beca` | user.js 新增 `getPlatformConfig(adapter)` 聚合函数(每个方法 typeof 守卫 + 默认值);`formatCnDate` 删除 `host.includes('zhipin.com')` 分支,改为读 `config.transformers.date`;4 个适配器各自声明 `date` |
+| 2 | `22a2c7a` | zhipin.js 新增导出 `fillCompositeDegree`(只依赖标准 DOM API);`fillBossDegree` 整函数从 user.js 删(33 行);`isSplitContent` 改为读 `config.controlStrategies.textarea === 'split'`;`platform-adapter-iife.js` SLOTS 列表同步加 `fillCompositeDegree`(踩坑记录:SLOTS 是白名单,新增导出函数必须同步) |
+| 3 | `247725e` | guopin.js 新增导出 `detectEditSection`(70 行 `detectGpDialog` 整函数外置,内部分解为 `GP_MODULE_TITLES` 数据 + `CLASS_SECTION_PATTERNS` 数据 + 算法);`isGp` 改为读 adapter 能力 `typeof adapter.detectEditSection === 'function'` |
+| 4 | `4428efb` | 4 个适配器 `getPlatformInfo()` 加 `resumePath: RegExp` 字段;liepin/zhaopin/guopin 的 host 正则收紧为精确匹配(`/c\.liepin\.com/` 等);user.js 删 `RESUME_PAGE_RULES` 数组,`collectResumePageRules()` 遍历非 generic 适配器收集并缓存;`init()` 包 `setTimeout(0)` 让适配器 IIFE 先注册(踩坑:首次同步调用时 PlatformRegistry.candidates 仍为空) |
+| 5 | (本次) | 删除 `const PLATFORM_OVERRIDES = {}` 整块;`getPlatformOverride` 简化,直接走 `lookupAdapterOverride`;删除 `scripts/diff-platform-overrides.js`(第三阶段完成即退役,grep 验证替代) |
+
+**关键踩坑**:
+1. **SLOTS 列表白名单**(Phase 2):platform-adapter-iife.js 的 SLOTS 是适配器对外导出白名单,新增导出函数必须同步加 — 否则 iife 注入的 `__adapter` 对象上看不到该函数,typeof 检查误判为 not function
+2. **init() 调用时机**(Phase 4):user.js IIFE 末尾同步调 `init()` 时,末尾的适配器 IIFE 块还未执行,`PlatformRegistry.candidates` 为空 → `isResumePage()` 返回 false → 按钮不创建。修复:`setTimeout(init, 0)` 让出栈
+3. **host 正则精确性**(Phase 4):原 `RESUME_PAGE_RULES` 用子串匹配(`'i.zhaopin.com'`),改为正则匹配后若不收紧,`/zhaopin\.com/` 会误匹配 `www.zhaopin.com`。修复:3 个平台 host 正则加 `i.`/`c.` 前缀
+
+**A2 通用 click-picker/composite-select 工具 — 第四阶段后评估**:
+Boss 学历组合选择器(#9)目前只在 zhipin.js 内 `fillCompositeDegree` 实现,模式是"click 打开 → 等 600ms → 找 li/div/span 选项 → click → 等 400ms → 第二个选项"。如果第四阶段接入牛客网/chn/gkld 时遇到类似组合选择器(强 antd 站点常见模式),应提取通用 `clickCompositeSelect(el, segments, options)` 工具,放在 `scripts/lib/click-composite.js` 由适配器 import 复用。
+
+---
+
 ## 风险与应对
 
 | 风险 | 应对 |
@@ -139,6 +161,6 @@
 
 ## 待决策事项
 
-1. 第一阶段完成后，是否立即进入第二阶段，还是先合并到 `main` 再开新分支？
+1. ~~第一阶段完成后，是否立即进入第二阶段，还是先合并到 `main` 再开新分支？~~ ✅ 已决定:渐进式推进,每阶段 commit 在 `feature/platform-adapter-refactor` 分支,第三阶段完工后一并合 main
 2. 第四阶段 chn / gkld 验证，是否需要用户提前准备 cookies？
 3. 第五阶段牛客网，cookies 文件名是否确定为 `test/cookies/nowcoder.json`？

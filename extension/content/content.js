@@ -301,17 +301,14 @@
     },
   ];
 
-  // 平台已知选择器覆盖（真机实测）：rc_select_* 这类零文本信号的字段通用打分摸不到，
-  // 按 host + editType(猎聘模块参数)直接指定。MV3 迁移时由 platforms/*.js 取代。
-  // 第二阶段(2026-08-21): 全部 4 个平台事实源已迁移到 extension/content/platforms/*.js
-  // 第三阶段删除本块并清理 fallback 引用
-  const PLATFORM_OVERRIDES = {};
+  // 第三阶段 Phase 5: PLATFORM_OVERRIDES 整块删除 — 事实源全部迁移到
+  // extension/content/platforms/*.js,getPlatformOverride 直接走适配器 lookupAdapterOverride。
+  // 历史:第一阶段保留 PLATFORM_OVERRIDES 作为 fallback,第二阶段开始往适配器搬,
+  // 第三阶段彻底清理。
 
   // 平台适配器注册表（第一阶段基础设施，见 docs/PLATFORM_RULES_ROADMAP.md）
   // 注册由 scripts/build-extension.js 注入，每个 platform/*.js 包裹成 IIFE 后
-  // 调用 registerPlatformAdapter(adapter)。本阶段只铺管道，旧 PLATFORM_OVERRIDES
-  // 仍是事实源（getPlatformOverride 中旧逻辑在前）；适配器 fallback 等第二阶段
-  // 把 PLATFORM_OVERRIDES 逐条迁移到各 platform/*.js 后才会真正生效。
+  // 调用 registerPlatformAdapter(adapter)。
   const PlatformRegistry = {
     candidates: [], // [{ detect(host), getOverrides(), getNotes(), isGeneric? }]
     resolved: null, // 本次填充周期内缓存的命中适配器，避免重复 detect
@@ -399,16 +396,8 @@
   }
 
   function getPlatformOverride(key, section = null) {
-    // 1. 旧 PLATFORM_OVERRIDES 优先（事实源，保持行为零变化）
-    const host = window.__cvAutofillHostname || location.hostname;
-    const byHost = PLATFORM_OVERRIDES[host];
-    if (byHost) {
-      const editType = new URLSearchParams(location.search).get('editType') || '';
-      const sectionOld = byHost[editType] || byHost['*'];
-      const fromOld = sectionOld?.[key];
-      if (fromOld) return fromOld;
-    }
-    // 2. 适配器 fallback（第二阶段迁移后才生效）
+    // 第三阶段 Phase 5: PLATFORM_OVERRIDES 已删除,直接走适配器。
+    // 适配器 getOverrides() 返回平铺或按 section 分组,lookupAdapterOverride 处理两种形态。
     const adapter = getPlatformAdapter();
     if (adapter && typeof adapter.getOverrides === 'function') {
       try {

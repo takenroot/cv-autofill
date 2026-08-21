@@ -300,17 +300,9 @@
 
   // 平台已知选择器覆盖（真机实测）：rc_select_* 这类零文本信号的字段通用打分摸不到，
   // 按 host + editType(猎聘模块参数)直接指定。MV3 迁移时由 platforms/*.js 取代。
-  // 第二阶段(2026-08-21): Boss / 猎聘 / 智联事实源已迁移,剩余国聘
-  const PLATFORM_OVERRIDES = {
-    // Boss直聘事实源已迁至 extension/content/platforms/zhipin.js (2026-08-21,第二阶段)
-    // 国聘: 单页全弹层。override 只用于"同窗近似字段"消歧,且 id 必须在弹层间唯一
-    // (#name/#birthdate 这类撞名 id 绝不能放这里;弹层门控 + 容器收窄负责其余的)
-    'c.iguopin.com': {
-      '*': {
-        degree: '#education', // 教育弹层"学历"框 id 就叫 education;"学位细分" id=degree-fe-* 会被 /degree/i +60 抢走
-      },
-    },
-  };
+  // 第二阶段(2026-08-21): 全部 4 个平台事实源已迁移到 extension/content/platforms/*.js
+  // 第三阶段删除本块并清理 fallback 引用
+  const PLATFORM_OVERRIDES = {};
 
   // 平台适配器注册表（第一阶段基础设施，见 docs/PLATFORM_RULES_ROADMAP.md）
   // 注册由 scripts/build-extension.js 注入，每个 platform/*.js 包裹成 IIFE 后

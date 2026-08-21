@@ -19,11 +19,11 @@ const PLATFORMS_DIR = path.join(__dirname, '../extension/content/platforms');
 
 function loadPlatformOverrides() {
   const src = fs.readFileSync(SRC, 'utf8');
-  // 抠出 const PLATFORM_OVERRIDES = { ... }; 字面量
-  const m = src.match(/const PLATFORM_OVERRIDES = (\{[\s\S]*?\n  \};)/);
+  // 抠出 const PLATFORM_OVERRIDES = { ... }; 字面量(包括空对象 {})
+  const m = src.match(/const PLATFORM_OVERRIDES = (\{[\s\S]*?\};)/);
   if (!m) throw new Error('找不到 PLATFORM_OVERRIDES 字面量,user.js 结构变了');
-  // 把捕获的 object literal 包装成 IIFE 求值
-  const literal = m[1].replace(/\n  \};[\s\S]*$/, '\n}');
+  // 把捕获的 object literal(末尾带 ;)剥 ; 后包装求值
+  const literal = m[1].replace(/;$/, '');
   return eval('(' + literal + ')');
 }
 

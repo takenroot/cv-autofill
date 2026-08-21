@@ -73,6 +73,8 @@ export function getFieldTransformers() {
   // 国聘日期是 antd readonly 不写值,startDate/endDate 不需要转换(写到 textarea?不会,会被引擎跳过)
   // 国聘项目弹层三框: 介绍←summary、角色←role、职责←highlights("项目职责"别名)
   return {
+    // 国聘日期框是 antd readonly,Phase 3 后引擎直接报"请手动点选",date 转换仅作占位
+    date: (year, month) => `${year}年${String(month).padStart(2, '0')}月`,
     projectSummary: (cv) => cv, // 保持原值,容器收窄和 field-name 映射在 fillRepeatedSection 完成
     projectAchievements: (cv) => cv,
   };

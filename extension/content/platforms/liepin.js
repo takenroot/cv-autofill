@@ -57,7 +57,8 @@ export function getControlStrategies() {
 }
 export function getFieldTransformers() {
   return {
-    // 中文年月: 2023.09 → 2023年9月
+    // 日期: 2023.09 → 2023年9月(中文年月)
+    date: (year, month) => `${year}年${String(month).padStart(2, '0')}月`,
     startDate: (cv) => formatChineseYearMonth(cv),
     endDate: (cv) => formatChineseYearMonth(cv),
   };

@@ -89,6 +89,8 @@ export function getControlStrategies() {
 }
 export function getFieldTransformers() {
   return {
+    // Boss 日期框: YYYY-MM 格式 (2023.09 → 2023-09)
+    date: (year, month) => `${year}-${String(month).padStart(2, '0')}`,
     degree: (cv) => {
       // CV 只有学历时,默认补"全日制"
       const [deg, type] = String(cv).split(/[\/ ]/);

@@ -365,6 +365,36 @@
     return null;
   }
 
+  // 聚合适配器能力为规范化 config 对象。第三阶段(PLATFORM_RULES_ROADMAP §三 Phase 1)新增。
+  // 每个字段都有 type guard + 安全默认值 — generic.js 只暴露 detect/getOverrides/getNotes,
+  // 调 getFieldTransformers 等会抛 'is not a function',此处统一兜底为 null/identity。
+  // 返回对象各字段含义:
+  //   platform: { name, host, supportAutoFill, defaultModules, resumePath }
+  //   overrides: getOverrides() 原始结果
+  //   notes: string[]
+  //   moduleRules: Record<section, ModuleRule> (默认空对象)
+  //   controlStrategies: { datepicker, select, textarea, ... } (默认 identity)
+  //   transformers: Record<fieldName, (cv)=>string> (默认 identity passthrough)
+  function getPlatformConfig(adapter) {
+    if (!adapter) {
+      return {
+        platform: null,
+        overrides: {},
+        notes: [],
+        moduleRules: {},
+        controlStrategies: {},
+        transformers: {},
+      };
+    }
+    const platform = (typeof adapter.getPlatformInfo === 'function') ? (adapter.getPlatformInfo() || null) : null;
+    const overrides = (typeof adapter.getOverrides === 'function') ? (adapter.getOverrides() || {}) : {};
+    const notes = (typeof adapter.getNotes === 'function') ? (adapter.getNotes() || []) : [];
+    const moduleRules = (typeof adapter.getModuleRules === 'function') ? (adapter.getModuleRules() || {}) : {};
+    const controlStrategies = (typeof adapter.getControlStrategies === 'function') ? (adapter.getControlStrategies() || {}) : {};
+    const transformers = (typeof adapter.getFieldTransformers === 'function') ? (adapter.getFieldTransformers() || {}) : {};
+    return { platform, overrides, notes, moduleRules, controlStrategies, transformers };
+  }
+
   function getPlatformOverride(key, section = null) {
     // 1. 旧 PLATFORM_OVERRIDES 优先（事实源，保持行为零变化）
     const host = window.__cvAutofillHostname || location.hostname;
@@ -661,11 +691,13 @@
     if (/至今|现在|今|now/i.test(s)) return null;
     const m = String(s).match(/(\d{4})\D*(\d{1,2})/);
     if (!m) return null;
-    // Boss直聘日期框用 YYYY-MM，猎聘/智联用中文年月
-    // （file:// 本地测试无 hostname，用 window.__cvAutofillHostname 强制指定）
-    const host = window.__cvAutofillHostname || location.hostname;
-    if (host.includes('zhipin.com')) {
-      return `${m[1]}-${m[2].padStart(2, '0')}`;
+    // 第三阶段 Phase 1: 日期格式从适配器 transformers.date 读取。
+    // 默认行为是中文年月（与原"猎聘/智联/其它"路径一致）;Boss 直聘等用 YYYY-MM 格式的平台
+    // 在其适配器 getFieldTransformers() 里声明 date 覆盖此默认。
+    // 文件: prototype/cv-autofill.user.js — 引擎不再有 host.includes('zhipin.com') 这类硬编码判断。
+    const dateTransformer = getPlatformConfig(getPlatformAdapter()).transformers.date;
+    if (typeof dateTransformer === 'function') {
+      return dateTransformer(m[1], m[2]);
     }
     return `${m[1]}年${m[2].padStart(2, '0')}月`;
   }

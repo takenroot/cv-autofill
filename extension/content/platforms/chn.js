@@ -3,6 +3,26 @@
 //   - 骨架版 commit 42de329: 7 方法接口 + getOverrides() 空对象
 //   - 写真实 selector commit (本文件): probe-chenergy*.js 输出写真实 selector
 //
+// 当前状态 (2026-08-21 用户决策): 雪藏,不在回归测试范围。
+//   - 数据/probe/selector 全部保留(花了时间的产出),但 chn 真站手测**不作为**当前阶段必做项。
+//   - 原因: chn 是央企/校招网站,跟 Boss/猎聘/智联/国聘(私营招聘)业务形态完全不同:
+//     无"项目经历"模块、profile 类有 30+ 中文枚举(政治面貌/籍贯等 CV 没存),
+//     不是本项目"私营招聘网站简历页自动填充"的典型代表。
+//   - ROADMAP §四原目标"验证低成本接入"已通过骨架版+真站手测的快速路径达成,
+//     但 chn 的"接入成本"高于预期(字段语义差异大,不是单纯写适配器的事)。
+//   - 未来若用户决定真正接入 chn,可基于本文件已有数据 + ROADMAP §四注释继续。
+//   - 第四阶段请关注 docs/PLATFORM_RULES_ROADMAP.md §四 的状态更新。
+//
+// 写真实 selector 写完后,真站手测反馈(2026-08-21):
+//   - '2023.07 - 2025.09' 整段填到 #sdate 起始日期 — splitPeriod 拆日期逻辑不生效,
+//     或 chn 的 sdate 不是 fillRepeatedSection 的 period 拆分管线
+//   - 需真站进一步迭代(已暂停,见 ROADMAP §四)
+//
+// 已知架构 (来自 platforms.config.json + README + probe-chenergy.js 注释):
+//   - 10 个模块,分散在 /resume/* URL 下:
+//     profile 类(5): 个人信息 / 取得成果 / 奖惩情况 / 爱好特长 / 首选考试城市
+//     education(1): 教育经历 (dialog=true)
+//     experience(1): 工作经历 (dialog=true)
 // 已知架构 (来自 platforms.config.json + README + probe-chenergy.js 注释):
 //   - 10 个模块,分散在 /resume/* URL 下:
 //     profile 类(5): 个人信息 / 取得成果 / 奖惩情况 / 爱好特长 / 首选考试城市

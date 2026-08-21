@@ -201,3 +201,4 @@ node test/e2e-liepin.test.js     # 猎聘可能对自动化实例 IP 级封控
 - **新增 e2e 测试需注入适配器**：e2e 测试直接读 `prototype/cv-autofill.user.js` 裸文件不走 build，必须在 evaluate 内追加 `buildAdapterIIFE()` 注入（参考 `test/e2e-boss.test.js` 等已有模式）。
 - `test/cookies/`、`test/dom/`、`test/resume/`、`logs/` 都是 gitignored 的本地数据，不要把真实登录态或个人简历提交到仓库。
 - 本项目不是通用表单填充器，而是面向中国招聘网站简历页的高度特化方案；很多选择器来自真实页面实测或离线 DOM 分析，不要假设通用规则能覆盖新平台。
+- **chn (国家能源集团) 当前雪藏**（2026-08-21 用户决策）：`extension/content/platforms/chn.js` 有写真实 selector 和 `test/probes/chn.json` 真实数据（用户 2026-08-21 提供 cookies 后跑补充 probe 写入），但 **chn 不在当前回归测试范围**。原因：chn 是央企/校招网站，跟 Boss/猎聘/智联/国聘（私营招聘）业务形态完全不同（无"项目"模块、profile 字段 30+ 中文枚举），不是"低成本接入"的典型代表。详情见 `chn.js` 顶部注释 + `docs/PLATFORM_RULES_ROADMAP.md §四` 状态更新。**未来若决定正式接入 chn，可基于现有数据继续，但不要把它当成"加一个平台适配器"对待**——它是新业务模型。

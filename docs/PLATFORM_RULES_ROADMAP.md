@@ -87,29 +87,39 @@
 
 **目标**：验证新平台只需写适配器 + 更新 manifest host 权限即可接入。
 
-**实际执行情况**（2026-08-21 骨架版 commit 42de329）：
+**实际执行情况**（2026-08-21 骨架版 commit 42de329 + 写真实 commit 344263c + 雪藏决策）：
 
-- **范围**：只做了 chn，**gkld 经评估不需要做**（用户决策）。chn 骨架适配器完整，getOverrides() 返回空对象待补 selectors。
-- **probe 数据现状**：`test/probes/chn.json` 是未登录 probe 输出，10 个模块的 fields 都是登录表单字段（pidtype/pid/password/yzm1），**不能直接用作 selector 来源**。`test/probe-archive/probe-chenergy.js` 等补充脚本需 cookies 才能跑（test/cookies/chenergy.json 不存在本地）。
-- **manifest host 权限**：加 `https://zhaopin.chnenergy.com.cn/*`。
-- **新增 `test/adapter-smoke.test.js`**：适配器接口契约冒烟测试（无浏览器），5 平台（zhipin/liepin/zhaopin/guopin/chn）+ generic 全部接口 OK。**这个测试在写时发现了第三阶段 Phase 4 的真实 bug**。
+- **范围**：只做了 chn，**gkld 经评估不需要做**（用户决策）。
+- **chn 写真实 selector（commit 344263c）**：用户提供 chenergy.json cookies 后跑了 `probe-chenergy*.js` 三个补充脚本，写入 `getOverrides()` 17 个真实 selector（教育/工作/家庭/资格证书/自我评价 5 模块）+ `defaultModules` 扩展到 5 模块。
+- **chn 真站手测反馈（2026-08-21）**：发现 `'2023.07 - 2025.09'` 整段填到 `#sdate` 起始日期框（`splitPeriod` 拆日期逻辑未生效或 chn 的 sdate 不在 fillRepeatedSection 的 period 拆分管线）。**用户决策暂停 chn 真站手测**。
+- **chn 当前状态：雪藏（数据保留，代码不动）**：
+  - `extension/content/platforms/chn.js`：写真实 selector 全部保留，注释明确标注"当前阶段雪藏"
+  - `test/probes/chn.json`：写真实 10 模块 68 字段全部保留
+  - commit 344263c 保留（不撤回，花了时间的产出）
+  - **chn 不在 `npm test` / adapter-smoke / e2e 回归范围**（e2e-boss / gp / extension 不依赖 chn）
+- **雪藏原因（2026-08-21 用户决策）**：chn 是央企/校招网站，跟 Boss/猎聘/智联/国聘（私营招聘）业务形态完全不同——
+  - 无"项目经历"模块（私营招聘的标准模块）
+  - profile 类有 30+ 字段，其中大量中文枚举（政治面貌/籍贯/民族/婚否 等）CV 没存
+  - 字段语义差异大（chn 跟 Boss 的"业绩"语义完全不同）
+  - **chn 不是"低成本接入"的典型代表**——它是"新业务模型"，不是"加一个平台适配器"
+- **未来若用户决定正式接入 chn**：基于现有数据继续，**不要把它当成"加一个平台适配器"对待**——chn 需要适配器业务模型重新设计（可能需要 profile 字段中文枚举映射、cn 特有模块门控等）。
+- **manifest host 权限**：`https://zhaopin.chnenergy.com.cn/*` 仍保留（manifest 改了回滚成本低，且 chn 真要接入时省事）。
+- **`test/adapter-smoke.test.js`**：保留，5 平台（zhipin/liepin/zhaopin/guopin/chn）+ generic 全部接口 OK。chn smoke test 跟其它 4 个平台一起跑，但**e2e 测试不包含 chn**。
 - **顺带修复 Phase 4 bug**：Phase 4 commit `4428efb` 声称"host 正则收紧为精确匹配"，但**只改了 getPlatformInfo().host，未改 detect 函数内的 inline 正则**。导致 liepin / zhaopin / guopin 仍误匹配 www 子域（如 `/zhaopin\.com/.test('www.zhaopin.com')` = true）。Phase 4 冒烟测试误匹配负例直接发现，修复方式：5 个适配器 detect() 统一复用 `getPlatformInfo().host` 作唯一来源，避免双源不一致。
-- **下一阶段（用户提供 cookies 后）**：
-  1. 跑 `test/probe-archive/probe-chenergy.js` + `probe-chenergy-add.js` + `probe-chenergy-tabs.js` 补充 probe 数据
-  2. 更新 `test/probes/chn.json` 为真实字段结构
-  3. 把真实 selector 写进 `chn.js` 的 `getOverrides()`
-  4. 写 `test/e2e-chn.test.js` 跑 Playwright + cookies 填充测试（不点保存）
-  5. 真实填充覆盖率需用户真站验证
+- **类似项目借鉴（2026-08-21 用户决策）**：用户认为当前阶段从 GitHub 找类似项目（form-autofill / resume-bot / 浏览器自动化填充类）借鉴**值得做**。后续可能基于借鉴结果决定架构调整。chn 雪藏不影响借鉴工作。
 
-**具体工作**：
-1. 基于已有的 `test/probes/chn.json` / `test/probes/gkld.json` 和 `schema/labels.json` 映射，写 `extension/content/platforms/chn.js` 和 `gkld.js`。
-2. 更新 `extension/manifest.json` 增加 `zhaopin.chnenergy.com.cn` 和 `www.gongkaoleida.com` 的 host 权限。
-3. 本地用 Playwright + cookies 跑填充测试（不点保存）。
+**具体工作**（更新版，按用户 2026-08-21 决策）：
+1. ~~写真实 selector 到 chn.js~~ ✅ 已完成（commit 344263c）
+2. ~~写真实 probe 数据到 test/probes/chn.json~~ ✅ 已完成
+3. ~~chn 真站手测~~ ⚠️ 已发现日期问题（commit 后用户决策暂停）
+4. chn 当前阶段不纳入回归范围；类似项目借鉴待用户后续决策
+5. gkld 经评估不需要做
 
 **验收标准**：
-- chn / gkld 的适配器文件存在且接口规范
-- `npm test` 通过
-- 本地填充测试能正确识别字段并写入（不点保存）
+- chn / gkld 的适配器文件存在且接口规范 ✅（chn 完成；gkld 不做）
+- `npm test` 通过 ✅
+- 本地填充测试能正确识别字段并写入（不点保存）— chn 真站手测发现日期问题，chn 雪藏
+- 类似项目借鉴决策（待定）
 
 ---
 

@@ -1,7 +1,6 @@
 // 智联招聘 (zhaopin.com) 平台适配器
 // 第二阶段(2026-08-21): selector 事实从 prototype/cv-autofill.user.js PLATFORM_OVERRIDES 迁出。
-// 旧 PLATFORM_OVERRIDES['i.zhaopin.com']['*'] 只有 2 条 override,都是项目面板的容器级覆盖;
-// 推测 selector(20+,基于首页公开 DOM)全部移除 — 第二阶段末清理 pass 处理注释残留。
+// 旧 PLATFORM_OVERRIDES['i.zhaopin.com']['*'] 只有 2 条 override,都是项目面板的容器级覆盖。
 
 export function detect() {
   const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;

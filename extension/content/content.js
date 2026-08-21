@@ -1815,9 +1815,6 @@ return {
 //   experience → 旧 workExp
 // 引擎 getPlatformOverride(key, section) 优先按 section 命中。
 //
-// 推测 selector(早期基于首页公开 DOM,真实页未验证)已全部移除——迁移覆盖完成后再清理 pass
-// 删残留注释里的旧推测,本文件只放事实。
-//
 // 反爬说明:08-18 起猎聘对自动化实例 IP 级封控,自动化验证路线报废,只能用户手动验证。
 function detect() {
   const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;
@@ -1899,8 +1896,7 @@ return {
   var __adapter = (function () {
 // 智联招聘 (zhaopin.com) 平台适配器
 // 第二阶段(2026-08-21): selector 事实从 prototype/cv-autofill.user.js PLATFORM_OVERRIDES 迁出。
-// 旧 PLATFORM_OVERRIDES['i.zhaopin.com']['*'] 只有 2 条 override,都是项目面板的容器级覆盖;
-// 推测 selector(20+,基于首页公开 DOM)全部移除 — 第二阶段末清理 pass 处理注释残留。
+// 旧 PLATFORM_OVERRIDES['i.zhaopin.com']['*'] 只有 2 条 override,都是项目面板的容器级覆盖。
 function detect() {
   const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;
   return /zhaopin\.com/.test(host);

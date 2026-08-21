@@ -5,9 +5,6 @@
 //   experience → 旧 workExp
 // 引擎 getPlatformOverride(key, section) 优先按 section 命中。
 //
-// 推测 selector(早期基于首页公开 DOM,真实页未验证)已全部移除——迁移覆盖完成后再清理 pass
-// 删残留注释里的旧推测,本文件只放事实。
-//
 // 反爬说明:08-18 起猎聘对自动化实例 IP 级封控,自动化验证路线报废,只能用户手动验证。
 
 export function detect() {

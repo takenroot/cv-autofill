@@ -7,9 +7,12 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { buildAdapterIIFE } = require('../scripts/lib/platform-adapter-iife');
 
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
 const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../prototype/cv-autofill.user.js'), 'utf8');
+// 第二阶段起:platforms/*.js 是事实源,user.js 裸文件不带适配器代码 → eval 后追加适配器 IIFE 注入
+const ADAPTER_IIFE = buildAdapterIIFE();
 const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, 'resume/resume-data.json'), 'utf8'));
 const DOM = (name) => path.join(__dirname, 'dom/boss', name);
 
@@ -23,7 +26,7 @@ async function fillOn(page, domFile, { clearValues = false, injectText = '' } = 
   await page.goto('file://' + domFile);
   await page.waitForTimeout(1200);
   return page.evaluate(
-    ({ scriptSource, resume, clearValues, injectText }) => {
+    ({ scriptSource, resume, clearValues, injectText, adapterIIFE }) => {
       window.GM_getValue = () => '';
       window.GM_setValue = () => {};
       window.GM_registerMenuCommand = () => {};
@@ -39,7 +42,7 @@ async function fillOn(page, domFile, { clearValues = false, injectText = '' } = 
         div.textContent = injectText;
         document.body.appendChild(div);
       }
-      eval(scriptSource);
+      eval(scriptSource + '\n' + adapterIIFE);
       const cv = window.__cvAutofill.normalizeCv(resume);
       return window.__cvAutofill.fillForm(cv).then((report) => {
         const val = (sel) => document.querySelector(sel)?.value ?? null;
@@ -62,7 +65,7 @@ async function fillOn(page, domFile, { clearValues = false, injectText = '' } = 
         };
       });
     },
-    { scriptSource: USERSCRIPT, resume: RESUME, clearValues, injectText }
+    { scriptSource: USERSCRIPT, resume: RESUME, clearValues, injectText, adapterIIFE: ADAPTER_IIFE }
   );
 }
 
@@ -173,12 +176,12 @@ async function run() {
     await page.goto('file://' + DOM('BOSS直聘 (2026_8_18 18：10：48).html'));
     await page.waitForTimeout(1200);
     r = await page.evaluate(
-      ({ scriptSource, resume, panelBody }) => {
+      ({ scriptSource, resume, panelBody, adapterIIFE }) => {
         window.GM_getValue = () => '';
         window.GM_setValue = () => {};
         window.GM_registerMenuCommand = () => {};
         window.__cvAutofillHostname = 'www.zhipin.com';
-        eval(scriptSource);
+        eval(scriptSource + '\n' + adapterIIFE);
         // 1) 主页状态(面板未开)快照条目列表
         window.__cvAutofill.snapshotVisibleText();
         const snapHasExp0 = window.__cvAutofill.seenText().includes('运维开发工程师');
@@ -195,7 +198,7 @@ async function run() {
           position: document.querySelector('input[placeholder*="选择职位名称"]')?.value ?? null,
         }));
       },
-      { scriptSource: USERSCRIPT, resume: RESUME, panelBody }
+      { scriptSource: USERSCRIPT, resume: RESUME, panelBody, adapterIIFE: ADAPTER_IIFE }
     );
     check('快照.面板开后列表消失仍能识别', [
       ['snapshot.captured', r.snapHasExp0],
@@ -210,12 +213,12 @@ async function run() {
     await page.goto('file://' + DOM('BOSS直聘_工作经历(2026_8_12 18：47：32).html'));
     await page.waitForTimeout(1200);
     r = await page.evaluate(
-      ({ scriptSource, resume }) => {
+      ({ scriptSource, resume, adapterIIFE }) => {
         window.GM_getValue = () => '';
         window.GM_setValue = () => {};
         window.GM_registerMenuCommand = () => {};
         window.__cvAutofillHostname = 'www.zhipin.com';
-        eval(scriptSource);
+        eval(scriptSource + '\n' + adapterIIFE);
         const api = window.__cvAutofill;
         const cv = api.normalizeCv(resume);
         // 选段条: 三个多段 section 各一行;工作行点 › 切到第 2 段
@@ -237,7 +240,7 @@ async function run() {
           company: document.querySelector('input[placeholder*="华品博睿"]')?.value ?? null,
         }));
       },
-      { scriptSource: USERSCRIPT, resume: RESUME }
+      { scriptSource: USERSCRIPT, resume: RESUME, adapterIIFE: ADAPTER_IIFE }
     );
     check('手动选段', [
       ['bar.rows', r.rows.join(',') === 'experience,education,projects'],

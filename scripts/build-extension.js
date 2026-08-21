@@ -3,6 +3,7 @@
 // 用法: node scripts/build-extension.js
 const fs = require('fs');
 const path = require('path');
+const { buildAdapterIIFE } = require('./lib/platform-adapter-iife');
 
 const SRC = path.join(__dirname, '../prototype/cv-autofill.user.js');
 const OUT = path.join(__dirname, '../extension/content/content.js');
@@ -61,6 +62,13 @@ const header = `// ⚠️ 本文件由 scripts/build-extension.js 自动生成,�
 // 生成时间标记见 git 提交。
 `;
 src = header + src;
+
+// 5. 拼接 platforms/*.js → 适配器注册代码块(第一阶段基础设施,见 docs/PLATFORM_RULES_ROADMAP.md)
+// 见 scripts/lib/platform-adapter-iife.js;e2e 测试也用同一份逻辑
+const platformRegistrations = buildAdapterIIFE();
+if (platformRegistrations) {
+  src += '\n\n// ===== 平台适配器(由 build-extension.js 注入;勿手改)=====\n' + platformRegistrations;
+}
 
 fs.writeFileSync(OUT, src);
 console.log('✅ 生成', path.relative(process.cwd(), OUT), `(${(src.length / 1024).toFixed(1)}KB)`);

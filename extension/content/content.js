@@ -313,24 +313,7 @@
         projectSummary: '.project-exp-edit-wrapper textarea',
       },
     },
-    // Boss直聘: 字段无 id/name，全靠独特 placeholder 区分（离线 DOM 实测）
-    // 工作/项目都是"内容+业绩"双框,分开填(#4);项目页字段此前缺失(#6)
-    'www.zhipin.com': {
-      '*': {
-        company: 'input[placeholder*="华品博睿"]',
-        position: 'input[placeholder*="选择职位名称"]',
-        workContent: 'textarea[placeholder*="新员工入职培训"]', // 工作内容(3000字) ← summary
-        achievements: 'textarea[placeholder*="工作业绩"]', // 工作业绩(1000字) ← achievements
-        school: 'input[placeholder*="例如：北京大学"]',
-        major: 'input[placeholder*="例如：计算机科学与技术"]',
-        degree: 'input[placeholder*="选择学历/学制类型"]', // 组合选择器 "本科 / 全日制",走 fillBossDegree
-        projectName: 'input[placeholder*="直聘网"]',
-        projectRole: 'input[placeholder*="UI 设计师"]',
-        projectLink: 'input[placeholder*="github.com/erik"]',
-        projectSummary: 'textarea[placeholder*="描述该项目"]',
-        projectAchievements: 'textarea[placeholder="请填写内容"]',
-      },
-    },
+    // Boss直聘事实源已迁至 extension/content/platforms/zhipin.js (2026-08-21,第二阶段)
     // 国聘: 单页全弹层。override 只用于"同窗近似字段"消歧,且 id 必须在弹层间唯一
     // (#name/#birthdate 这类撞名 id 绝不能放这里;弹层门控 + 容器收窄负责其余的)
     'c.iguopin.com': {
@@ -340,14 +323,88 @@
     },
   };
 
-  function getPlatformOverride(key) {
-    // file:// 本地测试无 hostname，可用 window.__cvAutofillHostname 强制指定
+  // 平台适配器注册表（第一阶段基础设施，见 docs/PLATFORM_RULES_ROADMAP.md）
+  // 注册由 scripts/build-extension.js 注入，每个 platform/*.js 包裹成 IIFE 后
+  // 调用 registerPlatformAdapter(adapter)。本阶段只铺管道，旧 PLATFORM_OVERRIDES
+  // 仍是事实源（getPlatformOverride 中旧逻辑在前）；适配器 fallback 等第二阶段
+  // 把 PLATFORM_OVERRIDES 逐条迁移到各 platform/*.js 后才会真正生效。
+  const PlatformRegistry = {
+    candidates: [], // [{ detect(host), getOverrides(), getNotes(), isGeneric? }]
+    resolved: null, // 本次填充周期内缓存的命中适配器，避免重复 detect
+  };
+
+  function registerPlatformAdapter(adapter) {
+    if (adapter && typeof adapter.detect === 'function') {
+      PlatformRegistry.candidates.push(adapter);
+    }
+  }
+
+  function getPlatformAdapter() {
+    if (PlatformRegistry.resolved !== null) return PlatformRegistry.resolved;
+    const host = window.__cvAutofillHostname || location.hostname;
+    // 先按 detect(host) 匹配；旧平台文件 detect() 无参，包一层 try/catch 兼容
+    let matched = PlatformRegistry.candidates.find((a) => {
+      try { return a.detect(host); } catch { return a.detect(); }
+    });
+    // 兜底：generic（标记 isGeneric）保证一定有适配器
+    if (!matched) matched = PlatformRegistry.candidates.find((a) => a.isGeneric) || null;
+    PlatformRegistry.resolved = matched;
+    return matched;
+  }
+
+  // 解包适配器 getOverrides() 的条目：支持 string（直接 selector）或 { selector } 对象
+  function unwrapOverride(entry) {
+    if (!entry) return null;
+    if (typeof entry === 'string') return entry;
+    if (typeof entry === 'object' && typeof entry.selector === 'string') return entry.selector;
+    return null;
+  }
+
+  // 从适配器 getOverrides() 中按 section 取 key
+  // 支持三种形态:
+  //   平铺:       { key: { selector } }                — section 忽略
+  //   按 section: { education: { key: { selector } } }  — 按传入 section 命中
+  //   混合:       { '*': { key: ... }, education: {...} } — '*' 兜底
+  // 判定"是不是按 section 分组": 顶层任一 value 是对象且没有 .selector 字段,就当作分组形态
+  function lookupAdapterOverride(ov, key, section) {
+    if (!ov || typeof ov !== 'object') return null;
+    const values = Object.values(ov);
+    const isSectionGrouped = values.some((v) => v && typeof v === 'object' && !v.selector);
+    if (!isSectionGrouped) {
+      return unwrapOverride(ov[key]);
+    }
+    // 按 section 分组: 先 section 命中,再 '*' 兜底
+    if (section && ov[section]) {
+      const hit = unwrapOverride(ov[section][key]);
+      if (hit) return hit;
+    }
+    if (ov['*']) {
+      return unwrapOverride(ov['*'][key]);
+    }
+    return null;
+  }
+
+  function getPlatformOverride(key, section = null) {
+    // 1. 旧 PLATFORM_OVERRIDES 优先（事实源，保持行为零变化）
     const host = window.__cvAutofillHostname || location.hostname;
     const byHost = PLATFORM_OVERRIDES[host];
-    if (!byHost) return null;
-    const editType = new URLSearchParams(location.search).get('editType') || '';
-    const section = byHost[editType] || byHost['*'];
-    return section?.[key] || null;
+    if (byHost) {
+      const editType = new URLSearchParams(location.search).get('editType') || '';
+      const sectionOld = byHost[editType] || byHost['*'];
+      const fromOld = sectionOld?.[key];
+      if (fromOld) return fromOld;
+    }
+    // 2. 适配器 fallback（第二阶段迁移后才生效）
+    const adapter = getPlatformAdapter();
+    if (adapter && typeof adapter.getOverrides === 'function') {
+      try {
+        const ov = adapter.getOverrides();
+        return lookupAdapterOverride(ov, key, section);
+      } catch {
+        return null;
+      }
+    }
+    return null;
   }
 
   function getFieldText(el) {
@@ -921,8 +978,10 @@
 
     // 身份字段(公司/学校/项目名)的元素定位:覆盖选择器优先,否则按规则打分。
     // 用于"编辑面板绑定检查":面板身份框已被占用且≠CV 选中段 → 整段不填,防止串数据(#5)
+    // section 从身份字段推断:适配器可按 section 区分 selector(如猎聘 eduExp.school / workExp.company)
     function findFieldEl(key, root = document) {
-      const sel = getPlatformOverride(key);
+      const identitySection = { company: 'experience', school: 'education', projectName: 'projects' }[key] || null;
+      const sel = getPlatformOverride(key, identitySection);
       if (sel) {
         const el = root.querySelector(sel);
         if (el) return el;
@@ -983,10 +1042,11 @@
             report,
             label,
             scanRoot,
-            isManual
+            isManual,
+            'experience'
           );
         } else {
-          await fillRepeatedSection(['company', 'position', 'period', 'highlights'], { ...exp, highlights: mergedExp }, report, label, scanRoot, isManual);
+          await fillRepeatedSection(['company', 'position', 'period', 'highlights'], { ...exp, highlights: mergedExp }, report, label, scanRoot, isManual, 'experience');
         }
       }
       }
@@ -1011,7 +1071,7 @@
           if (picked.override) report.filled.push({ key: 'education', value: `页面已存在同名片段,按第 ${picked.index + 1} 段覆盖填入` });
           else if (picked.manual) report.filled.push({ key: 'education', value: `手动选择第 ${picked.index + 1} 段` });
           else if (picked.index > 0) report.filled.push({ key: 'education', value: `前 ${picked.index} 段已在页面,填第 ${picked.index + 1} 段` });
-          await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label, scanRoot, isManual);
+          await fillRepeatedSection(['school', 'major', 'degree', 'period', 'campus'], picked.item, report, label, scanRoot, isManual, 'education');
         }
       }
     }
@@ -1052,7 +1112,8 @@
               report,
               label,
               scanRoot,
-              isManual
+              isManual,
+              'projects'
             );
           } else if (isGp) {
             // 国聘项目弹层三框: 介绍←summary、角色←role、职责←highlights(命中"项目职责"别名);
@@ -1069,7 +1130,8 @@
               report,
               label,
               scanRoot,
-              isManual
+              isManual,
+              'projects'
             );
           } else {
             await fillRepeatedSection(
@@ -1078,7 +1140,8 @@
               report,
               label,
               scanRoot,
-              isManual
+              isManual,
+              'projects'
             );
           }
         }
@@ -1129,7 +1192,7 @@
     return (el.value || '').includes(degree.slice(0, 2));
   }
 
-  async function fillRepeatedSection(keys, data, report, label, root = document, isManual = false) {
+  async function fillRepeatedSection(keys, data, report, label, root = document, isManual = false, section = null) {
     const inputs = Array.from(root.querySelectorAll('input, textarea, select')).filter((el) => {
       const type = el.type;
       return type !== 'hidden' && type !== 'submit' && type !== 'button';
@@ -1224,7 +1287,7 @@
 
       // Boss 学历组合选择器(#9): 点开面板选"学历 / 学制"两段,缺学制默认全日制
       if (key === 'degree' && (window.__cvAutofillHostname || location.hostname).includes('zhipin.com')) {
-        const sel = getPlatformOverride('degree');
+        const sel = getPlatformOverride('degree', 'education');
         const el = sel && document.querySelector(sel);
         if (el && !el.classList.contains(FILLED_CLASS)) {
           // 已占用(#5): 值含目标学历→未改动;不同学历→自动模式不覆盖,手动模式重选覆盖(决策#3)
@@ -1251,7 +1314,7 @@
       }
 
       // 平台覆盖选择器优先（rc_select_* 等零文本信号字段）
-      const overrideSel = getPlatformOverride(key);
+      const overrideSel = getPlatformOverride(key, section);
       if (overrideSel) {
         const el = root.querySelector(overrideSel);
         if (el && !el.classList.contains(FILLED_CLASS)) {
@@ -1671,5 +1734,409 @@
     renderPickBar,
     isResumePage,
     FIELD_RULES,
+    registerPlatformAdapter, // 第二阶段:e2e 测试通过 eval IIFE 注入适配器
   };
+})();
+
+
+// ===== 平台适配器(由 build-extension.js 注入;勿手改)=====
+(function () {
+  var __adapter = (function () {
+// 猎聘 (liepin.com) 平台适配器
+// 当前基于首页公开 DOM 推测；真实申请页需登录态后补充
+function detect() {
+  return /liepin\.com/.test(location.hostname);
+}
+function getOverrides() {
+  return {
+    // 登录/注册页可见字段
+    phone: {
+      selector: 'input#tel, input[placeholder*="手机号"]',
+    },
+    smsCode: {
+      selector: 'input#smsCode, input[placeholder*="验证码"]',
+    },
+    // 简历编辑页（已验证）
+    fullName: {
+      selector: 'input#realName',
+    },
+    birthDate: {
+      selector: 'input#birthday',
+    },
+    workStatus: {
+      selector: 'input#workStatusCode',
+    },
+    politicalStatus: {
+      selector: 'input#politicalStatusCode',
+    },
+    nowSalary: {
+      selector: 'input#nowSalary',
+    },
+    nowSalaryMonths: {
+      selector: 'input#nowSalaryMonths',
+    },
+    wechat: {
+      selector: 'input#wechat',
+    },
+    // 自我评价（editType=selfAssess，已验证）
+    selfAssess: {
+      selector: 'textarea#selfAssess',
+    },
+    // 求职意向（editType=jobWant&editId=<id>，已验证）
+    wantSalaryLow: {
+      selector: 'input#wantSalaryLow',
+    },
+    wantSalaryHigh: {
+      selector: 'input#wantSalaryHigh',
+    },
+    wantSalaryMonths: {
+      selector: 'input#wantSalaryMonths',
+    },
+    // 工作经历（editType=workExp&editId=<id>，已验证）
+    // 公司/职位是 antd Select 虚拟下拉（rc_select_*），需 click 打开→选选项，不能当普通 input 填
+    workDuty: {
+      selector: 'textarea#duty',
+    },
+    workTypeIntern: {
+      selector: 'input#workType', // 实习 checkbox
+    },
+    // 教育经历（editType=eduExp&editId=<id>，已验证）
+    eduDegree: {
+      selector: 'input#degree', // 学历（antd Select 搜索框）
+    },
+    eduExperience: {
+      selector: 'textarea#experience', // 在校经历
+    },
+    // 技能标签（editType=labels，已验证）：input[placeholder*="请输入技能关键词"]
+    skillKeyword: {
+      selector: 'input[placeholder*="请输入技能关键词"]',
+    },
+    // 语言能力（editType=language&editId=<id>，已验证）
+    langCode: {
+      selector: 'input#code', // 语言
+    },
+    langDegree: {
+      selector: 'input#degreeCode', // 熟练程度
+    },
+    langLevel: {
+      selector: 'input#levelCode', // 语言等级
+    },
+    // 简历/申请页常见字段（待进一步验证）
+    email: {
+      selector: 'input[type="email"], input[placeholder*="邮箱"]',
+    },
+    location: {
+      selector: 'input[placeholder*="城市"], input[name*="city"], input#rc_select_0',
+    },
+    gender: {
+      selector: 'input[name*="gender"], input[name*="sex"]',
+    },
+    experienceYears: {
+      selector: 'select[name*="workYear"], input[placeholder*="工作年限"], input#workStatusCode',
+    },
+    title: {
+      selector: 'input[placeholder*="职位"], input[name*="jobTitle"]',
+    },
+    summary: {
+      selector: 'textarea[placeholder*="自我评价"], textarea[placeholder*="自我介绍"]',
+    },
+    company: {
+      selector: 'input[placeholder*="公司名称"]',
+    },
+    position: {
+      selector: 'input[placeholder*="职位名称"]',
+    },
+    school: {
+      selector: 'input[placeholder*="学校"]',
+    },
+    major: {
+      selector: 'input[placeholder*="专业"]',
+    },
+    degree: {
+      selector: 'select[name*="degree"], input[placeholder*="学历"]',
+    },
+  };
+}
+function getNotes() {
+  return [
+    '猎聘简历编辑页 URL: https://c.liepin.com/resume/edit?editType=basicInfo',
+    '已验证字段：#realName（姓名）、#birthday（出生日期）、#workStatusCode（目前状态）、#politicalStatusCode（政治面貌）、#nowSalary（月薪）、#nowSalaryMonths（月数）、#wechat（微信号）',
+    '各模块编辑入口: https://c.liepin.com/resume/edit?editType=<type>&editId=<id> —— editId 必填，缺省回退 basicInfo',
+    '已验证 editType: basicInfo / selfAssess / jobWant / workExp / eduExp / labels / language；editId 需点击页面上 span.action-edit 获取',
+    'selfAssess: textarea#selfAssess',
+    'jobWant: #wantSalaryLow / #wantSalaryHigh / #wantSalaryMonths + rc_select_0/1/2（城市/职位等 antd Select）',
+    'workExp: rc_select_0（公司，antd Select）、开始/结束时间 input、rc_select_2（职位）、textarea#duty（职责业绩）、#workType（实习 checkbox）、#shieldComp（屏蔽公司 checkbox）',
+    'eduExp: rc_select_0（学校）、#degree（学历）、是否统招 checkbox、rc_select_2（专业）、开始/结束时间、textarea#experience（在校经历）',
+    'labels（技能标签）: input[placeholder*="请输入技能关键词"]',
+    'language: #code（语言）、#degreeCode（熟练程度）、#levelCode（语言等级）',
+    '该简历页未出现独立 projectExp 模块（项目经历可能挂在工作经下或简历未添加）。',
+    '表单采用 Ant Design，label 在 .ant-form-item-label 中，需特殊处理。',
+    'antd Select（rc_select_*）是虚拟下拉：click 打开 → 查找选项 → click 选中，不能用 native setter 填值。',
+  ];
+}
+
+return {
+    detect: typeof detect === 'function' ? detect : undefined,
+    getOverrides: typeof getOverrides === 'function' ? getOverrides : undefined,
+    getNotes: typeof getNotes === 'function' ? getNotes : undefined,
+    getPlatformInfo: typeof getPlatformInfo === 'function' ? getPlatformInfo : undefined,
+    getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
+    getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
+    getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined
+};
+  })();
+  __adapter.isGeneric = false;
+  if (typeof window !== 'undefined' && window.__cvAutofill && typeof window.__cvAutofill.registerPlatformAdapter === 'function') {
+    window.__cvAutofill.registerPlatformAdapter(__adapter);
+  }
+})();
+
+(function () {
+  var __adapter = (function () {
+// 智联招聘 (zhaopin.com) 平台适配器
+// 当前基于首页公开 DOM 推测；真实申请页需登录态后补充
+function detect() {
+  return /zhaopin\.com/.test(location.hostname);
+}
+function getOverrides() {
+  return {
+    // 登录/注册页可见字段
+    phone: {
+      selector: 'input[id*="phone"], input[placeholder*="手机号"]',
+    },
+    smsCode: {
+      selector: 'input[id*="validate_code"], input[placeholder*="验证码"]',
+    },
+    accept: {
+      selector: 'input#accept, input[name="accept"]',
+    },
+    // 简历编辑页（已验证）
+    fullName: {
+      selector: 'input[placeholder*="真实姓名"], input[placeholder*="姓名"]',
+    },
+    birthDate: {
+      selector: 'input[placeholder*="生日"], input[placeholder*="出生"]',
+    },
+    workStartDate: {
+      selector: 'input[placeholder*="参加工作时间"]',
+    },
+    company: {
+      selector: 'input[placeholder*="公司名称"]',
+    },
+    workContent: {
+      selector: 'textarea[placeholder*="工作内容"]',
+    },
+    projectName: {
+      selector: 'input[placeholder*="必填"]',
+    },
+    school: {
+      selector: 'input[placeholder*="学校名称"]',
+    },
+    major: {
+      selector: 'input[placeholder*="专业名称"]',
+    },
+    certificateName: {
+      selector: 'input[placeholder*="必填"]',
+    },
+    // 简历/申请页常见字段（待进一步验证）
+    email: {
+      selector: 'input[type="email"], input[placeholder*="邮箱"]',
+    },
+    location: {
+      selector: 'input[placeholder*="城市"], input[name*="city"]',
+    },
+    gender: {
+      selector: 'input[name*="gender"], input[name*="sex"]',
+    },
+    experienceYears: {
+      selector: 'select[name*="workYear"], input[placeholder*="工作年限"]',
+    },
+    title: {
+      selector: 'input[placeholder*="职位"], input[name*="jobTitle"]',
+    },
+    summary: {
+      selector: 'textarea[placeholder*="自我评价"], textarea[placeholder*="自我介绍"]',
+    },
+    position: {
+      selector: 'input[placeholder*="职位名称"]',
+    },
+    degree: {
+      selector: 'select[name*="degree"], input[placeholder*="学历"]',
+    },
+  };
+}
+function getNotes() {
+  return [
+    '智联简历编辑页 URL: https://i.zhaopin.com/resume/',
+    '已验证字段：真实姓名（placeholder="请填写真实姓名"）、生日（placeholder="请选择生日"）、参加工作时间（placeholder="请选择参加工作时间"）',
+    '已验证字段：公司名称（placeholder="请输入公司名称"）、工作内容（textarea placeholder="请输入工作内容"）',
+    '已验证字段：项目名称（placeholder="必填"）、项目描述（textarea placeholder="更完善的项目信息"）',
+    '已验证字段：学校名称（placeholder="请输入学校名称"）、专业名称（placeholder="请输入专业名称"）、入学时间、毕业时间',
+    '已验证字段：证书名称（placeholder="必填"）',
+    '编辑按钮 class: profile-pre-edit / job-exp-pre-item-edit / wanna-edit / project-exp-pre-item-edit / certificate-edit',
+    '编辑按钮默认不可见，需要 scrollIntoView 或悬停后才显示。',
+  ];
+}
+
+return {
+    detect: typeof detect === 'function' ? detect : undefined,
+    getOverrides: typeof getOverrides === 'function' ? getOverrides : undefined,
+    getNotes: typeof getNotes === 'function' ? getNotes : undefined,
+    getPlatformInfo: typeof getPlatformInfo === 'function' ? getPlatformInfo : undefined,
+    getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
+    getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
+    getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined
+};
+  })();
+  __adapter.isGeneric = false;
+  if (typeof window !== 'undefined' && window.__cvAutofill && typeof window.__cvAutofill.registerPlatformAdapter === 'function') {
+    window.__cvAutofill.registerPlatformAdapter(__adapter);
+  }
+})();
+
+(function () {
+  var __adapter = (function () {
+// Boss直聘 (zhipin.com) 平台适配器
+// 基于 SingleFile 保存的真实编辑页 DOM 离线分析(test/dom/boss/,2026-08-12)
+// ⚠️ warlock 反爬极严:自动化浏览器实例/CDP 驱动导航直接 about:blank,F12/Ctrl+S 杀标签。
+//    填充执行必须寄生在用户真实浏览器内(Tampermonkey / MV3 扩展 content script)。
+//
+// 第二阶段(2026-08-21): selector 事实从 prototype/cv-autofill.user.js PLATFORM_OVERRIDES 迁出。
+// 所有 selector 与 user.js 历史值完全一致;后续发现真站变化时改本文件,user.js 对应条目已删。
+//
+// 第二阶段构建脚本需要识别 ESM export 关键字,由 scripts/lib/platform-adapter-iife.js
+// 剥 `export` 后包成 IIFE 注入 content.js / e2e。一律用 `export function` 形式。
+function detect() {
+  // 第二阶段:跟 user.js 其它 host 判断保持一致,优先 __cvAutofillHostname (e2e 用)
+  const host = (typeof window !== 'undefined' && window.__cvAutofillHostname) || location.hostname;
+  return /zhipin\.com/.test(host);
+}
+function getOverrides() {
+  return {
+    // 工作经历编辑页(已验证):所有字段无 id/name,全靠独特 placeholder
+    company: {
+      selector: 'input[placeholder*="华品博睿"]', // "例如: 北京华品博睿网络技术有限公司"
+    },
+    position: {
+      selector: 'input[placeholder*="选择职位名称"]', // 选择器控件
+    },
+    workContent: {
+      selector: 'textarea[placeholder*="新员工入职培训"]', // 工作内容,3000 字上限 ← summary
+    },
+    achievements: {
+      selector: 'textarea[placeholder*="工作业绩"]', // 工作业绩,1000 字上限 ← achievements
+    },
+    // 教育经历编辑页(已验证)
+    degree: {
+      selector: 'input[placeholder*="选择学历/学制类型"]', // 组合选择器 "本科 / 全日制",走 fillBossDegree
+    },
+    school: {
+      selector: 'input[placeholder*="例如：北京大学"]',
+    },
+    major: {
+      selector: 'input[placeholder*="例如：计算机科学与技术"]',
+    },
+    // 项目经历编辑页(已验证)
+    projectName: {
+      selector: 'input[placeholder*="直聘网"]', // "例如: 直聘网"
+    },
+    projectRole: {
+      selector: 'input[placeholder*="UI 设计师"]', // "例如: UI 设计师"
+    },
+    projectLink: {
+      selector: 'input[placeholder*="github.com/erik"]',
+    },
+    projectSummary: {
+      selector: 'textarea[placeholder*="描述该项目"]',
+    },
+    projectAchievements: {
+      selector: 'textarea[placeholder="请填写内容"]',
+    },
+  };
+}
+function getNotes() {
+  return [
+    '简历编辑页 URL: https://www.zhipin.com/web/geek/resume',
+    '日期格式是 YYYY-MM(如 2025-08),不是猎聘/智联的中文年月。',
+    '两个日期框共用同一 placeholder:工作经历为"选择在职时间",项目经历为"选择年月",按 DOM 顺序区分开始/结束。',
+    '工作经历有工作内容(3000字)+工作业绩(1000字)两个 textarea;项目经历同理(描述+业绩)。',
+    '学历是组合选择器("本科 / 全日制"),文本直接填入可能不生效,需点选。',
+    '至今 checkbox 在工作经历第二个日期框附近。',
+    '反爬:warlock SDK 检测自动化实例/CDP 驱动导航 → about:blank;F12、Ctrl+S 均会杀标签。',
+    'API 备用通道:/wapi/zpgeek/resume/{baseinfo,workexp,eduexp,projectexp}/{query,save}.json;baseinfo query 已用 curl+cookie 验证可读,其余 query 缺未知参数(200016),save 预计需 warlock 运行时签名。',
+    '离线 DOM 夹具:test/dom/boss/*.html(SingleFile 保存),本地 E2E: test/e2e-boss.test.js。',
+  ];
+}
+
+// 第二阶段预留接口（草案见 docs/PLATFORM_RULES.md），第三阶段消费
+function getPlatformInfo() {
+  return { name: 'Boss直聘', host: /zhipin\.com/, supportAutoFill: true, defaultModules: ['education', 'experience', 'projects'] };
+}
+function getModuleRules() {
+  return {
+    education: { title: '教育经历', isDialog: false, entryMarker: { field: 'school' } },
+    experience: { title: '工作经历', isDialog: false, entryMarker: { field: 'company' } },
+    projects: { title: '项目经历', isDialog: false, entryMarker: { field: 'projectName' } },
+  };
+}
+function getControlStrategies() {
+  return { datepicker: 'native', select: 'manual', textarea: 'split' }; // split = Boss 双框拆分
+}
+function getFieldTransformers() {
+  return {
+    degree: (cv) => {
+      // CV 只有学历时,默认补"全日制"
+      const [deg, type] = String(cv).split(/[\/ ]/);
+      return type ? `${deg} / ${type}` : `${deg} / 全日制`;
+    },
+  };
+}
+
+return {
+    detect: typeof detect === 'function' ? detect : undefined,
+    getOverrides: typeof getOverrides === 'function' ? getOverrides : undefined,
+    getNotes: typeof getNotes === 'function' ? getNotes : undefined,
+    getPlatformInfo: typeof getPlatformInfo === 'function' ? getPlatformInfo : undefined,
+    getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
+    getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
+    getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined
+};
+  })();
+  __adapter.isGeneric = false;
+  if (typeof window !== 'undefined' && window.__cvAutofill && typeof window.__cvAutofill.registerPlatformAdapter === 'function') {
+    window.__cvAutofill.registerPlatformAdapter(__adapter);
+  }
+})();
+
+(function () {
+  var __adapter = (function () {
+// 通用平台适配器
+// 当没有匹配到特定平台时使用，完全依赖启发式字段解析
+function detect() {
+  return true;
+}
+function getOverrides() {
+  return {};
+}
+function getNotes() {
+  return [
+    '通用适配器仅依赖 autocomplete / label / name / id / placeholder 等启发式规则。',
+    '对于未知企业人才库或海外 ATS，通常先走此适配器。',
+  ];
+}
+
+return {
+    detect: typeof detect === 'function' ? detect : undefined,
+    getOverrides: typeof getOverrides === 'function' ? getOverrides : undefined,
+    getNotes: typeof getNotes === 'function' ? getNotes : undefined,
+    getPlatformInfo: typeof getPlatformInfo === 'function' ? getPlatformInfo : undefined,
+    getModuleRules: typeof getModuleRules === 'function' ? getModuleRules : undefined,
+    getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
+    getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined
+};
+  })();
+  __adapter.isGeneric = true;
+  if (typeof window !== 'undefined' && window.__cvAutofill && typeof window.__cvAutofill.registerPlatformAdapter === 'function') {
+    window.__cvAutofill.registerPlatformAdapter(__adapter);
+  }
 })();

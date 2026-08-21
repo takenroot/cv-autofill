@@ -300,16 +300,8 @@
 
   // 平台已知选择器覆盖（真机实测）：rc_select_* 这类零文本信号的字段通用打分摸不到，
   // 按 host + editType(猎聘模块参数)直接指定。MV3 迁移时由 platforms/*.js 取代。
-  // 第二阶段(2026-08-21): Boss / 猎聘事实源已迁移,剩余智联 / 国聘
+  // 第二阶段(2026-08-21): Boss / 猎聘 / 智联事实源已迁移,剩余国聘
   const PLATFORM_OVERRIDES = {
-    // 智联项目面板: 名称框 placeholder 只有"必填"二字,描述框是鸡汤文案,通用匹配必漏(#8)
-    // 锚点也摸不到 → 面板容器级覆盖
-    'i.zhaopin.com': {
-      '*': {
-        projectName: '.project-exp-edit-wrapper input[placeholder="必填"]',
-        projectSummary: '.project-exp-edit-wrapper textarea',
-      },
-    },
     // Boss直聘事实源已迁至 extension/content/platforms/zhipin.js (2026-08-21,第二阶段)
     // 国聘: 单页全弹层。override 只用于"同窗近似字段"消歧,且 id 必须在弹层间唯一
     // (#name/#birthdate 这类撞名 id 绝不能放这里;弹层门控 + 容器收窄负责其余的)

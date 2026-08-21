@@ -27,46 +27,58 @@
 
 ```
 project/cv-autofill/
-├── extension/                    # Chrome MV3 扩展（主形态）
+├── extension/                          # Chrome MV3 扩展（主形态）
 │   ├── manifest.json
-│   ├── popup/                    # 上传 CV JSON + 校验 + 预览
+│   ├── popup/                          # 上传 CV JSON + 校验 + 预览
 │   │   ├── popup.html
 │   │   └── popup.js
-│   └── content/content.js        # ⚠️ 生成物，勿手改
+│   ├── content/
+│   │   ├── content.js                  # ⚠️ 生成物，勿手改（build-extension.js 产出）
+│   │   └── platforms/                  # 平台适配器（事实源之一，每个平台一个文件）
+│   │       ├── generic.js              # 兜底适配器（detect 永远 true）
+│   │       ├── zhipin.js               # Boss 直聘
+│   │       ├── liepin.js               # 猎聘（getOverrides 按 section 分组）
+│   │       ├── zhaopin.js              # 智联招聘
+│   │       └── guopin.js               # 国聘（detectEditSection 整函数内置）
 ├── prototype/
-│   └── cv-autofill.user.js       # 引擎单一事实源（Tampermonkey 原型）
-├── scripts/                      # 构建与工具脚本
-│   ├── build-extension.js        # 从 userscript 生成 content.js
-│   ├── build-fields.js           # 从 schema 生成 fields.json（tier 按规则计算）
-│   ├── build-matrix.js           # 从 schema+labels.json 生成 PLATFORM_FIELDS.md 表格
-│   ├── probe.js                  # 通用平台字段转储（配置驱动）
-│   ├── suggest-fields.js         # 转储 → 词典查表 → 字段归纳报告
-│   ├── fill-sgcc.js              # 国家电网招聘平台 CDP 一键填充
-│   └── lib/value-setter.js       # 通用 DOM 值写入器（input/select/radio/checkbox/datepicker）
-├── schema/                       # 字段事实源
-│   ├── cv-superset.schema.json   # 六平台字段超集 JSON Schema（含 x-platforms 元数据）
-│   ├── labels.json               # 别名词典 + 每平台事实（必填/备注/输入类型）
-│   └── fields.json               # ⚠️ 生成物，勿手改
-├── platforms.config.json         # 各平台 probe 配置（模块 URL/cookies/夹具）
-├── docs/                         # 项目文档
-│   ├── PLATFORM_FIELDS.md        # 字段×平台矩阵（表格区为生成物）
-│   ├── KNOWN_ISSUES.md           # 实测问题清单与修复状态
-│   ├── CHANGELOG.md              # 逐日变更记录（项目根目录也有此文件）
+│   └── cv-autofill.user.js             # 引擎单一事实源（Tampermonkey 原型，引擎层无平台特例）
+├── scripts/                            # 构建与工具脚本
+│   ├── build-extension.js              # 从 userscript 生成 content.js（注入适配器 IIFE 块）
+│   ├── build-fields.js                 # 从 schema 生成 fields.json（tier 按规则计算）
+│   ├── build-matrix.js                 # 从 schema+labels.json 生成 PLATFORM_FIELDS.md 表格
+│   ├── probe.js                        # 通用平台字段转储（配置驱动）
+│   ├── suggest-fields.js               # 转储 → 词典查表 → 字段归纳报告
+│   ├── fill-sgcc.js                    # 国家电网招聘平台 CDP 一键填充
+│   └── lib/
+│       ├── value-setter.js             # 通用 DOM 值写入器（input/select/radio/checkbox/datepicker）
+│       └── platform-adapter-iife.js    # 适配器 ESM → IIFE 注入（build-extension 和 e2e 共用）
+├── schema/                             # 字段事实源
+│   ├── cv-superset.schema.json         # 六平台字段超集 JSON Schema（含 x-platforms 元数据）
+│   ├── labels.json                     # 别名词典 + 每平台事实（必填/备注/输入类型）
+│   └── fields.json                     # ⚠️ 生成物，勿手改
+├── platforms.config.json               # 各平台 probe 配置（模块 URL/cookies/夹具）
+├── docs/                               # 项目文档
+│   ├── PLATFORM_FIELDS.md              # 字段×平台矩阵（表格区为生成物）
+│   ├── PLATFORM_RULES.md               # 平台适配器接口规范（草案）
+│   ├── PLATFORM_RULES_ROADMAP.md       # 平台规则改造路线图（5 阶段进度）
+│   ├── KNOWN_ISSUES.md                 # 实测问题清单与修复状态
+│   ├── CHANGELOG.md                    # 逐日变更记录（项目根目录也有此文件）
 │   └── ...
-├── test/                         # 测试、夹具、probe 产物
-│   ├── *.test.js                 # 数据链测试 + E2E
-│   ├── test-form.html            # 本地回归测试表单
-│   ├── fixtures/cv-sample.json   # 示例 CV
-│   ├── probes/                   # 通用 probe 输出（只含字段结构，可提交）
-│   ├── probe-archive/            # 旧散装 probe 脚本备份
-│   ├── cookies/                  # 登录态 cookies（gitignored）
-│   └── dom/                      # 离线 DOM 夹具（gitignored）
+├── test/                               # 测试、夹具、probe 产物
+│   ├── *.test.js                       # 数据链测试 + E2E
+│   ├── test-form.html                  # 本地回归测试表单
+│   ├── fixtures/cv-sample.json         # 示例 CV
+│   ├── probes/                         # 通用 probe 输出（只含字段结构，可提交）
+│   ├── probe-archive/                  # 旧散装 probe 脚本备份
+│   ├── cookies/                        # 登录态 cookies（gitignored）
+│   └── dom/                            # 离线 DOM 夹具（gitignored）
 └── package.json
 ```
 
 ### 单一事实源规则
 
-- **引擎事实源**：`prototype/cv-autofill.user.js`。所有核心填充逻辑、字段匹配规则、平台覆盖选择器都在这里。
+- **引擎事实源**：`prototype/cv-autofill.user.js`。所有核心填充逻辑、字段匹配规则、通用打分算法、`detectFields` / `fillForm` / `setValue` 等流程都在这里。**引擎层不包含任何平台特例**（如日期格式 / 拆框行为 / 编辑区识别 / URL 过滤规则均通过 `getPlatformConfig(adapter)` 读适配器声明）。
+- **平台规则事实源**：`extension/content/platforms/*.js`。每个平台一个文件,导出 7 方法 (`detect` / `getOverrides` / `getNotes` / `getPlatformInfo` / `getModuleRules` / `getControlStrategies` / `getFieldTransformers`) + 可选平台特异方法(`fillCompositeDegree` / `detectEditSection`)。
 - **字段事实源**：`schema/cv-superset.schema.json` + `schema/labels.json`。字段有哪些、哪些平台出现、是否必填，以这里为准。
 - **生成物（严禁手改）**：
   - `extension/content/content.js`（由 `build-extension.js` 生成）
@@ -162,7 +174,7 @@ node test/e2e-liepin.test.js     # 猎聘可能对自动化实例 IP 级封控
   - **自动模式**（popup 开启）：面板打开时自动填充；已有不同内容不覆盖、面板归属不符整段跳过。
 - ** Checkbox / radio 不参与文本匹配**，避免把文本填进布尔控件。
 - **antd 只读日期控件不写字**（国聘等站点只读日期写值会假成功）。
-- **URL 过滤**：悬浮按钮和自动填充只在在线简历页注入（Boss `/web/geek/resume`、猎聘 `/resume`、智联 `i.zhaopin.com/resume`、国聘 `c.iguopin.com/resume`）。
+- **URL 过滤**：悬浮按钮和自动填充只在在线简历页注入。URL 路径规则现在由各适配器的 `getPlatformInfo().resumePath` 声明（见 `extension/content/platforms/*.js`），引擎 `isResumePage()` 在首次调用时遍历非 generic 适配器收集并缓存。SPA pushState/replaceState/popstate 监听路由切换。manifest matches 保持域名级（SPA 需要 content script 常驻）。
 
 ## 常见修改入口
 
@@ -171,13 +183,21 @@ node test/e2e-liepin.test.js     # 猎聘可能对自动化实例 IP 级封控
 | 改填充逻辑 / 字段匹配规则 | `prototype/cv-autofill.user.js`，然后 `node scripts/build-extension.js` |
 | 新增/修改字段 | `schema/cv-superset.schema.json` + `schema/labels.json`，然后 build-fields/build-matrix |
 | 加新平台探测 | `platforms.config.json` + `npm run probe/suggest` |
+| **加新平台适配器（事实源外置）** | `extension/content/platforms/<platform>.js`（实现 7 方法；详见 `docs/PLATFORM_RULES.md`）|
+| **改已有平台 selector / 模块门控** | `extension/content/platforms/<platform>.js`（不要回写 `user.js`）|
+| **新增适配器导出方法**（如 `fillCompositeDegree`/`detectEditSection`） | 1) 在适配器 `export function`；2) 同步加进 `scripts/lib/platform-adapter-iife.js` 的 `SLOTS` 白名单；3) 引擎调用点 `typeof adapter.methodName === 'function'` 守卫 |
 | 改 SGCC 填充 | `scripts/fill-sgcc.js`（含页面端 `fillEngine`）和 `schema/labels.json` 的 sgcc 别名 |
 | 改 DOM 值写入底层 | `scripts/lib/value-setter.js` |
+| 改 iife 注入机制 | `scripts/lib/platform-adapter-iife.js`（被 build-extension 和所有 e2e 测试共用）|
 | 改 popup 上传/校验 | `extension/popup/popup.js`、`extension/popup/popup.html` |
+| 引擎是否真在调用适配器某能力 | `prototype/cv-autofill.user.js` 里的 `getPlatformConfig(adapter).xxx`，看 type guard 和默认值 |
 
 ## 注意事项
 
 - `extension/content/content.js` 是生成物，不要直接编辑；编辑 `prototype/cv-autofill.user.js` 后重新构建。
 - 修改 `schema/cv-superset.schema.json` 或 `schema/labels.json` 后，必须跑 `build-fields.js` 和 `build-matrix.js`，否则 `npm test` 会失败。
+- **平台适配器事实源已外置**：selector / 模块门控 / URL 过滤 / 日期格式 / 编辑区识别等"平台特异"逻辑全部在 `extension/content/platforms/*.js` 里。**不要回写到 `prototype/cv-autofill.user.js`**——引擎层应保持平台无关。第三阶段后 grep `host.includes('zhipin.com|liepin.com|iguopin.com|zhaopin.com')` 应为零代码命中（注释除外）。
+- **`scripts/lib/platform-adapter-iife.js` 的 `SLOTS` 列表是 iife 注入白名单**：每加一个新导出的平台特异方法（不在 7 方法草案内的），必须同步加进 `SLOTS`，否则 `__adapter.methodName` 是 undefined，`typeof adapter.methodName === 'function'` 守卫误判为"未实现"。第三阶段踩坑记录见 `docs/PLATFORM_RULES_ROADMAP.md`。
+- **新增 e2e 测试需注入适配器**：e2e 测试直接读 `prototype/cv-autofill.user.js` 裸文件不走 build，必须在 evaluate 内追加 `buildAdapterIIFE()` 注入（参考 `test/e2e-boss.test.js` 等已有模式）。
 - `test/cookies/`、`test/dom/`、`test/resume/`、`logs/` 都是 gitignored 的本地数据，不要把真实登录态或个人简历提交到仓库。
 - 本项目不是通用表单填充器，而是面向中国招聘网站简历页的高度特化方案；很多选择器来自真实页面实测或离线 DOM 分析，不要假设通用规则能覆盖新平台。

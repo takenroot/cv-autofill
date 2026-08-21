@@ -31,6 +31,55 @@
 
 连带修复:**position 规则加 avoid 负向词**("期望")——profile 停填后"期望职位"框(expectPosition)与工作经历职位同分 100,DOM 靠前抢走了 position 值(e2e 基础回归实测暴露);matchScore 新增 `avoid` 机制(命中 -60)
 
+### 重构(2026-08-21 PLATFORM_RULES 第二/三阶段)
+
+按 `docs/PLATFORM_RULES_ROADMAP.md` 落地平台规则层改造,**第一/二/三阶段合计 9 个 commit**。引擎 `prototype/cv-autofill.user.js` 净减约 100 行,平台规则全部外置到 `extension/content/platforms/*.js`;`user.js` 中不再有任何代码层面的 `host.includes(...)` 平台判断(grep 验证 8 处命中全为注释和文档说明)。
+
+#### 新增 — 第二阶段(平台适配器迁移)
+
+- **`scripts/lib/platform-adapter-iife.js`**(新模块):把 ESM 适配器文件(`.js`)包成 IIFE 字符串,供 `scripts/build-extension.js` 和 `test/e2e-*.test.js` 共享。ESM → IIFE 转换:剥 `export function` 关键字,generic 必须排最后(否则 `detect()` 永远返回 true 抢占第一命中位)。SLOTS 列表 = 9 个白名单 (`detect` / `getOverrides` / `getNotes` / `getPlatformInfo` / `getModuleRules` / `getControlStrategies` / `getFieldTransformers` / `fillCompositeDegree` / `detectEditSection`),**新增适配器方法必须同步加**(踩坑记录见 ROADMAP)。
+- **用户脚本暴露 `registerPlatformAdapter`**: `window.__cvAutofill.registerPlatformAdapter` 暴露,让 e2e 测试通过 `eval(USERSCRIPT + ADAPTER_IIFE)` 注入适配器(e2e 测试直接读 `user.js` 原文件不走 build,需手动注入)。
+- **4 个平台适配器迁移**(`extension/content/platforms/{zhipin,liepin,zhaopin,guopin}.js`):selector 事实源从 user.js `PLATFORM_OVERRIDES` 迁出;每个适配器实现 7 方法(`detect` / `getOverrides` / `getNotes` / `getPlatformInfo` / `getModuleRules` / `getControlStrategies` / `getFieldTransformers`),第三阶段消费。
+  - **zhipin.js** 重写:11 条 selector 与 user.js 旧值完全一致;补 `fillCompositeDegree` 异步方法(Boss 学历"本科 / 全日制"组合选择器 #9)。
+  - **liepin.js** 按 section 分组:`getOverrides()` 返回 `{ education: { ... }, experience: { ... } }`,引擎 `lookupAdapterOverride` 按 section 命中(适配猎聘特有 editType URL 参数语义)。
+  - **zhaopin.js**:2 条 override(智联项目面板容器级覆盖,带 `.project-exp-edit-wrapper` 限定)。
+  - **guopin.js**:1 条 override(`degree: '#education'` 学历框消歧);其它字段靠编辑区门控 + 容器内扫描。
+  - 推测 selector(Boss 9 / 猎聘 32 / 智联 20+ 个)迁移时即清理,适配器只放事实。
+- **`scripts/diff-platform-overrides.js`**(后续 Phase 5 已删):对比 user.js PLATFORM_OVERRIDES 与适配器 getOverrides() 的差异,作为迁移完成的验收工具(第二阶段末一次性工具,第三阶段完成退役)。
+- **测试适配器注入**: 4 个 e2e 测试文件(`e2e-boss` / `e2e-gp` / `e2e-liepin` / `e2e-zhaopin`)全部加 `buildAdapterIIFE` 注入,e2e 测试本身不再依赖 user.js 内嵌的事实源。
+
+#### 变更 — 第三阶段(引擎平台无关化,5 个 Phase)
+
+- **Phase 1 — `getPlatformConfig(adapter)` 聚合函数**: user.js 新增,聚合适配器 7 方法为 `{ platform, overrides, notes, moduleRules, controlStrategies, transformers }` 规范化对象;每个字段 `typeof` 守卫 + 安全默认值,generic.js(只 3 方法)调用不抛错。`formatCnDate` 删除 `host.includes('zhipin.com')` 分支,改为读 `config.transformers.date(year, month)`;fallback 中文年月保持原"猎聘/智联/其它"路径。4 个适配器各自声明 `date` 转换。
+- **Phase 2 — `fillBossDegree` 外置 + `isSplitContent` 下沉**: zhipin.js 导出 `fillCompositeDegree(el, degree, degreeType)`,只依赖标准 DOM API(`click` + `MouseEvent` + `setTimeout` + `querySelectorAll`),不调 user.js IIFE 内部 `dbg` / `setNativeValue` — 适配器代码在 IIFE 外注入,作用域隔离。user.js `fillBossDegree` 整函数删除(33 行);特例分支触发改为读 `config.controlStrategies.compositeSelect && typeof adapter.fillCompositeDegree === 'function'`。`isSplitContent` 从 `host.includes('zhipin.com')` 改为读 `config.controlStrategies.textarea === 'split'`(zhipin.js 设 `'split'`,其它不设)。
+- **Phase 3 — `detectGpDialog` 外置到 guopin.js**: 整函数(70 行)外置,内部分解为 `GP_MODULE_TITLES` 数据 + `CLASS_SECTION_PATTERNS` 数据 + `detectEditSection()` 算法。`isGp` 从 `host.includes('iguopin')` 改为读 `adapter.detectEditSection !== undefined`。
+- **Phase 4 — `RESUME_PAGE_RULES` 动态化 + 缓存**: 4 个适配器 `getPlatformInfo()` 加 `resumePath: RegExp` 字段;liepin / zhaopin / guopin 的 host 正则收紧为精确匹配(`/c\.liepin\.com/` / `/i\.zhaopin\.com/` / `/c\.iguopin\.com/`,与原 `RESUME_PAGE_RULES` 子串键一致,排除 www 误匹配);zhipin 保留 `/zhipin\.com/`(原 host key 为 `'zhipin.com'`,www/m 子域均覆盖)。user.js 删 `RESUME_PAGE_RULES` 数组,`collectResumePageRules()` 遍历 `PlatformRegistry.candidates` 非 generic 适配器收集并缓存到 `resumePageRulesCache`(首次调用构建);generic.js 不声明 `resumePath`,自然不在规则列表(决策 L)。`init()` 调用包 `setTimeout(0)` 让适配器 IIFE 先注册(踩坑:首次同步调用时 `PlatformRegistry.candidates` 仍为空)。
+- **Phase 5 — 清理**: 删除 `const PLATFORM_OVERRIDES = {}` 整块(已空对象,事实源全部在适配器);`getPlatformOverride(key, section)` 简化,直接 `getPlatformAdapter().getOverrides()` → `lookupAdapterOverride`,函数签名保留作为"通用 selector 查询入口"语义抽象;删除 `scripts/diff-platform-overrides.js`(第三阶段完成即退役,grep 验证替代)。
+
+#### 文档
+
+- **`docs/PLATFORM_RULES_ROADMAP.md`** 追加"第三阶段实际执行情况"段:5 commit 摘要表 + 3 个关键踩坑(SLOTS 白名单 / init 时机 / host 正则精确性)+ A2 通用 click-picker / composite-select 工具第四阶段后评估备注。
+- **`AGENTS.md`** 加入 git(原本是入口文档但未跟踪):项目概述、技术栈、目录结构、单一事实源规则、构建与测试命令、字段治理流程、平台适配器开发入口(详见 AGENTS.md 内"目录结构与代码组织"和"常见修改入口"两节)。
+
+#### 踩坑记录(详细见 ROADMAP)
+
+1. **SLOTS 列表白名单**: platform-adapter-iife.js 的 SLOTS 是 iife 注入白名单,新增适配器导出方法必须同步加,否则 `__adapter.methodName` 是 undefined,`typeof` 检查误判为"未实现"。
+2. **init() 调用时机**: user.js IIFE 末尾同步调 `init()` 时,适配器 IIFE 块还未执行,`PlatformRegistry.candidates` 为空,`isResumePage()` 返回 false,按钮不创建。修复 `setTimeout(init, 0)` 让出栈。
+3. **host 正则精确性**: 原 `RESUME_PAGE_RULES` 用子串匹配(`'i.zhaopin.com'`),改为正则匹配后若不收紧,`/zhaopin\.com/` 会误匹配 `www.zhaopin.com`。3 个平台 host 加 `i.` / `c.` 前缀。
+
+#### 验收
+
+- `npm test` 4/4 通过(数据链: fields-json / labels-json / build-matrix / suggest-fields)
+- 本地 e2e: basic + boss(10) + gp(14) + extension + auto-fill + popup 全过
+- 真实站点回归(e2e-zhaopin / e2e-liepin)需 test/cookies/ 有效登录态,猎聘 IP 封控可能整组跳过
+- 第三阶段后 `user.js` 中无任何代码层面的 `host.includes(...)` 平台判断(grep 验证)
+
+#### 下一步
+
+- **第四阶段(chn / gkld 低成本接入验证)**: 基于 `feature/platform-adapter-refactor` 开新分支,写 `platforms/{chn,gkld}.js`,manifest 加 host 权限,验证"只需写适配器 + 更新 manifest"目标。
+- **第五阶段(牛客网接入)**: 完整 SOP 演练,作为新流程首例。`scripts/probe-archive/probe-niuke.js` → `npm run suggest niuke` → 适配器 → e2e → 用户真站验证。
+- **A2 通用 click-picker / composite-select 工具提取**(ROADMAP 备注): 第四阶段评估,若牛客网 / chn / gkld 遇到类似组合选择器,提取通用工具到 `scripts/lib/click-composite.js`,Boss `fillCompositeDegree` 实现可作模板。
+
 ### 修复(国聘真站验证,2026-08-20)
 
 - **弹层形态纠正**:真站点"添加/编辑"不是弹层,是模块内联展开的 `.edit-section.<模块key>-edit-section`;页面上的 `.ant-modal` 只是"确定退出编辑吗"确认框。`detectGpDialog()` 改为优先识别可见内联编辑区(类名映射 work_experience→experience 等),保留弹层候选+结构化兜底

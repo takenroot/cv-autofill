@@ -314,3 +314,66 @@ zhilian/   ZhiLian.java (25K) + ZhilianConfig.java     ← 无 Locators.java
 | 是否加"用户自定义 selector 覆盖" | **未来**（等用户提需求） |
 
 **这次调研的本质**：**确认我们的第三阶段决策正确**（平台适配器接口、引擎平台无关、渐进式迁移），**没引入新功能也没改变架构**。
+
+### Boss DevTools 检测 MVP 验证（2026-08-21）
+
+#### 用户新发现
+
+**F12 / console 检测**：Boss 直聘对 DevTools 打开本身检测极其严格，**打开 DevTools 立刻跳 about:blank**。用户期望绕过检测后能做更好的自动填充工作（从离线 DOM 夹具升级到真站）。
+
+#### MVP 探查目标
+
+非做"完整绕过"，而是**小 MVP 验证"绕过成本/收益"**：
+1. 探查 Boss 实际用了哪些 DevTools 检测 API（console.log / outerHeight / RegExp.toString / navigator.webdriver / Debug / window.chrome.devtools）
+2. 验证 loks666 `anti-detection.js` 思路能否借鉴
+3. 决定是否值得做"绕过 DevTools 检测"工作
+
+#### 探查方法
+
+写 `test/boss-stay.js` + `test/boss-stay2.js`：
+- 用 Playwright 启动 chromium + 加 zhipin-v2 cookies + 访问 jobs 页面
+- 注入 hooks（借 loks666 思路：`Function.prototype.toString` 伪装 + `console.log` 过滤 + `location` 重定向拦截）
+- 监听所有跳转 + 关键 API 调用 + WAF 请求
+
+#### 关键发现
+
+**Warlock 检测的不是 DevTools，是 Chromium 自动化痕迹**：
+
+| 探查场景 | 期望 | 实际 |
+|---|---|---|
+| Playwright headless + zhipin-v2 cookies + jobs URL | 加载成功 | **3 秒内跳 about:blank** |
+| hooks 注入 location.href 拦截 | 拦截重定向 | `Cannot redefine property: href` — Boss **先于我们的 hooks 跑**，锁死了 location.href |
+| console.log 钩子 | 拦截日志 | Boss 加载后页面就 about:blank，**hooks 实际没运行** |
+| 模拟 resize / console.trace 触发 DevTools | 触发检测 | 页面已 about:blank，**无法触发** |
+
+#### 关键结论
+
+1. **Boss 自动化痕迹检测在 hooks 加载之前就完成**（即使 hooks 抢先加载，warlock 的 location.href 锁定是 race condition 失败）
+2. **loks666 的 anti-detection.js 思路不够用** —— 它主要防 Playwright/Chromium 痕迹（`navigator.webdriver` / `Function.prototype.toString` 伪装），但对 Boss 实际的检测链路不构成有效防御
+3. **绕过 DevTools 检测是次要问题** —— 我们的项目架构（Chrome MV3 寄生扩展）**不依赖 DevTools 打开、不启动 Chromium、不走自动化**，所以**没有 WarLock 探查的入口**
+
+#### 决策与结论
+
+**不做"Boss DevTools 检测绕过"工作**。理由：
+
+1. **架构不需要**：我们是 Chrome MV3 扩展，content script 寄生在用户的真实浏览器，**不启动 Chromium、不自动化**，Warlock 探查逻辑跟我们无关
+2. **绕过成本高**：
+   - 必须绕过 warlock 在 hooks 加载之前的检测（race condition 失败）
+   - 得绕过 location.href 锁定（前面 loks666 也没解决）
+   - 得绕过 navigator.webdriver / Debug / window.chrome.devtools 等多重检测
+3. **绕过收益低**：
+   - boss e2e 已用离线 DOM 夹具（test/dom/boss/）覆盖 10 场景
+   - 真站使用：用户浏览器不开 DevTools 时，扩展正常运行；开了 DevTools 跳 about:blank 后，**扩展只在该页面失效**，不影响其它页面
+4. **loks666 也没真正过 warlock** —— 他用 Playwright 启动 Chromium + 避开主页 + 走 API 拦截，**本质是"避开"而非"对抗"**
+
+**未来触发的时机**（如果重新评估）：
+- 用户提出"扩展需要支持在 DevTools 打开状态下调试"—— 再调研绕过成本
+- 用户提出"真站自动化测试"—— 评估用 loks666 风格（避开主页 + API 拦截）
+- 第三方绕路工具出现（puppeteer-extra-plugin-stealth 的等价物）—— 评估集成
+
+#### 报告产物
+
+- `test/boss-detect-probe.js` - 已知有 race condition（location.href 锁定），保留作为参考
+- `test/boss-stay.js` / `test/boss-stay2.js` - keep-alive 模式参考
+
+**这次探查本身的价值**：**避免了 5-10 小时的"绕过实现"投入**（基于"绕过成本高/收益低"结论），同时 loks666 调研的"他的 anti-detection.js 不够用"也通过这次实际验证得到证实。

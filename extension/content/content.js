@@ -2425,10 +2425,11 @@ function detectEditSection() {
 // ===== 第五阶段实测: 富文本编辑器写入 =====
 // zhiyeapp 项目/工作经历的"详细内容"用 TinyMCE v6(class `tox tox-tinymce` + textarea#mce_*),
 // 外层 textarea 只是空壳, 真正的内容在 iframe body 里. setValue 写外层不生效.
-// 用 TinyMCE 官方 API tinymce.get(id).setContent(html) 写入.
+// 用 TinyMCE 官方 API tinymce.get(id).setContent(html) 写入 + 手动同步 outer textarea.value
+// (CDP 实测 2026-08-21: editor.setContent 后 iframe body 有内容, 但 outer.value 还是空,
+//  提交时表单读 outer → 提交空内容. TinyMCE 默认不监听 save 事件同步 outer)
 // 调用方: user.js fillRepeatedSection 检测到 textarea 父级有 .tox-tinymce 时调用此方法.
 async function fillRichText(el, value) {
-  // 找到 tinymce 实例 id (textarea.id 形如 mce_0)
   const id = el.id;
   if (!id || !window.tinymce) return false;
   const editor = window.tinymce.get(id);
@@ -2440,9 +2441,13 @@ async function fillRichText(el, value) {
     .map((line) => `<p>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
     .join('');
   editor.setContent(html || '<p></p>');
-  // 触发 change 事件让外层 el 同步 + 表单状态变 dirty
-  editor.fire('change');
-  return editor.getContent().length > 0;
+  // 手动同步 outer textarea.value (zhiyeapp 表单提交读 outer.value)
+  const content = editor.getContent();
+  el.value = content;
+  // 触发外层 input/change 事件让 Vue 状态变 dirty
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  return content.length > 0;
 }
 
 return {

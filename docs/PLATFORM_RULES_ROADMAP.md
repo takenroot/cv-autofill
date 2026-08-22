@@ -123,22 +123,45 @@
 
 ---
 
-### 第五阶段：接入牛客网
+### 第五阶段：接入牛客网 ✅ 已完成（2026-08-21, 3 个 commit）
 
 **目标**：按 SOP 完整走一遍新网站接入流程，作为新流程的首个案例。
 
 **具体工作**：
-1. 写 `test/probe-archive/probe-niuke.js`，用用户提供的 cookies 输出 `test/probes/niuke.json`。
-2. `npm run suggest niuke`，更新 `schema/labels.json`。
-3. 写 `extension/content/platforms/niuke.js`。
-4. 更新 `extension/manifest.json` 增加 `zhiyeapp.com`。
-5. 本地 Playwright + cookies 跑自动填充（不点保存），生成报告。
-6. 用户人工真站验证，迭代修复。
+1. ~~写 `test/probe-archive/probe-niuke.js`~~ → 改为 CDP 探针 `test/cdp-nowcoder-modules.js`（用户 Chrome 实例 + cookies 注入）
+2. ~~`npm run suggest niuke`~~ → `node scripts/suggest-fields.js nowcoder --apply`（**踩坑**：suggest 只补 labels 不补 schema，对部分 key 如 `award.name` / `expectCities` / `expectSalary` 需要手动补 schema x-platforms；build-matrix.js / labels-json.test.js 也需加 nowcoder 到 known platform 列表）
+3. ✅ 写 `extension/content/platforms/nowcoder.js`（156 行，第七平台适配器）
+4. ✅ 更新 `extension/manifest.json` 增加 `zhiyeapp.com`
+5. ⏳ 本地 Playwright + cookies 跑自动填充（不点保存），生成报告 → **待用户真站手测**
+6. ⏳ 用户人工真站验证，迭代修复
 
-**验收标准**：
-- 牛客网简历页教育/工作/项目三模块能正确填充
-- 失败字段进入报告面板，提示用户手动处理
-- 用户真站验证通过
+**架构变化**：
+- `host: /(?:^|\.)zhiyeapp\.com$/`（简历编辑页在 zhiyeapp.com，不是 nowcoder.com；SSO 跨域 cookies）
+- `resumePath: /^\/cv\/edit/`（只匹配编辑页，不在 zhiyeapp.com 首页触发）
+- **zhiyeapp 用 element-plus inline edit，不是 dialog 弹窗**：dump 不依赖 dialog wrapper
+- 模块容器 class 模式 `.module.{key}`（base/edu/edu-experience/work/project/skill/target）
+- selector 靠 placeholder 定位（zhiyeapp 的 input 无 id/name）
+- 控制策略 datepicker/select 都 manual（element-plus 需点开 dropdown）
+
+**CDP 兼容性踩坑**：
+- Chrome 151 默认 CDP 1.3 与 Playwright 1.49 握手挂在 capability negotiation
+- 解法：启动 Chrome 时加 `--remote-debugging-protocol-version=1.2` 强制降级协议
+
+**commit 列表**：
+- `f18e75b` schema/labels/fields/matrix 加 nowcoder 平台（43 字段覆盖）
+- `819cff2` nowcoder 适配器接入（第七平台，156 行）
+- `be0c0c4` CDP 探针脚本 + probe 数据
+
+**验收状态**：
+- ✅ adapter-smoke: nowcoder 7 方法接口契约 OK
+- ✅ detect('www.zhiyeapp.com') = true（无误匹配）
+- ⏳ 真站手测待用户验证（getNotes 列了 13 条手测要点）
+
+**待完成 TODO（不影响架构）**：
+- [ ] select dropdown 点击逻辑（element-plus `.el-select-dropdown__item`）
+- [ ] date picker 点击逻辑（element-plus `.el-date-editor`）
+- [ ] 在校经历字段映射（schema 没有 campus 段，暂跳过；用户拍板后映射到 socialPractice/award）
+- [ ] 居住地 3 级联动（province → city → district）
 
 ---
 

@@ -34,7 +34,7 @@ function buildAdapterIIFE(platformsDir = DEFAULT_PLATFORMS_DIR) {
   // (Boss 学历"本科 / 全日制"组合选择器 #9)。
   // 第三阶段 Phase 3 起加入 detectEditSection — guopin.js 导出,user.js fillForm 入口调用
   // (国聘"内联编辑区 / 弹层"识别,原 detectGpDialog 整函数外置)。
-  const SLOTS = ['detect', 'getOverrides', 'getNotes', 'getPlatformInfo', 'getModuleRules', 'getControlStrategies', 'getFieldTransformers', 'fillCompositeDegree', 'detectEditSection'];
+  const SLOTS = ['detect', 'getOverrides', 'getNotes', 'getPlatformInfo', 'getModuleRules', 'getControlStrategies', 'getFieldTransformers', 'fillCompositeDegree', 'detectEditSection', 'fillRichText'];
   return files.map((f) => {
     const code = fs.readFileSync(path.join(platformsDir, f), 'utf8');
     const mod = path.basename(f, '.js');

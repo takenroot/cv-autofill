@@ -219,3 +219,26 @@ export function detectEditSection() {
   console.log('[CV Auto-Fill] nowcoder 多模块同时激活:', candidates.length, '个; 用第一个');
   return candidates[0];
 }
+
+// ===== 第五阶段实测: 富文本编辑器写入 =====
+// zhiyeapp 项目/工作经历的"详细内容"用 TinyMCE v6(class `tox tox-tinymce` + textarea#mce_*),
+// 外层 textarea 只是空壳, 真正的内容在 iframe body 里. setValue 写外层不生效.
+// 用 TinyMCE 官方 API tinymce.get(id).setContent(html) 写入.
+// 调用方: user.js fillRepeatedSection 检测到 textarea 父级有 .tox-tinymce 时调用此方法.
+export async function fillRichText(el, value) {
+  // 找到 tinymce 实例 id (textarea.id 形如 mce_0)
+  const id = el.id;
+  if (!id || !window.tinymce) return false;
+  const editor = window.tinymce.get(id);
+  if (!editor) return false;
+  // setContent 接受 HTML, 把换行转成 <p> 段落
+  const html = String(value || '')
+    .split(/\n+/)
+    .filter(Boolean)
+    .map((line) => `<p>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+    .join('');
+  editor.setContent(html || '<p></p>');
+  // 触发 change 事件让外层 el 同步 + 表单状态变 dirty
+  editor.fire('change');
+  return editor.getContent().length > 0;
+}

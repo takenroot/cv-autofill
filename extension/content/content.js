@@ -759,6 +759,19 @@
     }
 
     if (tag === 'input' || tag === 'textarea') {
+      // 第五阶段: 富文本编辑器(TinyMCE/UEditor) 走适配器 fillRichText, 外层 textarea 只是空壳.
+      // 检测: textarea 父级含 .tox-tinymce / .tox-edit-area / .edui-body 等富文本 class.
+      if (tag === 'textarea') {
+        const richHost = el.closest('.tox-tinymce, .tox-edit-area, .edui-body, [class*=editor]:not([class*=editor-header])');
+        if (richHost) {
+          const adapterRich = getPlatformAdapter();
+          if (adapterRich && typeof adapterRich.fillRichText === 'function') {
+            const ok = await adapterRich.fillRichText(el, value);
+            if (ok) return true;
+            // 适配器返回 false(无 tinymce 实例)→ 退到普通 textarea 写入, 至少 outer 状态会变
+          }
+        }
+      }
       el.focus();
       setNativeValue(el, String(value));
       dispatchEvents(el);
@@ -1885,7 +1898,8 @@ return {
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
     fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
-    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined,
+    fillRichText: typeof fillRichText === 'function' ? fillRichText : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2082,7 +2096,8 @@ return {
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
     fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
-    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined,
+    fillRichText: typeof fillRichText === 'function' ? fillRichText : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2179,7 +2194,8 @@ return {
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
     fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
-    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined,
+    fillRichText: typeof fillRichText === 'function' ? fillRichText : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2406,6 +2422,29 @@ function detectEditSection() {
   return candidates[0];
 }
 
+// ===== 第五阶段实测: 富文本编辑器写入 =====
+// zhiyeapp 项目/工作经历的"详细内容"用 TinyMCE v6(class `tox tox-tinymce` + textarea#mce_*),
+// 外层 textarea 只是空壳, 真正的内容在 iframe body 里. setValue 写外层不生效.
+// 用 TinyMCE 官方 API tinymce.get(id).setContent(html) 写入.
+// 调用方: user.js fillRepeatedSection 检测到 textarea 父级有 .tox-tinymce 时调用此方法.
+async function fillRichText(el, value) {
+  // 找到 tinymce 实例 id (textarea.id 形如 mce_0)
+  const id = el.id;
+  if (!id || !window.tinymce) return false;
+  const editor = window.tinymce.get(id);
+  if (!editor) return false;
+  // setContent 接受 HTML, 把换行转成 <p> 段落
+  const html = String(value || '')
+    .split(/\n+/)
+    .filter(Boolean)
+    .map((line) => `<p>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+    .join('');
+  editor.setContent(html || '<p></p>');
+  // 触发 change 事件让外层 el 同步 + 表单状态变 dirty
+  editor.fire('change');
+  return editor.getContent().length > 0;
+}
+
 return {
     detect: typeof detect === 'function' ? detect : undefined,
     getOverrides: typeof getOverrides === 'function' ? getOverrides : undefined,
@@ -2415,7 +2454,8 @@ return {
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
     fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
-    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined,
+    fillRichText: typeof fillRichText === 'function' ? fillRichText : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2499,7 +2539,8 @@ return {
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
     fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
-    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined,
+    fillRichText: typeof fillRichText === 'function' ? fillRichText : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2653,7 +2694,8 @@ return {
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
     fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
-    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined,
+    fillRichText: typeof fillRichText === 'function' ? fillRichText : undefined
 };
   })();
   __adapter.isGeneric = false;
@@ -2688,7 +2730,8 @@ return {
     getControlStrategies: typeof getControlStrategies === 'function' ? getControlStrategies : undefined,
     getFieldTransformers: typeof getFieldTransformers === 'function' ? getFieldTransformers : undefined,
     fillCompositeDegree: typeof fillCompositeDegree === 'function' ? fillCompositeDegree : undefined,
-    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined
+    detectEditSection: typeof detectEditSection === 'function' ? detectEditSection : undefined,
+    fillRichText: typeof fillRichText === 'function' ? fillRichText : undefined
 };
   })();
   __adapter.isGeneric = true;

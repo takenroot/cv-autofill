@@ -226,32 +226,66 @@ export function detectEditSection() {
 // 用 TinyMCE 官方 API tinymce.get(id).setContent(html) 写入 + 手动同步 outer textarea.value
 // (CDP 实测 2026-08-21: editor.setContent 后 iframe body 有内容, 但 outer.value 还是空,
 //  提交时表单读 outer → 提交空内容. TinyMCE 默认不监听 save 事件同步 outer)
+//
+// MV3 隔离世界: content script 的 window 与页面 window 是不同对象,
+// 直接访问 window.tinymce / document.defaultView.tinymce 拿不到页面 JS 对象.
+// 方案: 注入 <script> 到页面主世界(MAIN world)作为桥接, content script 通过 CustomEvent 通信.
 // 调用方: user.js fillRepeatedSection 检测到 textarea 父级有 .tox-tinymce 时调用此方法.
 export async function fillRichText(el, value) {
   const id = el.id;
-  if (!id || !window.tinymce) return false;
-  // TinyMCE 实例可能延迟初始化 — 等最多 2 秒, 每 100ms 重试
-  let editor = window.tinymce.get(id);
-  for (let i = 0; i < 20 && !editor; i++) {
-    await new Promise((r) => setTimeout(r, 100));
-    editor = window.tinymce.get(id);
-  }
-  if (!editor) {
-    console.log('[CV Auto-Fill] fillRichText: tinymce 实例未找到 id=', id);
-    return false;
-  }
-  // setContent 接受 HTML, 把换行转成 <p> 段落
+  if (!id) return false;
+
   const html = String(value || '')
     .split(/\n+/)
     .filter(Boolean)
     .map((line) => `<p>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
     .join('');
-  editor.setContent(html || '<p></p>');
-  // 关键: zhiyeapp 用自定义包装层 .tinymce_main zy-mce-content, TinyMCE 默认的 'change'
-  // 事件监听器没生效 (CDP 实测 2026-08-22: setContent 后 outer.value 仍是旧值).
-  // 手动同步 outer.value + 派发 input 事件让 Vue 状态变 dirty.
-  const content = editor.getContent();
-  el.value = content;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  return content.length > 0;
+
+  // 1. 幂等注入桥接脚本(运行在页面主世界,可访问 window.tinymce)
+  if (!document.querySelector('#__cv_tinymce_bridge')) {
+    const bridge = document.createElement('script');
+    bridge.id = '__cv_tinymce_bridge';
+    bridge.textContent = [
+      '(function(){',
+      '  document.addEventListener("cv-fill-tinymce",function(e){',
+      '    var d=e.detail,ok=false;',
+      '    try{',
+      '      var ed=window.tinymce&&window.tinymce.get(d.id);',
+      '      if(ed){',
+      '        ed.setContent(d.html);',
+      '        var ta=document.getElementById(d.id);',
+      '        if(ta){ta.value=ed.getContent();ta.dispatchEvent(new Event("input",{bubbles:true}));}',
+      '        ok=true;',
+      '      }',
+      '    }catch(ex){console.error("[CV Auto-Fill] bridge error:",ex);}',
+      '    document.dispatchEvent(new CustomEvent("cv-fill-tinymce-result",{detail:{ok:ok,id:d.id}}));',
+      '  });',
+      '})();'
+    ].join('\n');
+    document.documentElement.appendChild(bridge);
+    bridge.remove();
+  }
+
+  // 2. 派发命令,等待桥接脚本回传结果
+  return new Promise((resolve) => {
+    let resolved = false;
+    const handler = (e) => {
+      if (resolved) return;
+      if (e.detail && e.detail.id === id) {
+        resolved = true;
+        document.removeEventListener('cv-fill-tinymce-result', handler);
+        resolve(e.detail.ok);
+      }
+    };
+    document.addEventListener('cv-fill-tinymce-result', handler);
+    document.dispatchEvent(new CustomEvent('cv-fill-tinymce', { detail: { id, html } }));
+    // 超时兜底(桥接脚本 + tinymce.get 可能需要初始化时间)
+    setTimeout(() => {
+      if (!resolved) {
+        resolved = true;
+        document.removeEventListener('cv-fill-tinymce-result', handler);
+        resolve(false);
+      }
+    }, 3000);
+  });
 }

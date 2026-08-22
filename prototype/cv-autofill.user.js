@@ -893,13 +893,15 @@
   async function fillForm(cv, mode = 'auto') {
     const isManual = mode === 'manual';
     dbg('fillForm 开始 | host:', window.__cvAutofillHostname || location.hostname, '| url:', location.pathname, '| mode:', mode);
-    // 第三阶段 Phase 3: isGp 不再用 host.includes('iguopin') 判断,改为"当前适配器是否提供 detectEditSection"。
-    // guopin.js 是当前唯一提供此能力的平台(原 detectGpDialog 整函数外置)。
+    // 第三阶段 Phase 3: 任何导出 detectEditSection 的适配器都可用它收窄 scanRoot(国聘/牛客等)。
+    // isGp 仅标记"国聘特有的项目三框拆分"语义,不再复用 detectEditSection 判据。
     const adapterPhase3 = getPlatformAdapter();
-    const isGp = !!(adapterPhase3 && typeof adapterPhase3.detectEditSection === 'function');
-    const gpDialog = isGp ? adapterPhase3.detectEditSection() : { modal: null, section: null };
+    const hasEditSection = !!(adapterPhase3 && typeof adapterPhase3.detectEditSection === 'function');
+    const editSectionResult = hasEditSection ? adapterPhase3.detectEditSection() : { modal: null, section: null };
     // 填充扫描收窄到弹层容器,消除跨弹层/背景页 id 歧义
-    const scanRoot = gpDialog?.modal || document;
+    const scanRoot = editSectionResult?.modal || document;
+    // isGp: 仅国聘走项目三框拆分(summary/role/highlights 分别填);牛客等平台走 else 分支(mergedProj 合并填)
+    const isGp = !!(adapterPhase3 && typeof adapterPhase3.getPlatformInfo === 'function' && adapterPhase3.getPlatformInfo()?.name === '国聘');
     // 手动重填: 清掉上轮填充的标绿,允许同模块反复填
     if (isManual) {
       const n = scanRoot.querySelectorAll('.' + FILLED_CLASS).length;
@@ -915,7 +917,7 @@
     const editType = new URLSearchParams(location.search).get('editType') || '';
     let onlySection = { workExp: 'experience', eduExp: 'education', projectExp: 'projects' }[editType];
     // 国聘: onlySection 由弹层标题决定,不走 editType/锚点推断
-    if (isGp) onlySection = gpDialog.section;
+    if (isGp) onlySection = editSectionResult.section;
 
     // (2026-08-20 决策#5) 全平台只填 教育/工作/项目 三模块;基本信息等 profile 字段不再填充,
     // 原 profile mappings 块已删除(历史见 git)。非目标区域的可见输入框一律标黄留人工。
@@ -1110,8 +1112,8 @@
             );
           } else {
             await fillRepeatedSection(
-              ['projectName', 'period', 'projectSummary'],
-              { projectName: proj.name, period: proj.period, projectSummary: mergedProj },
+              ['projectName', 'projectRole', 'period', 'projectSummary'],
+              { projectName: proj.name, projectRole: proj.role, period: proj.period, projectSummary: mergedProj },
               report,
               label,
               scanRoot,

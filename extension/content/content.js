@@ -760,10 +760,16 @@
 
     if (tag === 'input' || tag === 'textarea') {
       // 第五阶段: 富文本编辑器(TinyMCE/UEditor) 走适配器 fillRichText, 外层 textarea 只是空壳.
-      // 检测: textarea 父级含 .tox-tinymce / .tox-edit-area / .edui-body 等富文本 class.
+      // 检测: textarea 父级含富文本 class:
+      //   .tinymce_main (zhiyeapp 自定义包装层, 真实 TinyMCE 编辑器都在这下面)
+      //   .tox-tinymce / .tox-edit-area (TinyMCE 渲染层)
+      //   .edui-body (UEditor)
+      //   [class*=editor]:not([class*=editor-header]) (兜底: 含 'editor' 但不含 'editor-header')
+      // 注意: textarea 自己 id 形如 'mce_0', 即使父级匹配失败, 适配器也可以靠 id 找到 tinymce 实例.
       if (tag === 'textarea') {
-        const richHost = el.closest('.tox-tinymce, .tox-edit-area, .edui-body, [class*=editor]:not([class*=editor-header])');
-        if (richHost) {
+        const richHost = el.closest('.tinymce_main, .tox-tinymce, .tox-edit-area, .edui-body, [class*=editor]:not([class*=editor-header])');
+        const looksLikeMce = /^mce_\d+$/.test(el.id || '');
+        if (richHost || looksLikeMce) {
           const adapterRich = getPlatformAdapter();
           if (adapterRich && typeof adapterRich.fillRichText === 'function') {
             const ok = await adapterRich.fillRichText(el, value);

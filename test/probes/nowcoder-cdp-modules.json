@@ -1,0 +1,1280 @@
+{
+  "基本信息": {
+    "fields": [
+      {
+        "label": "姓名",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入你的真实姓名",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入你的真实姓名",
+        "visible": true
+      },
+      {
+        "label": "性别",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "在简历中显示性别",
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "visible": true
+      },
+      {
+        "label": "在简历中显示性别",
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "visible": true
+      },
+      {
+        "label": "手机号",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入HR能联系上你的手机号（必填）",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入HR能联系上你的手机号（必填）",
+        "visible": true
+      },
+      {
+        "label": "邮箱",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入邮箱",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入邮箱",
+        "visible": true
+      },
+      {
+        "label": "QQ",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入QQ号",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入QQ号",
+        "visible": true
+      },
+      {
+        "label": "微信",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入微信号",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入微信号",
+        "visible": true
+      },
+      {
+        "label": "当前身份",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "开始工作时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择开始工作时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择开始工作时间",
+        "visible": true
+      },
+      {
+        "label": "居住地",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入详细地址",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入详细地址",
+        "visible": true
+      },
+      {
+        "label": "生日/年龄",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择日期",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择日期",
+        "visible": true
+      },
+      {
+        "label": "在简历中显示年龄",
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "visible": true
+      },
+      {
+        "label": "在简历中显示年龄",
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "visible": true
+      }
+    ],
+    "buttons": [
+      "编辑",
+      "新增",
+      "婚姻状况",
+      "民族",
+      "籍贯",
+      "政治面貌",
+      "证件",
+      "身高",
+      "体重",
+      "取消"
+    ]
+  },
+  "教育背景": {
+    "fields": [
+      {
+        "label": "学校名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入学校全称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入学校全称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "学院名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入学院名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入学院名称",
+        "visible": true
+      },
+      {
+        "label": "主修专业",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入专业名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入专业名称",
+        "visible": true
+      },
+      {
+        "label": "学历",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "就读时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择开始时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择开始时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择结束时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择结束时间",
+        "visible": true
+      },
+      {
+        "label": "绩点",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入绩点，如GPA：3.8/4.0",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入绩点，如GPA：3.8/4.0",
+        "visible": true
+      },
+      {
+        "label": "成绩排名",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "学校性质",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      }
+    ],
+    "buttons": [
+      "编辑",
+      "新增",
+      "隐藏",
+      "取消隐藏",
+      "删除",
+      "编辑",
+      "隐藏",
+      "取消隐藏",
+      "删除",
+      "编辑",
+      "课程",
+      "双学位",
+      "教育经历",
+      "毕业论文",
+      "学历性质",
+      "取消"
+    ]
+  },
+  "在校经历": {
+    "fields": [
+      {
+        "label": "社团组织名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入社团组织名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入社团组织名称",
+        "visible": true
+      },
+      {
+        "label": "职务名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入职务名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入职务名称",
+        "visible": true
+      },
+      {
+        "label": "在职时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择入职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择入职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择离职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择离职时间",
+        "visible": true
+      },
+      {
+        "label": "详细内容",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述你在校期间所参与的活动/工作，注意着重描述规模和成果",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述你在校期间所参与的活动/工作，注意着重描述规模和成果",
+        "visible": false
+      },
+      {
+        "label": "社会实践",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入社会实践名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入社会实践名称",
+        "visible": true
+      },
+      {
+        "label": "实践时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择开始时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择开始时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择结束时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择结束时间",
+        "visible": true
+      },
+      {
+        "label": "详细内容",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述你在校期间所参与的活动/工作，注意着重描述规模和成果",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述你在校期间所参与的活动/工作，注意着重描述规模和成果",
+        "visible": false
+      },
+      {
+        "label": "职位名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入职位名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入职位名称",
+        "visible": true
+      },
+      {
+        "label": "在职时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择入职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择入职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择离职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择离职时间",
+        "visible": true
+      },
+      {
+        "label": "详细内容",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述你在校期间所参与的活动/工作，注意着重描述规模和成果",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述你在校期间所参与的活动/工作，注意着重描述规模和成果",
+        "visible": false
+      },
+      {
+        "label": "奖学金名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入奖学金名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入奖学金名称",
+        "visible": true
+      },
+      {
+        "label": "获得时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择获得时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择获得时间",
+        "visible": true
+      }
+    ],
+    "buttons": [
+      "编辑",
+      "新增",
+      "隐藏",
+      "取消隐藏",
+      "删除",
+      "编辑",
+      "隐藏",
+      "取消隐藏",
+      "删除",
+      "编辑",
+      "取消"
+    ]
+  },
+  "工作经历": {
+    "fields": [
+      {
+        "label": "公司名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入公司名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入公司名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "职位名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入职位名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入职位名称",
+        "visible": true
+      },
+      {
+        "label": "就职时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择入职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择入职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择离职时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择离职时间",
+        "visible": true
+      },
+      {
+        "label": "工作类型",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "详细内容",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述项目本身以及你在项目中的职责",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请描述项目本身以及你在项目中的职责",
+        "visible": false
+      }
+    ],
+    "buttons": [
+      "编辑",
+      "新增",
+      "隐藏",
+      "取消隐藏",
+      "删除",
+      "编辑",
+      "隐藏",
+      "取消隐藏",
+      "删除",
+      "编辑",
+      "所在城市",
+      "所在部门",
+      "下属人数",
+      "取消"
+    ]
+  },
+  "项目经历": {
+    "fields": [
+      {
+        "label": "项目名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入项目名称",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入项目名称",
+        "visible": true
+      },
+      {
+        "label": "项目角色",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入你在项目中的角色",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入你在项目中的角色",
+        "visible": true
+      },
+      {
+        "label": "项目时间",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择开始时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择开始时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择结束时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "选择结束时间",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "详细内容",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请详细而具体地描述你的职责范围、工作任务以及取得的成绩等",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "textarea",
+        "type": "",
+        "placeholder": "请详细而具体地描述你的职责范围、工作任务以及取得的成绩等",
+        "visible": false
+      }
+    ],
+    "buttons": [
+      "编辑",
+      "新增",
+      "取消"
+    ]
+  },
+  "技能熟练度": {
+    "fields": [
+      {
+        "label": "技能名称",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入与工作相关的技能",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入与工作相关的技能",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入与工作相关的技能",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入与工作相关的技能",
+        "visible": true
+      }
+    ],
+    "buttons": [
+      "编辑",
+      "新增",
+      "取消"
+    ]
+  },
+  "求职意向": {
+    "fields": [
+      {
+        "label": "期望职位",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入期望职位",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入期望职位",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入期望职位",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入期望职位",
+        "visible": true
+      },
+      {
+        "label": "期望地点",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "期望月薪",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请选择",
+        "visible": true
+      },
+      {
+        "label": "求职状态",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入求职状态，如随时入职/月内到岗",
+        "visible": true
+      },
+      {
+        "label": "",
+        "tag": "",
+        "type": "",
+        "placeholder": "",
+        "visible": false
+      },
+      {
+        "label": "",
+        "tag": "input",
+        "type": "text",
+        "placeholder": "请输入求职状态，如随时入职/月内到岗",
+        "visible": true
+      }
+    ],
+    "buttons": [
+      "编辑",
+      "新增",
+      "取消"
+    ]
+  }
+}

@@ -108,3 +108,12 @@ toggleEl.addEventListener('change', async () => {
     showStatus('⚠️ 存储的数据已损坏,请重新上传', false);
   }
 })();
+
+// 显示开发版本号 (manifest.version_name),便于本地多 worktree / 多构建版本区分
+const versionInfoEl = document.getElementById('version-info');
+if (versionInfoEl) {
+  const manifest = chrome.runtime.getManifest();
+  const v = manifest.version || '?';
+  const vn = manifest.version_name || '';
+  versionInfoEl.innerHTML = `<span class="version-label">version</span> ${v}${vn ? ` <span class="version-label">· build</span> ${vn}` : ''}`;
+}

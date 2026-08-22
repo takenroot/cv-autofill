@@ -29,6 +29,8 @@
       font-size: 13px; color: #374151; cursor: pointer;
     }
     .hint { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; }
+    .version-info { margin-top: 6px; font-size: 11px; color: #6b7280; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; word-break: break-all; }
+    .version-info .version-label { color: #9ca3af; }
   </style>
 </head>
 <body>
@@ -42,6 +44,7 @@
     打开编辑页时自动填充(不用点按钮)
   </label>
   <button id="clear-btn" class="clear-btn">清除已存简历</button>
+  <div id="version-info" class="version-info"></div>
   <div class="hint">
     用法:上传一次完整 CV → 打开简历页任意模块的编辑页(如工作经历)→ 点页面右下角「手动填充简历」→ 只填当前模块(教育/工作/项目),已有内容会被覆盖重填;填完检查并手动点保存,脚本永不自动提交。
   </div>

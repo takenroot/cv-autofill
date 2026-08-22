@@ -3,7 +3,16 @@
 // 用法: node scripts/build-extension.js
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 const { buildAdapterIIFE } = require('./lib/platform-adapter-iife');
+
+// 构建前自动 bump manifest.version_name = dev-YYYY-MM-DD-<sha>
+// 让 popup 显示具体哪个 commit 在跑(用户手测反馈 2026-08-21 加)
+try {
+  execSync('node "' + path.join(__dirname, 'bump-dev-version.js') + '"', { stdio: 'inherit' });
+} catch (e) {
+  console.warn('bump-dev-version failed,继续构建(可能不在 git 仓库):', e.message.split('\n')[0]);
+}
 
 const SRC = path.join(__dirname, '../prototype/cv-autofill.user.js');
 const OUT = path.join(__dirname, '../extension/content/content.js');

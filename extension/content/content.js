@@ -2216,7 +2216,7 @@ return {
 
 (function () {
   var __adapter = (function () {
-// 牛客网 (nowcoder.com → zhiyeapp.com 简历系统) 平台适配器
+// 牛客网 (nowcoder.com -> zhiyeapp.com 简历系统) 平台适配器
 // 第五阶段(2026-08-21): 新增适配器
 //
 // 关键事实(从 test/cdp-nowcoder-modules.js 实测):
@@ -2234,7 +2234,7 @@ return {
 //
 // 第五阶段实测发现(2026-08-21):
 //   - 顶部导航 .nc-nav-header 有搜索框 (placeholder="搜索"), 默认 scanRoot=document 会让
-//     fillRepeatedSection 扫描到它 → 误填"蚂蚁"等导航搜索词
+//     fillRepeatedSection 扫描到它 -> 误填"蚂蚁"等导航搜索词
 //   - 修复: 加 detectEditSection() 返回当前激活编辑的 .module 容器, engine 用它做 scanRoot
 //     避免跨区域误匹配
 function detect() {
@@ -2248,23 +2248,18 @@ function getOverrides() {
   return {
     // === profile (基本信息) ===
     name: { selector: 'input[placeholder="请输入你的真实姓名"]' },
-    gender: { selector: '.base.module input[placeholder="请选择"]:nth-of-type(1)' }, // 第一个请选择 = 性别
+    gender: { selector: '.base.module input[placeholder="请选择"]:nth-of-type(1)' },
     phone: { selector: 'input[placeholder="请输入HR能联系上你的手机号（必填）"]' },
     email: { selector: 'input[placeholder="请输入邮箱"]' },
     qq: { selector: 'input[placeholder="请输入QQ号"]' },
     wechat: { selector: 'input[placeholder="请输入微信号"]' },
-    // 居住地: 3 级 select + 1 详细地址 input
-    // 引擎目前 fillProfile.location 写单一字符串,需 confirm 是否拆 province/city/district 三级
-    // 暂时整段写 province(第一个),详细地址走 addressOverride
-    // address: 在 cv schema 里没有,先不映射
     birthDate: { selector: '.base.module input[placeholder="选择日期"]' },
 
     // === education (教育背景) ===
     school: { selector: '.edu.module input[placeholder="请输入学校全称"]' },
     major: { selector: '.edu.module input[placeholder="请输入专业名称"]' },
-    degree: { selector: '.edu.module input[placeholder="请选择"]:nth-of-type(1)' }, // 学历
+    degree: { selector: '.edu.module input[placeholder="请选择"]:nth-of-type(1)' },
     gpa: { selector: '.edu.module input[placeholder*="GPA"]' },
-    // education startDate / endDate 由模块门控 + 占位顺序识别
 
     // === experience (工作经历) ===
     company: { selector: '.work.module input[placeholder="请输入公司名称"]' },
@@ -2277,14 +2272,11 @@ function getOverrides() {
     projectSummary: { selector: '.project.module textarea[placeholder*="职责"]' },
 
     // === skills (技能熟练度) ===
-    // skillName 由 repeated section 走 entry 内 input[placeholder="请输入与工作相关的技能"]
 
     // === profile.expectJobs / expectSalary / expectCities (求职意向) ===
-    // ⚠️ 期望职位: zhiyeapp 是单个 input, 但 CV 里 expectJobs 是对象 {jobType, cities, ...}
-    //   engine 期望 expectJobs 是 string. 当前映射只填职位名, cities/salary 由各自字段处理
     expectJobs: { selector: '.target.module input[placeholder="请输入期望职位"]' },
-    expectCities: { selector: '.target.module input[placeholder="请选择"]:nth-of-type(1)' }, // 期望地点
-    expectSalary: { selector: '.target.module input[placeholder="请选择"]:nth-of-type(2)' }, // 期望月薪
+    expectCities: { selector: '.target.module input[placeholder="请选择"]:nth-of-type(1)' },
+    expectSalary: { selector: '.target.module input[placeholder="请选择"]:nth-of-type(2)' },
     jobStatus: { selector: '.target.module input[placeholder*="随时入职"]' },
   };
 }
@@ -2294,29 +2286,19 @@ function getNotes() {
     'SSO 跨域: nowcoder.com 登录后, zhiyeapp.com 自动同步登录态(共享 cookies 池)',
     '使用 element-plus + inline edit(不是 dialog 弹窗): 点"编辑"按钮后 .module 卡片整体进入编辑态, "取消"按钮还原',
     '模块卡片容器: .module.<key>(如 .base.module / .edu.module / .work.module), selector 靠 module class 收窄作用域',
-    '字段 input 大多无 id/name, 只能靠 placeholder 定位。placeholder 经常含中文提示文字("请输入你的真实姓名"), 改了 UI 文案会失效',
-    'select/date picker 也是 input[placeholder], 写值后必须派发 input/change 事件, 然后 click 触发下拉选择(el-select 需要点 .el-select-dropdown__item)',
-    '日期精度: 教育经历 / 工作经历 / 项目经历 都是 YYYY-MM(开始时间 + 结束时间), 跟 Boss 一样',
-    '⚠️ "至今" checkbox: zhiyeapp 的项目时间/工作经历 框附近没有"至今"勾选框(2026-08-21 CDP dump 验证 form-item 只有日期 input, 无 .el-checkbox). CV 里 endDate 缺失时, 该项目填入后结束时间框为空, 用户需手动补 endDate 或勾"至今"',
-    '⚠️ achievements vs summary: zhiyeapp 的项目经历 / 工作经历 模块只有 1 个"详细内容" textarea, **没有独立的 achievements 输入框**. 引擎会把 highlights 数组合并到 projectSummary / workContent, 但报告面板会标黄提示"未找到独立 achievements 框"',
-    '⚠️ 多项目/多工作条目合并填充: engine 的 repeated section 默认追加/覆盖, zhiyeapp 的"新增"按钮一次只开一条空表单. 已有数据需要先删除条目再点"新增"以创建新空表单, 否则 engine 填到第一条已有记录',
-    '居住地是 3 级 select 联动(省/市/县), 当前实现只写省, 详细地址暂未映射(cv schema 无此 key)',
-    '求职意向有 4 个字段: 期望职位(text) / 期望地点(select) / 期望月薪(select) / 求职状态(text)',
-    '在线简历页(/cv/edit)有"知页简历"授权弹窗(用户首次进入时弹出), 用户手动同意后下次不再出现',
+    '字段 input 大多无 id/name, 只能靠 placeholder 定位',
+    'select/date picker 也是 input[placeholder], 写值后必须派发 input/change 事件',
+    '日期精度: 教育经历 / 工作经历 / 项目经历 都是 YYYY-MM',
+    '⚠️ achievements vs summary: zhiyeapp 的项目经历 / 工作经历 模块只有 1 个"详细内容" textarea, 没有独立的 achievements 输入框',
     '字段结构来源: test/probes/nowcoder.json(7 模块 ~52 字段)',
-    '真站手测步骤: 安装扩展 → 打开 zhiyeapp.com/cv/edit?uuid=XXX → 点悬浮按钮 → 验证各模块填充效果',
-    '本地探针脚本: test/cdp-nowcoder-modules.js(CDP 连接 + cookies 注入 + hover+click+inline-dump 模式)',
   ];
 }
-
-// 第二阶段预留接口(草案见 docs/PLATFORM_RULES.md), 第三阶段消费
 function getPlatformInfo() {
   return {
     name: '牛客网简历',
-    host: /(?:^|\.)zhiyeapp\.com$/, // 简历编辑页在 zhiyeapp.com, 不是 nowcoder.com
+    host: /(?:^|\.)zhiyeapp\.com$/,
     supportAutoFill: true,
     defaultModules: ['profile', 'education', 'experience', 'projects', 'skills', 'target'],
-    // 第五阶段 Phase 5: URL 路径规则
     resumePath: /^\/cv\/edit/,
   };
 }
@@ -2336,9 +2318,6 @@ function getModuleRules() {
       containerSelector: '.edu.module',
       entryMarker: { field: 'school' },
     },
-    // 在校经历 = 社团组织 + 社会实践 + 奖学金 三种子模块
-    // 当前 schema 用 campus 子段(不存在), 引擎默认走 experience/award 子段重复填
-    // 暂时跳过, 留 TODO 等 schema 加 campus 段或用户拍板映射到 socialPractice / award
     experience: {
       title: '工作经历',
       section: 'experience',
@@ -2358,50 +2337,41 @@ function getModuleRules() {
       section: 'skills',
       isDialog: false,
       containerSelector: '.skill.module',
-      entryMarker: { field: 'name' }, // skills.name
+      entryMarker: { field: 'name' },
     },
     target: {
       title: '求职意向',
-      section: 'profile', // 求职意向字段在 profile 下
+      section: 'profile',
       isDialog: false,
       containerSelector: '.target.module',
-      entryMarker: null, // 求职意向是单值, 不是 repeated section
-      singleValue: true, // 标记: 只填一次, 不重复
+      entryMarker: null,
+      singleValue: true,
     },
   };
 }
 function getControlStrategies() {
   return {
-    datepicker: 'manual', // element-plus date picker 需手动点击 → 月份面板 → 选月; 直接写 input 会假成功
-    select: 'manual', // element-plus select 需要 click → dropdown → item; 直接写 input.value 不生效
-    // textarea: 不设 split(zhiyeapp 跟 guopin 一样只有 1 个"详细内容" textarea, summary + highlights 走合并路径)
-    // Boss / 猎聘 split: 设 textarea='split', engine 会拆成 projectSummary + projectAchievements 两条 keys
+    datepicker: 'manual',
+    select: 'manual',
     compositeSelect: false,
   };
 }
 function getFieldTransformers() {
   return {
-    // 牛客日期格式: YYYY-MM(跟 Boss 一致)
     date: (year, month) => `${year}-${String(month).padStart(2, '0')}`,
-    // 性别: '男' / '女' 直接传
     gender: (cv) => String(cv || '').trim(),
   };
 }
 
-// ===== 第五阶段实测: 编辑区识别 =====
-// zhiyeapp 用 inline edit, fillForm 入口默认 scanRoot=document 会扫到导航栏搜索框
-// (placeholder="搜索"),导致误填。返回当前激活编辑的 .module 容器,engine 用它做 scanRoot。
-// 调用方: user.js fillForm 入口, 通过 adapter.detectEditSection() 调用。
-// 注意: zhiyeapp 没有"激活"概念——所有 .module 默认都可见,但只有"编辑"或"新增"按钮
-// 点过的 .module 才会渲染表单 input。我们用"含 ≥2 个可见 input"作为 active 标志。
+// ===== 编辑区识别 =====
 const MODULE_TO_SECTION = {
   base: 'profile',
   edu: 'education',
-  'edu-experience': 'experience', // 在校经历 → 复用 experience section
+  'edu-experience': 'experience',
   work: 'experience',
   project: 'projects',
   skill: 'skills',
-  target: 'profile', // 求职意向 → profile.expectJobs 等
+  target: 'profile',
 };
 function detectEditSection() {
   const visible = (el) => {
@@ -2409,11 +2379,9 @@ function detectEditSection() {
     return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none';
   };
   const visibleInputs = (el) => Array.from(el.querySelectorAll('input, textarea')).filter(visible);
-  // 找含表单 input 的 .module（已激活编辑的）
   const candidates = Array.from(document.querySelectorAll('.module'))
     .filter((m) => visibleInputs(m).length >= 2)
     .map((m) => {
-      // 提取模块 key：class 里 .module 之外的修饰类
       const cls = String(m.className);
       const modKey = cls.replace(/\s*module\s*/g, '').trim();
       return { modal: m, section: MODULE_TO_SECTION[modKey] || null };
@@ -2423,26 +2391,25 @@ function detectEditSection() {
     console.log('[CV Auto-Fill] nowcoder 编辑区识别:', candidates[0].section, '|', candidates[0].modal.className);
     return candidates[0];
   }
-  // 0 个或多个 → 返回 null 让 engine 退到默认 document 扫描
   if (candidates.length === 0) {
     return { modal: null, section: null };
   }
-  // 多个：返回第一个最深的(嵌套 .module 优先),否则用第一个
   console.log('[CV Auto-Fill] nowcoder 多模块同时激活:', candidates.length, '个; 用第一个');
   return candidates[0];
 }
 
-// ===== 第五阶段实测: 富文本编辑器写入 =====
-// zhiyeapp 项目/工作经历的"详细内容"用 TinyMCE v6(class `tox tox-tinymce` + textarea#mce_*),
+// ===== 富文本编辑器写入 =====
+// zhiyeapp 项目/工作经历的"详细内容"用 TinyMCE v6(class tox tox-tinymce + textarea#mce_*),
 // 外层 textarea 只是空壳, 真正的内容在 iframe body 里. setValue 写外层不生效.
-// 用 TinyMCE 官方 API tinymce.get(id).setContent(html) 写入 + 手动同步 outer textarea.value
-// (CDP 实测 2026-08-21: editor.setContent 后 iframe body 有内容, 但 outer.value 还是空,
-//  提交时表单读 outer → 提交空内容. TinyMCE 默认不监听 save 事件同步 outer)
 //
 // MV3 隔离世界: content script 的 window 与页面 window 是不同对象,
 // 直接访问 window.tinymce / document.defaultView.tinymce 拿不到页面 JS 对象.
-// <script>内联注入被 zhiyeapp.com CSP 拦截(script-src 无 unsafe-inline).
-// 最终方案: chrome.scripting.executeScript(world:'MAIN') 以扩展特权在页面主世界执行,绕过 CSP.
+// <script>内联注入被 zhiyeapp.com CSP 拦截; chrome.scripting.executeScript 需 background 中转.
+//
+// 最终方案: iframe DOM 直接操作. Content script 与页面共享 DOM(只是 JS 隔离),
+// 可以直接访问同源 iframe 的 contentDocument.body, 设置 innerHTML 后派发事件.
+// TinyMCE 的 MutationObserver 感知变更后自动同步 undoManager / 外层 textarea.
+//
 // 调用方: user.js fillRepeatedSection 检测到 textarea 父级有 .tox-tinymce 时调用此方法.
 async function fillRichText(el, value) {
   const id = el.id;
@@ -2454,43 +2421,36 @@ async function fillRichText(el, value) {
     .map((line) => '<p>' + line.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>')
     .join('');
 
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab || !tab.id) {
-      console.log('[CV Auto-Fill] fillRichText: 无法获取当前 tab');
-      return false;
-    }
-    const results = await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      world: 'MAIN',
-      func: function (editorId, content) {
-        try {
-          var ed = window.tinymce && window.tinymce.get(editorId);
-          if (!ed) return { ok: false, reason: 'editor_not_found' };
-          ed.setContent(content || '<p></p>');
-          // 同步 outer textarea + 派发 input 事件让 Vue 状态变 dirty
-          var ta = document.getElementById(editorId);
-          if (ta) {
-            ta.value = ed.getContent();
-            ta.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          return { ok: true };
-        } catch (ex) {
-          return { ok: false, reason: ex.message };
-        }
-      },
-      args: [id, html],
-    });
-    const result = results && results[0] && results[0].result;
-    if (result && result.ok) {
-      return true;
-    }
-    console.log('[CV Auto-Fill] fillRichText: executeScript 返回', JSON.stringify(result));
-    return false;
-  } catch (ex) {
-    console.log('[CV Auto-Fill] fillRichText executeScript error:', ex.message || ex);
+  // 找到 TinyMCE 包装容器 -> iframe -> contentDocument.body
+  const tinymceMain = el.closest('.tinymce_main, .tox-tinymce');
+  if (!tinymceMain) {
+    console.log('[CV Auto-Fill] fillRichText: 未找到 .tinymce_main/.tox-tinymce 容器');
     return false;
   }
+  const iframe = tinymceMain.querySelector('iframe');
+  if (!iframe || !iframe.contentDocument) {
+    console.log('[CV Auto-Fill] fillRichText: 未找到 TinyMCE iframe 或 contentDocument 不可访问');
+    return false;
+  }
+  const body = iframe.contentDocument.body;
+  if (!body) {
+    console.log('[CV Auto-Fill] fillRichText: iframe body 为空');
+    return false;
+  }
+
+  // 1. 直接写入 iframe body 的 contenteditable 区域
+  body.innerHTML = html || '<p><br></p>';
+
+  // 2. 派发事件让 TinyMCE 的 MutationObserver 感知变更
+  body.dispatchEvent(new Event('input', { bubbles: true }));
+  body.dispatchEvent(new Event('change', { bubbles: true }));
+
+  // 3. 手动同步外层 textarea (部分场景提交时读 textarea)
+  el.value = body.innerHTML;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+
+  console.log('[CV Auto-Fill] fillRichText: iframe body 已写入', body.innerHTML.length, '字符');
+  return body.innerHTML.length > 0;
 }
 
 return {

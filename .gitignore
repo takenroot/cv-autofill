@@ -11,3 +11,4 @@ docs/resume-data.json
 
 # 运行时日志/截图
 logs/
+extension/manifest.key

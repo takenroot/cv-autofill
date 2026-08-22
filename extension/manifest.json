@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "key": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDd/lrpVF/8Sxy9r+DHLyM2cj3E\nf8kmI8DG2octe/4w1qElz1p6kMneL7xz8WKIQoew0TpEVgdWdV7xhWqgNplaSRwo\nSQ/jHToo5+MYqE8EjL2bFjYJXkWkfpeRxiB8vcKky84cRgx3b3Zvigx+ik4hPw8R\ntHJ+v5RPXXtTFG2H2QIDAQAB",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApAgcV/R4Qu3E4moUknVp4T9AYEoXFsvWXzuYuUvAUd1soju4B6R0tVhuz9awcRrggOhiI5y1a4dr8Wq+fEcrDn5Jea6YurU184BRFrLc4qVwrrQoqKuxr7Ql4WZVo0QuGgTpANhVKKvZHyIbReF+yOB91fjuA5aY15cHXofXWBDDrHw7bLwyY4bijtk10d93jiLFG/L7SeRoJ81Yqu05fDM9O1MjO3LbsRYyKP6+uRZjBHYZwogz9ylBJniObSpyGHRh6jPGBg8pXskaSi0LLIcyLyCDGHX0VXtQhQ/jdijbfT/pyWJkxw2dymN9YRrH2AXKws/zVvUveDvfmK9OWQIDAQAB",
   "name": "CV Auto-Fill",
   "version": "0.5.0",
   "version_name": "dev-2026-08-22-979fd6e",

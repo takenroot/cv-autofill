@@ -2441,7 +2441,8 @@ function detectEditSection() {
 //
 // MV3 隔离世界: content script 的 window 与页面 window 是不同对象,
 // 直接访问 window.tinymce / document.defaultView.tinymce 拿不到页面 JS 对象.
-// 方案: 注入 <script> 到页面主世界(MAIN world)作为桥接, content script 通过 CustomEvent 通信.
+// <script>内联注入被 zhiyeapp.com CSP 拦截(script-src 无 unsafe-inline).
+// 最终方案: chrome.scripting.executeScript(world:'MAIN') 以扩展特权在页面主世界执行,绕过 CSP.
 // 调用方: user.js fillRepeatedSection 检测到 textarea 父级有 .tox-tinymce 时调用此方法.
 async function fillRichText(el, value) {
   const id = el.id;
@@ -2450,56 +2451,46 @@ async function fillRichText(el, value) {
   const html = String(value || '')
     .split(/\n+/)
     .filter(Boolean)
-    .map((line) => `<p>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+    .map((line) => '<p>' + line.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>')
     .join('');
 
-  // 1. 幂等注入桥接脚本(运行在页面主世界,可访问 window.tinymce)
-  if (!document.querySelector('#__cv_tinymce_bridge')) {
-    const bridge = document.createElement('script');
-    bridge.id = '__cv_tinymce_bridge';
-    bridge.textContent = [
-      '(function(){',
-      '  document.addEventListener("cv-fill-tinymce",function(e){',
-      '    var d=e.detail,ok=false;',
-      '    try{',
-      '      var ed=window.tinymce&&window.tinymce.get(d.id);',
-      '      if(ed){',
-      '        ed.setContent(d.html);',
-      '        var ta=document.getElementById(d.id);',
-      '        if(ta){ta.value=ed.getContent();ta.dispatchEvent(new Event("input",{bubbles:true}));}',
-      '        ok=true;',
-      '      }',
-      '    }catch(ex){console.error("[CV Auto-Fill] bridge error:",ex);}',
-      '    document.dispatchEvent(new CustomEvent("cv-fill-tinymce-result",{detail:{ok:ok,id:d.id}}));',
-      '  });',
-      '})();'
-    ].join('\n');
-    document.documentElement.appendChild(bridge);
-    bridge.remove();
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || !tab.id) {
+      console.log('[CV Auto-Fill] fillRichText: 无法获取当前 tab');
+      return false;
+    }
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: 'MAIN',
+      func: function (editorId, content) {
+        try {
+          var ed = window.tinymce && window.tinymce.get(editorId);
+          if (!ed) return { ok: false, reason: 'editor_not_found' };
+          ed.setContent(content || '<p></p>');
+          // 同步 outer textarea + 派发 input 事件让 Vue 状态变 dirty
+          var ta = document.getElementById(editorId);
+          if (ta) {
+            ta.value = ed.getContent();
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          return { ok: true };
+        } catch (ex) {
+          return { ok: false, reason: ex.message };
+        }
+      },
+      args: [id, html],
+    });
+    const result = results && results[0] && results[0].result;
+    if (result && result.ok) {
+      return true;
+    }
+    console.log('[CV Auto-Fill] fillRichText: executeScript 返回', JSON.stringify(result));
+    return false;
+  } catch (ex) {
+    console.log('[CV Auto-Fill] fillRichText executeScript error:', ex.message || ex);
+    return false;
   }
-
-  // 2. 派发命令,等待桥接脚本回传结果
-  return new Promise((resolve) => {
-    let resolved = false;
-    const handler = (e) => {
-      if (resolved) return;
-      if (e.detail && e.detail.id === id) {
-        resolved = true;
-        document.removeEventListener('cv-fill-tinymce-result', handler);
-        resolve(e.detail.ok);
-      }
-    };
-    document.addEventListener('cv-fill-tinymce-result', handler);
-    document.dispatchEvent(new CustomEvent('cv-fill-tinymce', { detail: { id, html } }));
-    // 超时兜底(桥接脚本 + tinymce.get 可能需要初始化时间)
-    setTimeout(() => {
-      if (!resolved) {
-        resolved = true;
-        document.removeEventListener('cv-fill-tinymce-result', handler);
-        resolve(false);
-      }
-    }, 3000);
-  });
 }
 
 return {

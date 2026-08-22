@@ -24,7 +24,8 @@
             "zhaopin",
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -36,7 +37,8 @@
             "zhaopin",
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -48,7 +50,8 @@
             "zhaopin",
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -80,7 +83,8 @@
             "liepin",
             "zhaopin",
             "gkld",
-            "chn"
+            "chn",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "国能必填"
@@ -111,7 +115,8 @@
           "x-platforms": [
             "boss",
             "liepin",
-            "zhaopin"
+            "zhaopin",
+            "nowcoder"
           ],
           "x-tier": "core",
           "comment": "file 上传,引擎永不自动传;导出 JSON 时清空"
@@ -121,7 +126,8 @@
           "x-platforms": [
             "liepin",
             "zhaopin",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "期望薪资三框联动(低/高/月数)。⚠️ 单位分歧:猎聘是 K,智联选项N千是元/月",
@@ -151,7 +157,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "期望城市多选;也常作为 expectJobs 条目内子字段出现"
@@ -170,7 +177,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "comment": "期望职位结构(v2 起单对象,v1 是单元素数组 wrap1)。⚠️ 单位分歧:猎聘薪资是 K,智联选项'N千'是元/月。智联上限:职位≤5/行业≤3/城市≤5。Boss 条目含 面议 选项",
           "properties": {
@@ -221,7 +229,8 @@
           "x-platforms": [
             "liepin",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail"
         },
@@ -231,7 +240,8 @@
             "liepin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "政治面貌;雷达职位匹配的硬过滤字段;国能必填"
@@ -276,7 +286,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "core",
           "comment": "现居地/居住地/所在城市。⚠️ ≠籍贯(nativePlace):cv v1 的 location 实为籍贯,v2 已名实合一;本键是纯平台字段,cv 不存储(YAGNI)"
@@ -291,7 +302,8 @@
           ],
           "x-platforms": [
             "boss",
-            "zhaopin"
+            "zhaopin",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "求职状态 select。v2 存码:available 随时到岗/open 在职-看机会/passive 在职-暂不考虑/unavailable 暂不找工作;码→中文映射同 cv config.js CODE_LABELS"
@@ -309,7 +321,8 @@
           "x-platforms": [
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "民族 select;国能必填"
@@ -365,7 +378,8 @@
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "籍贯(二级联动,必填)。⚠️ 籍贯≠户籍(hukou)≠生源地(originPlace),三个不同字段"
@@ -374,7 +388,8 @@
           "type": "string",
           "x-platforms": [
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "婚姻状况(必填)"
@@ -432,7 +447,8 @@
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
           "x-platforms": [
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "开始工作时间/预计毕业时间。SGCC 基本信息字段"
@@ -459,7 +475,8 @@
           "x-platforms": [
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "身高 cm(校招必填)。⚠️ 敏感"
@@ -469,7 +486,8 @@
           "x-platforms": [
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "体重 kg(校招必填)。⚠️ 敏感"
@@ -562,7 +580,8 @@
           "type": "string",
           "x-platforms": [
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "comment": "QQ号"
         },
@@ -676,7 +695,8 @@
             "zhaopin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -688,7 +708,8 @@
             "zhaopin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -699,7 +720,8 @@
             "liepin",
             "zhaopin",
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "core",
           "comment": "YYYY-MM 月精度。v1 是 period 文本 '2023.09 - 2025.07',v2 拆双字段,引擎免解析"
@@ -711,7 +733,8 @@
             "liepin",
             "zhaopin",
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "YYYY-MM;省略=至今"
@@ -850,7 +873,8 @@
         "subordinates": {
           "type": "string",
           "x-platforms": [
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "comment": "下属人数"
         }
@@ -873,7 +897,8 @@
             "gkld",
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -886,7 +911,8 @@
             "gkld",
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -898,7 +924,8 @@
             "zhaopin",
             "gkld",
             "chn",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -912,7 +939,8 @@
           "x-platforms": [
             "boss",
             "gkld",
-            "chn"
+            "chn",
+            "nowcoder"
           ],
           "x-tier": "core",
           "comment": "学制类型(Boss)/学历性质(雷达)/学习形式(国能,必填)。v2 存码:fulltime 全日制/parttime 非全日制/selftaught 自考,码→中文映射同 cv CODE_LABELS;雷达的\"成考\"选项无码(cv 不存),填充时再扩"
@@ -938,7 +966,8 @@
             "zhaopin",
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "YYYY-MM;省略=至今"
@@ -1089,7 +1118,8 @@
         "gpa": {
           "type": "string",
           "x-platforms": [
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "绩点(SGCC)"
@@ -1117,7 +1147,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "core"
         },
@@ -1127,7 +1158,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "core",
           "comment": "YYYY-MM 月精度"
@@ -1138,7 +1170,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "YYYY-MM;省略=至今"
@@ -1183,7 +1216,8 @@
           "type": "string",
           "x-platforms": [
             "boss",
-            "gp"
+            "gp",
+            "nowcoder"
           ],
           "x-tier": "longtail"
         },
@@ -1252,7 +1286,8 @@
             "boss",
             "liepin",
             "chn",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "common",
           "comment": "获得时间,YYYY-MM 单点(v1 叫 period);国能叫\"取得时间\"(必填)"
@@ -1430,7 +1465,8 @@
         "startDate": {
           "type": "string",
           "x-platforms": [
-            "zhaopin"
+            "zhaopin",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "YYYY-MM 月精度"
@@ -1438,7 +1474,8 @@
         "endDate": {
           "type": "string",
           "x-platforms": [
-            "zhaopin"
+            "zhaopin",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "YYYY-MM;省略=至今"
@@ -1457,7 +1494,8 @@
             "boss",
             "liepin",
             "zhaopin",
-            "gkld"
+            "gkld",
+            "nowcoder"
           ],
           "x-tier": "core",
           "comment": "技能名称/技能关键词(猎聘 labels 模块)"
@@ -1514,7 +1552,8 @@
           "x-platforms": [
             "chn",
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "姓名(必填)"
@@ -1596,7 +1635,8 @@
           "type": "string",
           "x-platforms": [
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "comment": "奖励名称"
         },
@@ -1604,7 +1644,8 @@
           "type": "string",
           "x-platforms": [
             "gp",
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "comment": "获得时间,YYYY-MM 单点"
         },
@@ -1733,7 +1774,8 @@
         "startDate": {
           "type": "string",
           "x-platforms": [
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "开始时间,YYYY-MM(SGCC 必填)"
@@ -1741,7 +1783,8 @@
         "endDate": {
           "type": "string",
           "x-platforms": [
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "结束时间,YYYY-MM(SGCC 必填)"
@@ -1855,7 +1898,8 @@
         "name": {
           "type": "string",
           "x-platforms": [
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "项目名称(SGCC 必填)"
@@ -1871,7 +1915,8 @@
         "startDate": {
           "type": "string",
           "x-platforms": [
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "开始时间,YYYY-MM(SGCC 必填)"
@@ -1879,7 +1924,8 @@
         "endDate": {
           "type": "string",
           "x-platforms": [
-            "sgcc"
+            "sgcc",
+            "nowcoder"
           ],
           "x-tier": "longtail",
           "comment": "结束时间,YYYY-MM(SGCC 必填)"

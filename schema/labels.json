@@ -39,6 +39,12 @@
         "单位名称"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "公司名称"
+      ],
+      "required": true
     }
   },
   "experience.position": {
@@ -83,6 +89,12 @@
         "职位名称"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "职位名称"
+      ],
+      "required": false
     }
   },
   "experience.startDate": {
@@ -122,6 +134,12 @@
     "gp": {
       "labels": [
         "开始时间"
+      ],
+      "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-起"
       ],
       "required": true
     }
@@ -166,6 +184,12 @@
       ],
       "required": false,
       "note": "省略=至今"
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-止"
+      ],
+      "required": false
     }
   },
   "experience.summary": {
@@ -387,6 +411,12 @@
         "*学校名称"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "学校名称"
+      ],
+      "required": true
     }
   },
   "education.major": {
@@ -434,6 +464,12 @@
         "*专业名称"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "主修专业"
+      ],
+      "required": true
     }
   },
   "education.degree": {
@@ -479,6 +515,12 @@
         "学历"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "学历"
+      ],
+      "required": true
     }
   },
   "education.degreeType": {
@@ -502,7 +544,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "nowcoder": {
+      "labels": [
+        "学历性质"
+      ],
+      "required": false
+    }
   },
   "education.degreeLevel": {
     "gkld": {
@@ -622,6 +670,12 @@
         "*毕业时间"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-止"
+      ],
+      "required": false
     }
   },
   "education.classRank": {
@@ -802,6 +856,12 @@
         "项目名称"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "项目名称"
+      ],
+      "required": true
     }
   },
   "projects.startDate": {
@@ -830,6 +890,12 @@
     "gp": {
       "labels": [
         "开始时间"
+      ],
+      "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-起"
       ],
       "required": true
     }
@@ -866,6 +932,12 @@
       ],
       "required": false,
       "note": "省略=至今"
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-止"
+      ],
+      "required": false
     }
   },
   "projects.tags": {
@@ -969,6 +1041,12 @@
         "项目角色"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "项目角色"
+      ],
+      "required": true
     }
   },
   "projects.link": {
@@ -1012,7 +1090,13 @@
       "required": true,
       "note": "国企岗位注重"
     },
-    "inputType": "text"
+    "inputType": "text",
+    "nowcoder": {
+      "labels": [
+        "技能名称"
+      ],
+      "required": false
+    }
   },
   "skills.detail": {
     "boss": {
@@ -1193,6 +1277,12 @@
         "获得时间"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "获得时间"
+      ],
+      "required": false
     }
   },
   "certificate.certNumber": {
@@ -1353,7 +1443,13 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "nowcoder": {
+      "labels": [
+        "就读时间-起"
+      ],
+      "required": true
+    }
   },
   "training.endDate": {
     "zhaopin": {
@@ -1364,7 +1460,13 @@
       "required": false,
       "note": "省略=至今"
     },
-    "inputType": "date"
+    "inputType": "date",
+    "nowcoder": {
+      "labels": [
+        "就读时间-止"
+      ],
+      "required": false
+    }
   },
   "family.name": {
     "chn": {
@@ -1381,6 +1483,12 @@
       "required": true
     },
     "sgcc": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
+    },
+    "nowcoder": {
       "labels": [
         "姓名"
       ],
@@ -1518,6 +1626,12 @@
         "*姓名"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "姓名"
+      ],
+      "required": true
     }
   },
   "profile.phone": {
@@ -1561,6 +1675,12 @@
         "手机号码"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "手机号"
+      ],
+      "required": true
     }
   },
   "profile.email": {
@@ -1600,6 +1720,12 @@
         "电子邮箱"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "邮箱"
+      ],
+      "required": true
     }
   },
   "profile.location": {
@@ -1631,6 +1757,12 @@
     "gp": {
       "labels": [
         "现居住地"
+      ],
+      "required": false
+    },
+    "nowcoder": {
+      "labels": [
+        "居住地"
       ],
       "required": false
     }
@@ -1706,7 +1838,13 @@
       ],
       "required": true
     },
-    "inputType": "select"
+    "inputType": "select",
+    "nowcoder": {
+      "labels": [
+        "求职状态"
+      ],
+      "required": false
+    }
   },
   "profile.gender": {
     "boss": {
@@ -1740,7 +1878,13 @@
       "required": true,
       "note": "radio"
     },
-    "inputType": "select/radio"
+    "inputType": "select/radio",
+    "nowcoder": {
+      "labels": [
+        "性别"
+      ],
+      "required": true
+    }
   },
   "profile.birthDate": {
     "boss": {
@@ -1807,6 +1951,12 @@
         "政治面貌"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "政治面貌"
+      ],
+      "required": false
     }
   },
   "profile.ethnicity": {
@@ -1828,6 +1978,12 @@
         "民族"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "民族"
+      ],
+      "required": false
     }
   },
   "profile.hukou": {
@@ -1891,6 +2047,12 @@
         "籍贯"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "籍贯"
+      ],
+      "required": false
     }
   },
   "profile.marriage": {
@@ -1902,6 +2064,12 @@
     },
     "inputType": "select",
     "gp": {
+      "labels": [
+        "婚姻状况"
+      ],
+      "required": false
+    },
+    "nowcoder": {
       "labels": [
         "婚姻状况"
       ],
@@ -1994,6 +2162,12 @@
       ],
       "required": true,
       "note": "cm"
+    },
+    "nowcoder": {
+      "labels": [
+        "身高"
+      ],
+      "required": false
     }
   },
   "profile.weight": {
@@ -2018,6 +2192,12 @@
       ],
       "required": true,
       "note": "kg"
+    },
+    "nowcoder": {
+      "labels": [
+        "体重"
+      ],
+      "required": false
     }
   },
   "profile.idCard": {
@@ -2040,7 +2220,13 @@
       ],
       "required": true
     },
-    "inputType": "date"
+    "inputType": "date",
+    "nowcoder": {
+      "labels": [
+        "开始工作时间"
+      ],
+      "required": false
+    }
   },
   "profile.studentStatusCode": {
     "sgcc": {
@@ -2208,7 +2394,13 @@
       ],
       "required": true
     },
-    "inputType": "file(不自动传)"
+    "inputType": "file(不自动传)",
+    "nowcoder": {
+      "labels": [
+        "头像"
+      ],
+      "required": false
+    }
   },
   "profile.expectSalary": {
     "liepin": {
@@ -2232,6 +2424,12 @@
       ],
       "required": true,
       "note": "单位:元/月"
+    },
+    "nowcoder": {
+      "labels": [
+        "期望月薪"
+      ],
+      "required": false
     }
   },
   "profile.expectCities": {
@@ -2260,6 +2458,12 @@
       ],
       "required": true,
       "note": "求职意向模块"
+    },
+    "nowcoder": {
+      "labels": [
+        "期望地点"
+      ],
+      "required": false
     }
   },
   "profile.expectIndustry": {
@@ -2305,6 +2509,12 @@
         "期望职位"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "期望职位"
+      ],
+      "required": false
     }
   },
   "profile.expectPreference": {
@@ -2333,6 +2543,12 @@
     "sgcc": {
       "labels": [
         "微信号"
+      ],
+      "required": false
+    },
+    "nowcoder": {
+      "labels": [
+        "微信"
       ],
       "required": false
     }
@@ -2428,6 +2644,12 @@
     "sgcc": {
       "labels": [
         "QQ号"
+      ],
+      "required": false
+    },
+    "nowcoder": {
+      "labels": [
+        "QQ"
       ],
       "required": false
     }
@@ -2565,7 +2787,13 @@
       ],
       "required": true
     },
-    "inputType": "text"
+    "inputType": "text",
+    "nowcoder": {
+      "labels": [
+        "下属人数"
+      ],
+      "required": false
+    }
   },
   "projects.unit": {
     "gp": {
@@ -2602,6 +2830,12 @@
       "required": true
     },
     "inputType": "text",
+    "nowcoder": {
+      "labels": [
+        "奖学金名称"
+      ],
+      "required": false
+    },
     "sgcc": {
       "labels": [
         "获奖名称"
@@ -2620,6 +2854,12 @@
     "sgcc": {
       "labels": [
         "获奖时间"
+      ],
+      "required": false
+    },
+    "nowcoder": {
+      "labels": [
+        "获得时间"
       ],
       "required": false
     }
@@ -2892,10 +3132,22 @@
         "结束时间"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-止"
+      ],
+      "required": false
     }
   },
   "research.name": {
     "sgcc": {
+      "labels": [
+        "项目名称"
+      ],
+      "required": true
+    },
+    "nowcoder": {
       "labels": [
         "项目名称"
       ],
@@ -2914,6 +3166,12 @@
     "sgcc": {
       "labels": [
         "开始时间"
+      ],
+      "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-起"
       ],
       "required": true
     }
@@ -2948,6 +3206,12 @@
         "结束时间"
       ],
       "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-止"
+      ],
+      "required": false
     }
   },
   "socialPractice.position": {
@@ -2963,6 +3227,12 @@
     "sgcc": {
       "labels": [
         "开始时间"
+      ],
+      "required": true
+    },
+    "nowcoder": {
+      "labels": [
+        "就读时间-起"
       ],
       "required": true
     }
@@ -3001,6 +3271,12 @@
   },
   "education.gpa": {
     "sgcc": {
+      "labels": [
+        "绩点"
+      ],
+      "required": false
+    },
+    "nowcoder": {
       "labels": [
         "绩点"
       ],

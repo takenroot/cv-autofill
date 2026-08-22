@@ -10,7 +10,8 @@
     "award.date": {
       "platforms": [
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -36,7 +37,8 @@
     "award.name": {
       "platforms": [
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -76,7 +78,8 @@
         "boss",
         "liepin",
         "chn",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -203,7 +206,8 @@
         "zhaopin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -226,7 +230,8 @@
       "platforms": [
         "boss",
         "gkld",
-        "chn"
+        "chn",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -244,7 +249,8 @@
         "zhaopin",
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -262,7 +268,8 @@
     },
     "education.gpa": {
       "platforms": [
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -280,7 +287,8 @@
         "gkld",
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -312,7 +320,8 @@
         "gkld",
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -359,7 +368,8 @@
         "zhaopin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -396,7 +406,8 @@
         "liepin",
         "zhaopin",
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -435,7 +446,8 @@
         "zhaopin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -457,15 +469,17 @@
         "liepin",
         "zhaopin",
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
     "experience.subordinates": {
       "platforms": [
-        "gp"
+        "gp",
+        "nowcoder"
       ],
-      "tier": "longtail"
+      "tier": "common"
     },
     "experience.summary": {
       "platforms": [
@@ -513,7 +527,8 @@
       "platforms": [
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -669,7 +684,8 @@
       "platforms": [
         "boss",
         "liepin",
-        "zhaopin"
+        "zhaopin",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -705,7 +721,8 @@
         "zhaopin",
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -720,7 +737,8 @@
       "platforms": [
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -735,7 +753,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -751,7 +770,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -765,7 +785,8 @@
       "platforms": [
         "liepin",
         "zhaopin",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -783,7 +804,8 @@
         "liepin",
         "zhaopin",
         "gkld",
-        "chn"
+        "chn",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -817,7 +839,8 @@
       "platforms": [
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -875,7 +898,8 @@
     "profile.jobStatus": {
       "platforms": [
         "boss",
-        "zhaopin"
+        "zhaopin",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -896,14 +920,16 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
     "profile.marriage": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -914,14 +940,16 @@
         "zhaopin",
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "core"
     },
     "profile.nativePlace": {
       "platforms": [
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -946,7 +974,8 @@
         "zhaopin",
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -955,7 +984,8 @@
         "liepin",
         "gkld",
         "chn",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -974,7 +1004,8 @@
     "profile.qq": {
       "platforms": [
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -1032,7 +1063,8 @@
       "platforms": [
         "liepin",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1040,13 +1072,15 @@
       "platforms": [
         "chn",
         "gp",
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
     "profile.workStartDate": {
       "platforms": [
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1071,7 +1105,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "common"
     },
@@ -1095,14 +1130,16 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
     "projects.role": {
       "platforms": [
         "boss",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1111,7 +1148,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gp"
+        "gp",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -1146,13 +1184,15 @@
     },
     "research.endDate": {
       "platforms": [
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
     "research.name": {
       "platforms": [
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1164,7 +1204,8 @@
     },
     "research.startDate": {
       "platforms": [
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1193,7 +1234,8 @@
         "boss",
         "liepin",
         "zhaopin",
-        "gkld"
+        "gkld",
+        "nowcoder"
       ],
       "tier": "core"
     },
@@ -1205,7 +1247,8 @@
     },
     "socialPractice.endDate": {
       "platforms": [
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1217,7 +1260,8 @@
     },
     "socialPractice.startDate": {
       "platforms": [
-        "sgcc"
+        "sgcc",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1257,7 +1301,8 @@
     },
     "training.endDate": {
       "platforms": [
-        "zhaopin"
+        "zhaopin",
+        "nowcoder"
       ],
       "tier": "longtail"
     },
@@ -1269,7 +1314,8 @@
     },
     "training.startDate": {
       "platforms": [
-        "zhaopin"
+        "zhaopin",
+        "nowcoder"
       ],
       "tier": "longtail"
     }

@@ -16,6 +16,7 @@ const PLATFORMS = [
   ['gkld', '雷达'],
   ['chn', '国能'],
   ['gp', '国聘'],
+  ['nowcoder', '牛客'],
 ];
 const META_KEYS = new Set(['inputType']);
 const SECTION_DEFS = {

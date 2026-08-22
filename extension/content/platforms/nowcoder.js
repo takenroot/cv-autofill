@@ -13,6 +13,12 @@
 // selector 来源: test/probes/nowcoder.json(7 个模块共 ~52 字段)
 //
 // 待用户真站手测验证:模块整体流程 / 居住地 3 级联动 / 日期 picker / select 下拉点击
+//
+// 第五阶段实测发现(2026-08-21):
+//   - 顶部导航 .nc-nav-header 有搜索框 (placeholder="搜索"), 默认 scanRoot=document 会让
+//     fillRepeatedSection 扫描到它 → 误填"蚂蚁"等导航搜索词
+//   - 修复: 加 detectEditSection() 返回当前激活编辑的 .module 容器, engine 用它做 scanRoot
+//     避免跨区域误匹配
 
 export function detect() {
   // 第三阶段 Phase 4 + 第四阶段冒烟测试发现:detect 复用 getPlatformInfo().host 作唯一来源
@@ -58,6 +64,8 @@ export function getOverrides() {
     // skillName 由 repeated section 走 entry 内 input[placeholder="请输入与工作相关的技能"]
 
     // === profile.expectJobs / expectSalary / expectCities (求职意向) ===
+    // ⚠️ 期望职位: zhiyeapp 是单个 input, 但 CV 里 expectJobs 是对象 {jobType, cities, ...}
+    //   engine 期望 expectJobs 是 string. 当前映射只填职位名, cities/salary 由各自字段处理
     expectJobs: { selector: '.target.module input[placeholder="请输入期望职位"]' },
     expectCities: { selector: '.target.module input[placeholder="请选择"]:nth-of-type(1)' }, // 期望地点
     expectSalary: { selector: '.target.module input[placeholder="请选择"]:nth-of-type(2)' }, // 期望月薪
@@ -74,6 +82,9 @@ export function getNotes() {
     '字段 input 大多无 id/name, 只能靠 placeholder 定位。placeholder 经常含中文提示文字("请输入你的真实姓名"), 改了 UI 文案会失效',
     'select/date picker 也是 input[placeholder], 写值后必须派发 input/change 事件, 然后 click 触发下拉选择(el-select 需要点 .el-select-dropdown__item)',
     '日期精度: 教育经历 / 工作经历 / 项目经历 都是 YYYY-MM(开始时间 + 结束时间), 跟 Boss 一样',
+    '⚠️ "至今" checkbox: zhiyeapp 的项目时间/工作经历 框附近没有"至今"勾选框(2026-08-21 CDP dump 验证 form-item 只有日期 input, 无 .el-checkbox). CV 里 endDate 缺失时, 该项目填入后结束时间框为空, 用户需手动补 endDate 或勾"至今"',
+    '⚠️ achievements vs summary: zhiyeapp 的项目经历 / 工作经历 模块只有 1 个"详细内容" textarea, **没有独立的 achievements 输入框**. 引擎会把 highlights 数组合并到 projectSummary / workContent, 但报告面板会标黄提示"未找到独立 achievements 框"',
+    '⚠️ 多项目/多工作条目合并填充: engine 的 repeated section 默认追加/覆盖, zhiyeapp 的"新增"按钮一次只开一条空表单. 已有数据需要先删除条目再点"新增"以创建新空表单, 否则 engine 填到第一条已有记录',
     '居住地是 3 级 select 联动(省/市/县), 当前实现只写省, 详细地址暂未映射(cv schema 无此 key)',
     '求职意向有 4 个字段: 期望职位(text) / 期望地点(select) / 期望月薪(select) / 求职状态(text)',
     '在线简历页(/cv/edit)有"知页简历"授权弹窗(用户首次进入时弹出), 用户手动同意后下次不再出现',
@@ -150,7 +161,8 @@ export function getControlStrategies() {
   return {
     datepicker: 'manual', // element-plus date picker 需手动点击 → 月份面板 → 选月; 直接写 input 会假成功
     select: 'manual', // element-plus select 需要 click → dropdown → item; 直接写 input.value 不生效
-    textarea: 'split',
+    // textarea: 不设 split(zhiyeapp 跟 guopin 一样只有 1 个"详细内容" textarea, summary + highlights 走合并路径)
+    // Boss / 猎聘 split: 设 textarea='split', engine 会拆成 projectSummary + projectAchievements 两条 keys
     compositeSelect: false,
   };
 }
@@ -162,4 +174,48 @@ export function getFieldTransformers() {
     // 性别: '男' / '女' 直接传
     gender: (cv) => String(cv || '').trim(),
   };
+}
+
+// ===== 第五阶段实测: 编辑区识别 =====
+// zhiyeapp 用 inline edit, fillForm 入口默认 scanRoot=document 会扫到导航栏搜索框
+// (placeholder="搜索"),导致误填。返回当前激活编辑的 .module 容器,engine 用它做 scanRoot。
+// 调用方: user.js fillForm 入口, 通过 adapter.detectEditSection() 调用。
+// 注意: zhiyeapp 没有"激活"概念——所有 .module 默认都可见,但只有"编辑"或"新增"按钮
+// 点过的 .module 才会渲染表单 input。我们用"含 ≥2 个可见 input"作为 active 标志。
+const MODULE_TO_SECTION = {
+  base: 'profile',
+  edu: 'education',
+  'edu-experience': 'experience', // 在校经历 → 复用 experience section
+  work: 'experience',
+  project: 'projects',
+  skill: 'skills',
+  target: 'profile', // 求职意向 → profile.expectJobs 等
+};
+export function detectEditSection() {
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none';
+  };
+  const visibleInputs = (el) => Array.from(el.querySelectorAll('input, textarea')).filter(visible);
+  // 找含表单 input 的 .module（已激活编辑的）
+  const candidates = Array.from(document.querySelectorAll('.module'))
+    .filter((m) => visibleInputs(m).length >= 2)
+    .map((m) => {
+      // 提取模块 key：class 里 .module 之外的修饰类
+      const cls = String(m.className);
+      const modKey = cls.replace(/\s*module\s*/g, '').trim();
+      return { modal: m, section: MODULE_TO_SECTION[modKey] || null };
+    })
+    .filter((c) => c.section);
+  if (candidates.length === 1) {
+    console.log('[CV Auto-Fill] nowcoder 编辑区识别:', candidates[0].section, '|', candidates[0].modal.className);
+    return candidates[0];
+  }
+  // 0 个或多个 → 返回 null 让 engine 退到默认 document 扫描
+  if (candidates.length === 0) {
+    return { modal: null, section: null };
+  }
+  // 多个：返回第一个最深的(嵌套 .module 优先),否则用第一个
+  console.log('[CV Auto-Fill] nowcoder 多模块同时激活:', candidates.length, '个; 用第一个');
+  return candidates[0];
 }

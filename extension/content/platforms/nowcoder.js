@@ -230,8 +230,16 @@ export function detectEditSection() {
 export async function fillRichText(el, value) {
   const id = el.id;
   if (!id || !window.tinymce) return false;
-  const editor = window.tinymce.get(id);
-  if (!editor) return false;
+  // TinyMCE 实例可能延迟初始化 — 等最多 2 秒, 每 100ms 重试
+  let editor = window.tinymce.get(id);
+  for (let i = 0; i < 20 && !editor; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    editor = window.tinymce.get(id);
+  }
+  if (!editor) {
+    console.log('[CV Auto-Fill] fillRichText: tinymce 实例未找到 id=', id);
+    return false;
+  }
   // setContent 接受 HTML, 把换行转成 <p> 段落
   const html = String(value || '')
     .split(/\n+/)
@@ -239,11 +247,11 @@ export async function fillRichText(el, value) {
     .map((line) => `<p>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
     .join('');
   editor.setContent(html || '<p></p>');
-  // 手动同步 outer textarea.value (zhiyeapp 表单提交读 outer.value)
-  const content = editor.getContent();
-  el.value = content;
-  // 触发外层 input/change 事件让 Vue 状态变 dirty
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-  return content.length > 0;
+  // 等一下让 TinyMCE 内部 save 机制同步 outer (TinyMCE 5+ 默认 setup 时会监听 input 并同步 outer.value)
+  await new Promise((r) => setTimeout(r, 200));
+  // 如果 outer 仍未同步(zhiyeapp 用 zy-mce-content 自定义包装, 可能没自动同步), 才手动同步
+  if (!el.value || el.value === '') {
+    el.value = editor.getContent();
+  }
+  return editor.getContent().length > 0;
 }

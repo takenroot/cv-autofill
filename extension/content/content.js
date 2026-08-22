@@ -2457,13 +2457,13 @@ async function fillRichText(el, value) {
     .map((line) => `<p>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
     .join('');
   editor.setContent(html || '<p></p>');
-  // 等一下让 TinyMCE 内部 save 机制同步 outer (TinyMCE 5+ 默认 setup 时会监听 input 并同步 outer.value)
-  await new Promise((r) => setTimeout(r, 200));
-  // 如果 outer 仍未同步(zhiyeapp 用 zy-mce-content 自定义包装, 可能没自动同步), 才手动同步
-  if (!el.value || el.value === '') {
-    el.value = editor.getContent();
-  }
-  return editor.getContent().length > 0;
+  // 关键: zhiyeapp 用自定义包装层 .tinymce_main zy-mce-content, TinyMCE 默认的 'change'
+  // 事件监听器没生效 (CDP 实测 2026-08-22: setContent 后 outer.value 仍是旧值).
+  // 手动同步 outer.value + 派发 input 事件让 Vue 状态变 dirty.
+  const content = editor.getContent();
+  el.value = content;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  return content.length > 0;
 }
 
 return {

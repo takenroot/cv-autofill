@@ -186,6 +186,7 @@ node test/e2e-liepin.test.js     # 猎聘可能对自动化实例 IP 级封控
 | **加新平台适配器（事实源外置）** | `extension/content/platforms/<platform>.js`（实现 7 方法；详见 `docs/PLATFORM_RULES.md`）|
 | **改已有平台 selector / 模块门控** | `extension/content/platforms/<platform>.js`（不要回写 `user.js`）|
 | **新增适配器导出方法**（如 `fillCompositeDegree`/`detectEditSection`） | 1) 在适配器 `export function`；2) 同步加进 `scripts/lib/platform-adapter-iife.js` 的 `SLOTS` 白名单；3) 引擎调用点 `typeof adapter.methodName === 'function'` 守卫 |
+| **富文本编辑器写入**（TinyMCE/UEditor，如牛客网详细内容） | 适配器导出 `fillRichText(el, value)`，已在 SLOTS 白名单中。MV3 content script 隔离世界无法访问 `window.tinymce`，需通过 iframe DOM 直接操作（`contentDocument.body.innerHTML`）或 `chrome.scripting.executeScript({ world: 'MAIN' })` 绕过 |
 | 改 SGCC 填充 | `scripts/fill-sgcc.js`（含页面端 `fillEngine`）和 `schema/labels.json` 的 sgcc 别名 |
 | 改 DOM 值写入底层 | `scripts/lib/value-setter.js` |
 | 改 iife 注入机制 | `scripts/lib/platform-adapter-iife.js`（被 build-extension 和所有 e2e 测试共用）|

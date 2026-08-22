@@ -34,6 +34,7 @@ interface PlatformAdapter {
     host: string;           // 域名匹配，如 /zhiyeapp\.com/
     supportAutoFill: boolean; // 是否在当前页面显示填充按钮
     defaultModules: string[]; // 默认支持的三模块：['education','experience','projects']
+    resumePath?: RegExp;     // 在线简历页 URL 路径匹配（SPA 需要）
   };
 
   // 字段选择器覆盖 + 写入策略
@@ -50,6 +51,21 @@ interface PlatformAdapter {
 
   // 给维护者的备注
   getNotes(): string[];
+
+  // === 以下为可选扩展方法（不在 7 方法基础集内，按需导出） ===
+
+  // 富文本编辑器写入（TinyMCE/UEditor 等）。
+  // 调用方：引擎 setValue 检测到 textarea 父级含富文本 class 时调用。
+  // 实现要点：MV3 content script 隔离世界无法访问 window.tinymce，
+  // 需通过 iframe DOM 直接操作（contentDocument.body.innerHTML）或
+  // chrome.scripting.executeScript({ world: 'MAIN' }) 绕过。
+  // 返回 true 表示写入成功，false 则 fallback 到 setNativeValue。
+  fillRichText?(el: HTMLTextAreaElement, value: string): Promise<boolean>;
+
+  // 编辑区识别（用于收窄 scanRoot，避免跨区域误匹配）。
+  // 返回当前激活编辑的容器元素和 section 名。
+  // 适用于 inline edit 平台（如国聘弹层、牛客 inline edit）。
+  detectEditSection?(): { modal: Element | null; section: string | null };
 }
 
 interface FieldOverride {

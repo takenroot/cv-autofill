@@ -4,13 +4,16 @@
 
 ## [Unreleased]
 
-### 新增(牛客网简历 zhiyeapp.com 支持, 第五阶段 — 3 个 commit)
+### 新增(牛客网简历 zhiyeapp.com 支持, 第五阶段 — 3 个 commit + fillRichText 探索 7 个 commit)
 
 - **schema/labels/fields/matrix 加 nowcoder 平台**: 43 个 schema key 的 x-platforms 加 nowcoder,labels.json 补 43 条别名 + 新增 award.name "奖学金名称" 别名,profile.expectCities/expectSalary 新增 nowcoder 平台。`scripts/build-matrix.js` PLATFORMS 列表加 `['nowcoder', '牛客']`,docs/PLATFORM_FIELDS.md 7 个表格区间自动多出"牛客"列。`test/labels-json.test.js` KNOWN_PLATFORMS 加 nowcoder。`npm test` 4 个测试全绿。commit `f18e75b`。
 - **第七平台适配器 nowcoder.js**: `extension/content/platforms/nowcoder.js`(156 行),实现 7 方法接口 + `getPlatformInfo().host = /(?:^|\.)zhiyeapp\.com$/` + `resumePath = /^\/cv\/edit/`(只匹配编辑页)。selector 靠 `.module.{key}` 收窄 + placeholder 定位(zhiyeapp 的 input 无 id/name);控制策略 datepicker/select 都 manual(element-plus 需点开 dropdown,直接写 input.value 不生效)。`extension/manifest.json` 加 `https://www.zhiyeapp.com/*` host 权限。`platforms.config.json` 加 nowcoder 条目(UUID 暂硬编码,后续改成 profile 注入)。`test/adapter-smoke.test.js` 加 nowcoder 7 方法 + detect 测试 + 误匹配检查。**真站手测待用户验证**(getNotes 列了 13 条手测要点)。commit `819cff2`。
 - **CDP 探针脚本 + probe 数据**: `test/cdp-nowcoder-modules.js`(通过 CDP 连接用户 Chrome + hover 模块卡片 + mouse.click 触发 inline edit + dump 卡片内 form-item)+ `test/cdp-nowcoder-probe.js`(早期 UUID 探测)+ `test/probes/nowcoder.json`(7 模块 52 字段,probe.js 兼容格式)+ `test/probes/nowcoder-cdp-modules.json`(dump 过程数据)+ `test/probes/nowcoder-cdp.json`(init dump)。**CDP 协议兼容性踩坑**: Chrome 151 默认 CDP 1.3 与 Playwright 1.49 握手挂在 capability negotiation;解法 `--remote-debugging-protocol-version=1.2`。commit `be0c0c4`。
 - **关键发现 — zhiyeapp 用 element-plus inline edit**(不是 dialog 弹窗):点"编辑"按钮后 `.module` 卡片整体进入编辑态,"取消"按钮还原。dump 不依赖 dialog wrapper,直接读卡片内 input/textarea/select。
 - **关键发现 — 探针遇到"知页简历"授权弹窗**:首次进入简历编辑页会弹"授权同步知页简历数据至牛客"确认框,用户手动同意后下次不再出现(cookies 状态持久化)。
+- **isGp 误判修复**(engine `cv-autofill.user.js`):原来用 `detectEditSection` 判定 `isGp`,牛客也导出此方法导致误走 GP 分支。改为 `getPlatformInfo()?.name === '国聘'` 精确判定;else 分支补上 `projectRole` 字段。commit `8f815eb`。
+- **fillRichText TinyMCE 写入探索**(5 次尝试):zhiyeapp 项目/工作经历"详细内容"用 TinyMCE v6,MV3 content script 隔离世界无法访问 `window.tinymce`。依次尝试:①直接调用(隔离世界不可见) ②`document.defaultView` (同上) ③`<script>` 注入+CustomEvent 桥接(CSP 拦截) ④`chrome.scripting.executeScript({world:'MAIN'})` (chrome.tabs 在 content script 不可用) ⑤**iframe DOM 直接操作(成功)**。最终方案:content script 共享 DOM,直接访问同源 iframe 的 `contentDocument.body.innerHTML`。commit `8f815eb`/`468fc58`/`ed893e1`。
+- **表单校验 focus 尝试**:fillRichText 末尾添加 `el.focus()→input→change→blur` 事件序列,未能解决 Vue/element-plus 表单校验 dirty 状态检测。已知遗留问题:填充后需手动点击 textarea 才能保存(P2,见 `docs/KNOWN_ISSUES.md` #12)。commit `cae7d9c`。
 
 ### 变更(2026-08-21 功能决策,用户拍板 — Boss DevTools 检测绕过调研)
 

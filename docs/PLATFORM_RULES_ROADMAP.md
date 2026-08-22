@@ -123,7 +123,7 @@
 
 ---
 
-### 第五阶段：接入牛客网 ✅ 已完成（2026-08-21, 3 个 commit）
+### 第五阶段：接入牛客网 ✅ 已完成（2026-08-21~22, 含 fillRichText 探索）
 
 **目标**：按 SOP 完整走一遍新网站接入流程，作为新流程的首个案例。
 
@@ -132,7 +132,7 @@
 2. ~~`npm run suggest niuke`~~ → `node scripts/suggest-fields.js nowcoder --apply`（**踩坑**：suggest 只补 labels 不补 schema，对部分 key 如 `award.name` / `expectCities` / `expectSalary` 需要手动补 schema x-platforms；build-matrix.js / labels-json.test.js 也需加 nowcoder 到 known platform 列表）
 3. ✅ 写 `extension/content/platforms/nowcoder.js`（156 行，第七平台适配器）
 4. ✅ 更新 `extension/manifest.json` 增加 `zhiyeapp.com`
-5. ⏳ 本地 Playwright + cookies 跑自动填充（不点保存），生成报告 → **待用户真站手测**
+5. ✅ fillRichText TinyMCE 写入探索（5 次尝试，最终 iframe DOM 方案成功）
 6. ⏳ 用户人工真站验证，迭代修复
 
 **架构变化**：
@@ -143,6 +143,20 @@
 - selector 靠 placeholder 定位（zhiyeapp 的 input 无 id/name）
 - 控制策略 datepicker/select 都 manual（element-plus 需点开 dropdown）
 
+**fillRichText TinyMCE 写入探索（2026-08-22）**：
+
+zhiyeapp 的项目/工作经历"详细内容"用 TinyMCE v6，外层 textarea 只是空壳，真正内容在 iframe body 里。MV3 content script 隔离世界无法访问页面 JS 对象（`window.tinymce` 不可见），需要特殊处理。
+
+| 尝试 | 方案 | 失败原因 |
+|---|---|---|
+| 1 | `window.tinymce` 直接调用 | MV3 隔离世界，content script 的 window 与页面 window 是不同对象 |
+| 2 | `document.defaultView?.tinymce` | 同上，隔离世界无法穿透 |
+| 3 | `<script>` 注入 + CustomEvent 桥接 | zhiyeapp.com CSP 拦截（`script-src` 无 `unsafe-inline`） |
+| 4 | `chrome.scripting.executeScript({ world: 'MAIN' })` | `chrome.tabs` 在 content script 中不可用（需 background 中转） |
+| 5 | **iframe DOM 直接操作** ✅ | Content script 与页面共享 DOM，直接访问同源 iframe 的 `contentDocument.body.innerHTML` |
+
+最终方案：iframe DOM 直接操作。已知遗留问题：填充后需手动点击 textarea 才能保存（Vue/element-plus 表单校验 dirty 状态检测），见 `docs/KNOWN_ISSUES.md` #12。
+
 **CDP 兼容性踩坑**：
 - Chrome 151 默认 CDP 1.3 与 Playwright 1.49 握手挂在 capability negotiation
 - 解法：启动 Chrome 时加 `--remote-debugging-protocol-version=1.2` 强制降级协议
@@ -151,11 +165,17 @@
 - `f18e75b` schema/labels/fields/matrix 加 nowcoder 平台（43 字段覆盖）
 - `819cff2` nowcoder 适配器接入（第七平台，156 行）
 - `be0c0c4` CDP 探针脚本 + probe 数据
+- `5dea7c0` ~ `ea43576` fillRichText outer 同步探索（4 commit）
+- `8f815eb` isGp 误判修复 + CustomEvent 桥接方案（CSP 拦截）
+- `468fc58` chrome.scripting.executeScript 方案（chrome.tabs 不可用）
+- `ed893e1` iframe DOM 直接操作方案（成功）
+- `cae7d9c` 表单校验 focus 尝试 + KNOWN_ISSUES 记录
 
 **验收状态**：
-- ✅ adapter-smoke: nowcoder 7 方法接口契约 OK
+- ✅ adapter-smoke: nowcoder 7+2 方法接口契约 OK
 - ✅ detect('www.zhiyeapp.com') = true（无误匹配）
-- ⏳ 真站手测待用户验证（getNotes 列了 13 条手测要点）
+- ✅ 详细内容 TinyMCE 填充成功（iframe DOM 方案）
+- ⚠️ 填充后需手动点击 textarea 才能保存（P2，见 KNOWN_ISSUES #12）
 
 **待完成 TODO（不影响架构）**：
 - [ ] select dropdown 点击逻辑（element-plus `.el-select-dropdown__item`）

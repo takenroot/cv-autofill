@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
+  "key": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDd/lrpVF/8Sxy9r+DHLyM2cj3E\nf8kmI8DG2octe/4w1qElz1p6kMneL7xz8WKIQoew0TpEVgdWdV7xhWqgNplaSRwo\nSQ/jHToo5+MYqE8EjL2bFjYJXkWkfpeRxiB8vcKky84cRgx3b3Zvigx+ik4hPw8R\ntHJ+v5RPXXtTFG2H2QIDAQAB",
   "name": "CV Auto-Fill",
   "version": "0.5.0",
-  "version_name": "dev-2026-08-22-bfcc5b4",
+  "version_name": "dev-2026-08-22-979fd6e",
   "version_dev_note": "Git HEAD at build time; if your build shows a different commit, the extension is from a different worktree or stale rebuild.",
   "description": "用结构化 CV JSON 自动填充招聘网站简历表单(Boss直聘/猎聘/智联/国聘),不自动提交。",
   "permissions": [

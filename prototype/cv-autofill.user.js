@@ -779,12 +779,14 @@
       if (tag === 'textarea') {
         const richHost = el.closest('.tinymce_main, .tox-tinymce, .tox-edit-area, .edui-body, [class*=editor]:not([class*=editor-header])');
         const looksLikeMce = /^mce_\d+$/.test(el.id || '');
+        console.log('[CV Auto-Fill] setValue textarea:', { id: el.id, placeholder: (el.placeholder || '').slice(0, 30), richHost: !!richHost, looksLikeMce });
         if (richHost || looksLikeMce) {
           const adapterRich = getPlatformAdapter();
+          console.log('[CV Auto-Fill]   adapter has fillRichText:', typeof (adapterRich && adapterRich.fillRichText));
           if (adapterRich && typeof adapterRich.fillRichText === 'function') {
             const ok = await adapterRich.fillRichText(el, value);
+            console.log('[CV Auto-Fill]   fillRichText result:', ok);
             if (ok) return true;
-            // 适配器返回 false(无 tinymce 实例)→ 退到普通 textarea 写入, 至少 outer 状态会变
           }
         }
       }

@@ -172,6 +172,48 @@
       "base": "https://zhaopin.sgcc.com.cn/sgcchr/static",
       "archived": "test/probe-archive/probe-sgcc.js",
       "reason": "单页多表单、自定义 datepicker、需读取当前值、需操作后台已登录标签"
+    },
+    "nowcoder": {
+      "name": "牛客网简历",
+      "base": "https://www.zhiyeapp.com",
+      "cookies": "nowcoder.json",
+      "comment": "简历编辑页在 zhiyeapp.com, SSO 跨域从 nowcoder.com 登录态继承。module 容器靠 .module.<key> class 收窄",
+      "modules": [
+        {
+          "name": "基本信息",
+          "url": "/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D",
+          "section": "profile"
+        },
+        {
+          "name": "教育背景",
+          "url": "/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D",
+          "section": "education"
+        },
+        {
+          "name": "在校经历",
+          "url": "/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D"
+        },
+        {
+          "name": "工作经历",
+          "url": "/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D",
+          "section": "experience"
+        },
+        {
+          "name": "项目经历",
+          "url": "/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D",
+          "section": "projects"
+        },
+        {
+          "name": "技能熟练度",
+          "url": "/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D",
+          "section": "skills"
+        },
+        {
+          "name": "求职意向",
+          "url": "/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D",
+          "section": "profile"
+        }
+      ]
     }
   }
 }

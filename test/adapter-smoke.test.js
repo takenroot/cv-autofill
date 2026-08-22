@@ -68,9 +68,9 @@ function checkRegExp(name, value, errors) {
   }
 }
 
-// 期望 manifest 加载的 6 个平台(5 现有 + 第四阶段骨架 chn)
+// 期望 manifest 加载的 7 个平台(5 现有 + 第四阶段骨架 chn + 第五阶段牛客网)
 // 不含 generic — generic 是兜底,只验证 3 方法基础契约
-const EXPECTED_PLATFORMS = ['zhipin', 'liepin', 'zhaopin', 'guopin', 'chn'];
+const EXPECTED_PLATFORMS = ['zhipin', 'liepin', 'zhaopin', 'guopin', 'chn', 'nowcoder'];
 
 let ok = true;
 const errors = [];
@@ -214,12 +214,15 @@ const detectCases = [
   { name: 'zhaopin', host: 'i.zhaopin.com' },
   { name: 'guopin', host: 'c.iguopin.com' },
   { name: 'chn', host: 'zhaopin.chnenergy.com.cn' },
+  { name: 'nowcoder', host: 'www.zhiyeapp.com' },
   // 误匹配检查: chn 不应误命中 zhipin
   { name: 'zhipin', host: 'zhaopin.chnenergy.com.cn', expected: false, note: 'chn host 不应误命中 zhipin' },
   // 误匹配检查: guopin 不应误命中 zhaopin
   { name: 'guopin', host: 'i.zhaopin.com', expected: false, note: 'i.zhaopin.com 不应误命中 guopin' },
   // 误匹配检查: zhaopin 不应误匹配 www.zhaopin.com (Phase 4 收紧 host 正则)
   { name: 'zhaopin', host: 'www.zhaopin.com', expected: false, note: 'www 子域不命中 zhaopin' },
+  // 误匹配检查: nowcoder 不应误命中 guopin (zhiyeapp.com 子串不在 iguopin.com 里)
+  { name: 'nowcoder', host: 'c.iguopin.com', expected: false, note: 'guopin host 不应误命中 nowcoder' },
 ];
 
 for (const c of detectCases) {

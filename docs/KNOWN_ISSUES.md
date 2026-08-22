@@ -108,3 +108,21 @@
 修复后以真实页面手动复测为准;本地保障:
 - Boss 三模块夹具已有(test/dom/boss/),补"已有条目+添加新条目"夹具场景
 - 猎聘/智联用 probe + 真实页面复测(cookies 有效前提下)
+
+## 牛客网简历(zhiyeapp.com)已知坑
+
+### #12 TinyMCE 详细内容填充后需手动点击才能保存
+- 现象:项目/工作经历的"详细内容"textarea(TinyMCE编辑器)成功填充内容后,直接点"保存"按钮会提示"请填入内容"。必须先手动点击一下详细内容区域,才能正常保存。
+- 根因:zhiyeapp 使用 Vue/element-plus 表单校验,表单的 dirty 状态依赖 input focus 事件触发。iframe DOM 直接操作写入 innerHTML 后,TinyMCE 内部状态已更新,但 Vue 的 el-form-item 校验器未感知到 textarea 被 focus 过,认为字段未触碰。
+- 已尝试的修复:在 fillRichText 末尾添加 el.focus() → input → change → blur 事件序列,未能解决。推测 Vue 校验器的触发条件比简单的 focus/input/change 更严格,可能依赖 el-select/el-input 组件内部的 $emit('input') 而非原生 Event。
+- 优先级:P2 (不影响数据正确性,只多一步手动操作)
+- 修复方向候选:
+  1. 找到 el-form-item 的校验触发条件,模拟组件内部事件(需逆向 element-plus 源码)
+  2. 在保存按钮上注入 click 拦截,自动 focus 一次 textarea 后再放行
+  3. 接受现状:用户填充后手动点一下详细内容再保存(最安全)
+- 修复历史:
+  - 尝试1: window.tinymce 直接调用 → MV3 content script 隔离世界访问不到页面 JS 对象,返回 false
+  - 尝试2: document.defaultView.tinymce → 同上,隔离世界无法穿透
+  - 尝试3: script 标签注入 + CustomEvent 桥接 → zhiyeapp.com CSP 拦截(inline script)
+  - 尝试4: chrome.scripting.executeScript({world:'MAIN'}) → chrome.tabs 在 content script 中不可用
+  - 尝试5: iframe DOM 直接操作(body.innerHTML) → 内容填充成功,但表单校验需手动点击

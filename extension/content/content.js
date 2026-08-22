@@ -2447,7 +2447,13 @@ async function fillRichText(el, value) {
 
   // 3. 手动同步外层 textarea (部分场景提交时读 textarea)
   el.value = body.innerHTML;
+
+  // 4. 触发 focus → input → blur 让 Vue/element-plus 表单校验感知变更
+  //    (zhiyeapp 用 element-plus 的 el-form-item 校验, 需要 input 被 focus 过才会更新 dirty 状态)
+  el.focus();
   el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  el.blur();
 
   console.log('[CV Auto-Fill] fillRichText: iframe body 已写入', body.innerHTML.length, '字符');
   return body.innerHTML.length > 0;

@@ -694,7 +694,7 @@
     return `${m[1]}年${m[2].padStart(2, '0')}月`;
   }
 
-  function setValue(el, value, key) {
+  async function setValue(el, value, key) {
     if (!value && value !== 0) return false;
 
     // antd Select 虚拟下拉：返回 Promise，调用方需 await

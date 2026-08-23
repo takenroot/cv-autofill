@@ -6,6 +6,7 @@
 
 | 文档 | 角色 | 受众 |
 |---|---|---|
+| [`README.md`](./README.md) | **本目录索引** — 文档分类 + 更新规则 | 维护者(本目录 source of truth) |
 | [`PLATFORM_FIELDS.md`](./PLATFORM_FIELDS.md) | **生成物/事实源** — 字段 × 平台矩阵(由 `scripts/build-matrix.js` 从 schema 生成,表格区间为生成物) | 字段映射、新平台字段查表 |
 | [`PLATFORM_RULES.md`](./PLATFORM_RULES.md) | **设计规范** — 平台适配器 7 方法接口规范 + 控件策略 + 字段转换规范 + 新平台 SOP | 加新平台、写适配器时 |
 | [`PLATFORM_RULES_ROADMAP.md`](./PLATFORM_RULES_ROADMAP.md) | **历史档案** — 平台规则改造 5 阶段(基础设施/迁移/引擎无特例/chn 雪藏/牛客网)的执行记录(全部完成 ✅) | 历史追溯、决策依据 |
@@ -22,7 +23,7 @@ ROADMAP.md         ← 项目路线图(本文档的 source of truth)
 CHANGELOG.md       ← 变更日志(本文档的历史依据)
 docs/
 ├── README.md      ← docs/ 索引(本文件)
-└── *.md           ← 5 篇专项文档
+└── *.md           ← 6 篇专项文档(本目录其它 5 个 + 本 README.md)
 ```
 
 ## 文档更新规则
@@ -33,7 +34,7 @@ docs/
 
 ## docs/ 当前状态(2026-08-23)
 
-- ✅ 5 个文档全部活跃维护中
-- ✅ 不在 docs/ 内的内容(如 test/ 数据)已 gitignore,见 `AGENTS.md §公开仓库 vs 本地工作目录`
+- ✅ 6 个 markdown 文档全部活跃维护中(本 README.md + 5 篇专项)
+- ✅ 不在 docs/ 内的内容(如 test/ 数据)已 gitignore,见 `AGENTS.md` §公开仓库 vs 本地工作目录
 - ✅ 已知问题已转 GitHub Issue 跟踪(详见仓库 Issues 页)
 - ✅ PLATFORM_FIELDS.md 是 build-matrix 生成物,严禁手改表格区间(由 `<!-- matrix:* -->` / `<!-- /matrix -->` 标记包裹的部分)

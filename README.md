@@ -3,10 +3,11 @@
 用结构化 JSON 简历自动填充国内招聘网站简历表单(Boss 直聘 / 猎聘 / 智联招聘 / 国聘 / 牛客网 / 国家电网 SGCC)。
 **Chrome MV3 扩展**为主形态,**Tampermonkey 原型**为引擎单一事实源。
 
-> ⚠️ **重要提示 (2026-08-23)**: 本仓库的 `test/` 目录(测试套件、探针脚本、SingleFile 真实页面夹具、含真实简历的 fixture)全部 **gitignore 不在公开仓库中**。
-> - 理由:隐私数据 + 临时产物过多 + 测试脚本以后再说
-> - 本地开发:`git clone` 后从历史 commit 拉回 test/,或自行实现
-> - 详见 [`AGENTS.md §公开仓库 vs 本地工作目录`](./AGENTS.md)
+> ⚠️ **重要提示 (2026-08-23)**: 本仓库的 `test/` 目录(隐私数据、SingleFile 真实页面夹具、临时探针产物)全部 **gitignore 不在公开仓库中**。
+> - 理由:隐私数据(PII) + 真实页面夹具(可能含用户已输入字段 value) + 临时产物过多
+> - 脚本型 .js 已迁到 `scripts/{validate,e2e,probe,probe/archive}/`(公开)
+> - 本地开发:`git clone` 后从历史 commit 拉回 test/,或自行 export 数据
+> - 详见 [`AGENTS.md` §公开仓库 vs 本地工作目录 (2026-08-23)](./AGENTS.md)
 
 ## 目录结构
 
@@ -75,6 +76,32 @@ cv-autofill/
 - **手动点按钮 = 覆盖重填**(报告注明"已覆盖: 旧值"),拨选段箭头换段即可重填
 - 两模式都不会:自动提交 / 写 antd 只读日期控件 / 把值填进 checkbox
 - 解析过程日志在控制台(过滤 `[CV Auto-Fill]`)。选段记录存 sessionStorage,刷新不丢
+
+## 本地开发命令(公开仓库可用)
+
+```bash
+# 数据链验证(4 个,无需浏览器)
+npm run validate:all          # 等价于跑 fields/labels/matrix/suggest 验证
+
+# 适配器接口冒烟(无需浏览器)
+npm run validate:smoke
+
+# 单个 e2e(需 Playwright + 本地 test/ 数据)
+npm run e2e:boss               # Boss 10 场景
+npm run e2e:gp                 # 国聘 14 场景
+npm run e2e:extension          # 扩展 content script 全链路
+npm run e2e:popup              # popup 上传/校验
+
+# 真实站点回归(需 test/cookies/ + test/dom/ 本地数据)
+npm run e2e:liepin             # 猎聘(可能 IP 封控)
+npm run e2e:zhaopin            # 智联
+
+# 工具
+npm run bump:dev               # 更新 manifest.local.json 的 version_name
+npm run sgcc:fill              # SGCC CDP 一键填充
+```
+
+详见 [`AGENTS.md` §构建与测试命令](./AGENTS.md) 与 `test/` 数据本地恢复说明。
 
 ## 目标平台
 

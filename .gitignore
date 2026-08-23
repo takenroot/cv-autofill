@@ -1,27 +1,11 @@
 node_modules/
 
-# ===== 测试 / 探针 / 夹具 全部本地保留,不公开 =====
-# test/ 整体不上传:含个人简历数据 + SingleFile 真实页面 HTML 夹具 + 临时探针产物
-# (理由 2026-08-23: 用户隐私 + 数据混乱 + 临时产物过多,测试脚本以后再说)
-# 需要本地测试时,可 git clone 后单独拉 test/ 或从历史 commit checkout
+# ===== test/ 整体本地保留,不公开 =====
+# 2026-08-23: 脚本型 .js 已迁到 scripts/{validate,e2e,probe,probe/archive}/
+# test/ 只保留数据类(probe 输出 / fixtures / cookies / dom / resume),全部 gitignore。
+# 理由: 隐私数据(PII) + 真实页面夹具 + 临时探针产物 + 历史沉淀。
+# 本地用户: git clone 后 git checkout <历史 commit> -- test/ 拉回。
 test/
-!test/.gitkeep
-# ↑ 上面允许 .gitkeep 跟踪(如果存在),方便后续需要时直接 checkout test/ 内容
-
-# 旧散装 probe 脚本(已在 gitignore,但为清楚起见保留注释)
-test/probe-archive/
-test/cookies/
-test/resume/
-test/dom/
-test/probes/
-test/fixtures/
-test/*.png
-test/*.log
-test/probe-cookies-result.json
-test/probe-resume-links.json
-test/probe-zhaopin-result.json
-# 真站验证结果明细(含简历数据片段)
-test/gp-live-result.json
 
 # ===== 真实简历数据(个人敏感信息) =====
 docs/resume-data.json
@@ -29,9 +13,10 @@ docs/resume-data.json
 # ===== 运行时日志/截图 =====
 logs/
 
-# ===== 本地扩展配置(不公开,改用 extension/manifest.public.json) =====
-# 原 manifest.json 含 RSA key(固定扩展 ID 用);key 是公开的但属于个人身份特征
-# 公开仓库使用 manifest.public.json(去除 key 字段,Chrome 自动生成临时 ID)
+# ===== 本地扩展配置(不公开) =====
+# 公开仓库用 extension/manifest.json (无 key 字段,Chrome 自动生成临时 ID)
+# 本地开发用 extension/manifest.local.json (含 RSA key,固定 Chrome 扩展 ID)
+# 两份必须 host_permissions + content_scripts.matches 同步。
 extension/manifest.json
 extension/manifest.key
 extension/manifest.local.json

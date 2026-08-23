@@ -13,11 +13,11 @@
 | 维度 | 现状 |
 |---|---|
 | 引擎 | `prototype/cv-autofill.user.js` (1714 行,平台无关) + 7 方法适配器 |
-| 平台适配器 | Boss 直聘、猎聘、智联招聘、国聘、牛客网 5 个(已接入扩展主路径) |
+| 平台适配器 | Boss 直聘、猎聘、智联招聘、国聘、牛客网 5 个(已接入扩展主路径);chn 国家能源代码在但雪藏(总计 6 个) |
 | SGCC | 独立 CDP 脚本 (`scripts/fill-sgcc.js`),见 §三 |
 | 字段事实源 | schema v2: 178 字段,跨 7 平台(Boss / 猎聘 / 智联 / 国聘 / 国能 / 牛客 / SGCC) |
 | 数据链测试 | 4/4 通过(fields/labels/matrix/suggest) |
-| 文档 | 5 篇 + CHANGELOG + README + AGENTS + ROADMAP(本文) |
+| 文档 | docs/ 6 篇(README + PLATFORM_FIELDS + PLATFORM_RULES + PLATFORM_RULES_ROADMAP + KNOWN_ISSUES + SGCC_ADAPTER_PLAN)+ CHANGELOG + README + AGENTS + ROADMAP(本文) |
 | 公开范围 | 代码 + docs + schema + manifest(无 key) + scripts/{validate,e2e,probe}/ 脚本代码,test/ 数据 gitignore |
 
 ## 二、已完成的工作(回望)
@@ -109,7 +109,7 @@
 ## 六、文档索引
 
 | 文档 | 角色 | 受众 |
-| | | |
+|---|---|---|
 | `README.md` | 项目入口(快速开始 + 当前状态) | 新用户 |
 | `AGENTS.md` | AI agent 工作约定 + 修改入口 | AI / 长期维护者 |
 | `ROADMAP.md`(本文) | 项目路线图 + 优先级 | 维护者 / 决策者 |

@@ -21,7 +21,7 @@
 - **Playwright**：E2E 测试、真实站点回归、字段探测（probe）。
 - **Chrome MV3 扩展**：`extension/` 目录，可直接加载已解压扩展。
 - **原生 JavaScript**：无前端框架；content script / popup / userscript 都是原生 DOM 操作。
-- **JSON Schema**：`schema/cv-superset.schema.json` 定义六平台字段超集。
+- **JSON Schema**：`schema/cv-superset.schema.json` 定义七平台字段超集。
 
 ## 目录结构与代码组织
 

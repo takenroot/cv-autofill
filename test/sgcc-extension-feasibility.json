@@ -1,0 +1,24 @@
+{
+  "basicJs": {
+    "hasWindow": true,
+    "hasDocument": true,
+    "documentReadyState": "complete",
+    "bodyChildren": 31,
+    "location": "https://zhaopin.sgcc.com.cn/sgcchr/static/resumeWrite.html",
+    "title": "国家电网有限公司招聘平台--我的简历",
+    "hasChrome": true,
+    "hasChromeRuntime": false,
+    "chromeRuntimeId": null
+  },
+  "antiDebug": {
+    "sameOriginIframes": [],
+    "hasOpener": false,
+    "openerAccess": null,
+    "cspMeta": null,
+    "consoleTampered": {
+      "originalToString": "function toString() { [native code] }"
+    },
+    "isTopFrame": true,
+    "sandboxedIframes": 0
+  }
+}

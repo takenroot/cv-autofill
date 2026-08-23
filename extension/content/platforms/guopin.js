@@ -31,7 +31,7 @@ export function getNotes() {
     'antd 日期框只读(.ant-picker / ant-input-affix-wrapper-readonly),原生写值假成功 → 策略设为 manual,不写字报"请手动点选"',
     'checkbox 会抢文本字段匹配(#block_company 含 company 得分压过真 company_name) → best-score 已跳过 checkbox/radio/file',
     '填充范围(2026-08-19 用户决策):只填 教育/工作实习/项目 三模块;基本信息/求职意向/证书/荣誉奖励/家庭成员/自我评价 一律标黄不填',
-    '本地 E2E: test/e2e-gp.test.js (14 场景:模块门控/三弹层填充/家庭成员防串/占用/多段/真站回归/手动覆盖/URL过滤)',
+    '本地 E2E: scripts/e2e/gp.js (14 场景:模块门控/三弹层填充/家庭成员防串/占用/多段/真站回归/手动覆盖/URL过滤)',
   ];
 }
 

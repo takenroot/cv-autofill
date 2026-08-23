@@ -1,11 +1,13 @@
-// test/cdp-nowcoder-probe.js
+// scripts/probe/nowcoder-probe.js
+// (迁移自 test/cdp-nowcoder-probe.js,2026-08-23)
+//
 // 通过 CDP 连接用户已登录的 Chrome，注入 nowcoder cookies（如需），
 // 然后跳转到 zhiyeapp 简历编辑页（如果有 UUID）或 nowcoder 首页（兜底），
 // 探查字段结构。
 //
 // 用法：
 //   1. 启动 Chrome: chrome.exe --remote-debugging-port=9222 --remote-debugging-protocol-version=1.2
-//   2. node test/cdp-nowcoder-probe.js [--uuid <UUID>] [--inject-cookies]
+//   2. node scripts/probe/nowcoder-probe.js [--uuid <UUID>] [--inject-cookies]
 //
 // 设计要点：
 //   - 直接用 Playwright chromium.connectOverCDP，连用户 Chrome 实例

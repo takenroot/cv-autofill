@@ -1,11 +1,14 @@
 // PLATFORM_FIELDS.md 新鲜度测试: 内存重生成 vs 已提交文件 byte-diff
 // 表格区间的唯一事实源是 schema + labels.json —— 改了它们必须跑 node scripts/build-matrix.js
-// 用法: node test/build-matrix.test.js
+// 用法: node scripts/validate/build-matrix.js
+//
+// 2026-08-23 迁移自 test/build-matrix.test.js。
 const fs = require('fs');
 const path = require('path');
-const { buildMatrix } = require('../scripts/build-matrix.js');
+const { buildMatrix } = require('../../scripts/build-matrix.js');
 
-const ROOT = path.join(__dirname, '..');
+// scripts/validate/ 上溯两级到仓库根
+const ROOT = path.join(__dirname, '..', '..');
 const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema/cv-superset.schema.json'), 'utf8'));
 const labels = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema/labels.json'), 'utf8'));
 const committed = fs.readFileSync(path.join(ROOT, 'docs/PLATFORM_FIELDS.md'), 'utf8');

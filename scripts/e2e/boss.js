@@ -4,17 +4,19 @@
 //   空面板填充: 清空值后走"添加"路径 —— 工作内容/业绩双框拆分(#4)、项目字段组(#6)、学历组合(#9)
 //   多段匹配(#5): 页面已有第 1 段 → 填 CV 第 2 段;全已存在 → 整段跳过
 //   教育: 学历组合选择器(#9) —— 夹具无面板 JS,应"尝试后进 skipped",绝不静默
+// 2026-08-23: 迁移自 test/e2e-boss.test.js。require 路径从 ../scripts/lib/ → ../lib/
+// (从 scripts/e2e/ 上溯一级到 scripts/)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { buildAdapterIIFE } = require('../scripts/lib/platform-adapter-iife');
+const { buildAdapterIIFE } = require('../lib/platform-adapter-iife');
 
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
-const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../prototype/cv-autofill.user.js'), 'utf8');
+const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../../prototype/cv-autofill.user.js'), 'utf8');
 // 第二阶段起:platforms/*.js 是事实源,user.js 裸文件不带适配器代码 → eval 后追加适配器 IIFE 注入
 const ADAPTER_IIFE = buildAdapterIIFE();
-const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, 'resume/resume-data.json'), 'utf8'));
-const DOM = (name) => path.join(__dirname, 'dom/boss', name);
+const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, '../../test/resume/resume-data.json'), 'utf8'));
+const DOM = (name) => path.join(__dirname, '../../test/dom/boss', name);
 
 const EXPS = RESUME.sections.find((s) => s.type === 'experience').items;
 const EXP = EXPS[0];

@@ -1,4 +1,6 @@
-// test/cdp-nowcoder-modules.js
+// scripts/probe/nowcoder-modules.js
+// (迁移自 test/cdp-nowcoder-modules.js,2026-08-23)
+//
 // dump 牛客简历编辑页 7 个模块的字段结构
 // 关键观察：zhiyeapp 使用 inline edit（不是 dialog）—— 点"编辑"后卡片变成可编辑状态
 // 所以 dump 直接读卡片内的 input/textarea/select，不依赖 dialog wrapper
@@ -9,8 +11,11 @@ const path = require('path');
 
 const CDP_URL = 'http://localhost:9222';
 const EDIT_URL = 'https://www.zhiyeapp.com/cv/edit?uuid=QmB_8H5EgrAnhPKGlSqWng%3D%3D';
-const COOKIES_PATH = path.join(__dirname, 'cookies', 'nowcoder.json');
-const PROBE_OUT = path.join(__dirname, 'probes', 'nowcoder-cdp-modules.json');
+// test/cookies/ 和 test/probes/ 是本地工作目录(公开仓库不含,见 AGENTS.md §公开仓库 vs 本地工作目录)
+// ROOT 从 scripts/probe/ 上溯两级到仓库根
+const ROOT = path.join(__dirname, '..', '..');
+const COOKIES_PATH = path.join(ROOT, 'test/cookies/nowcoder.json');
+const PROBE_OUT = path.join(ROOT, 'test/probes/nowcoder-cdp-modules.json');
 
 const MODULES = [
   { name: '基本信息', cls: '.base.module', mode: 'edit' },

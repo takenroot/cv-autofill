@@ -1,5 +1,6 @@
 {
-  "comment": "通用 probe 的平台配置。modules: 静态 URL 列表;fixtures: 离线 DOM 夹具(warlock 平台);section: 模块对应的 schema section,suggest-fields 用它做 section 内优先匹配消歧;dialog: true 表示点'新增/添加'按钮后转储弹层字段。liepin/zhaopin 的模块 URL 需动态发现(editId)/交互复杂,保留在 test/probe-archive/ 的专用脚本里。",
+  "comment": "通用 probe 的平台配置。modules: 静态 URL 列表;fixtures: 离线 DOM 夹具(warlock 平台);section: 模块对应的 schema section,suggest-fields 用它做 section 内优先匹配消歧;dialog: true 表示点'新增/添加'按钮后转储弹层字段。liepin/zhaopin 的模块 URL 需动态发现(editId)/交互复杂,保留在 scripts/probe/archive/ 的专用脚本里。",
+  "_test_paths_note": "fixtures 路径指向 test/dom/<平台>/(本地工作目录,公开仓库不含,见 AGENTS.md §公开仓库 vs 本地工作目录)。本地用户用 SingleFile 保存离线 DOM 即可,公开仓库不携带真实页面夹具。",
   "platforms": {
     "chn": {
       "name": "国家能源集团招聘",
@@ -159,18 +160,18 @@
     },
     "liepin": {
       "name": "猎聘",
-      "archived": "test/probe-archive/probe-liepin-all-sections.js",
+      "archived": "scripts/probe/archive/probe-liepin-all-sections.js",
       "reason": "模块 URL 的 editId 需从简历页动态发现,通用静态列表覆盖不了"
     },
     "zhaopin": {
       "name": "智联招聘",
-      "archived": "test/probe-archive/probe-zhaopin-sections.js",
+      "archived": "scripts/probe/archive/probe-zhaopin-sections.js",
       "reason": "url 模式双域 cookie + 悬停编辑交互,通用 probe 覆盖不了"
     },
     "sgcc": {
       "name": "国家电网招聘平台",
       "base": "https://zhaopin.sgcc.com.cn/sgcchr/static",
-      "archived": "test/probe-archive/probe-sgcc.js",
+      "archived": "scripts/probe/archive/probe-sgcc.js",
       "reason": "单页多表单、自定义 datepicker、需读取当前值、需操作后台已登录标签"
     },
     "nowcoder": {

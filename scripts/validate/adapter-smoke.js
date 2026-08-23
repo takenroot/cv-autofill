@@ -14,7 +14,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const PLATFORMS_DIR = path.join(__dirname, '../extension/content/platforms');
+// 2026-08-23: 原路径 test/adapter-smoke.test.js → scripts/validate/adapter-smoke.js
+// 适配器目录相对路径调整:从 scripts/validate/ 出发,要上溯两级才能到仓库根
+const PLATFORMS_DIR = path.join(__dirname, '..', '..', 'extension', 'content', 'platforms');
 
 function loadAdapter(file) {
   const code = fs.readFileSync(path.join(PLATFORMS_DIR, file), 'utf8');

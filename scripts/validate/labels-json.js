@@ -5,11 +5,14 @@
 //   2. key 的平台集合必须与 fields.json platforms 完全一致(schema 是平台事实源,词典不得漂移)
 //   3. 同平台同 section 内一个 label 不得映射到两个 key(跨 section 允许,由 probe 模块上下文消歧)
 //   4. 平台 id 必须在已知集合内;labels 非空;required 为布尔
-// 用法: node test/labels-json.test.js
+//
+// 2026-08-23 迁移自 test/labels-json.test.js。
+// 用法: node scripts/validate/labels-json.js
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+// scripts/validate/ 上溯两级到仓库根
+const ROOT = path.join(__dirname, '..', '..');
 const labels = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema/labels.json'), 'utf8'));
 const fields = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema/fields.json'), 'utf8')).fields;
 

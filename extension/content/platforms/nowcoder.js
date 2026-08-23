@@ -1,7 +1,7 @@
 // 牛客网 (nowcoder.com -> zhiyeapp.com 简历系统) 平台适配器
 // 第五阶段(2026-08-21): 新增适配器
 //
-// 关键事实(从 test/cdp-nowcoder-modules.js 实测):
+// 关键事实(从 scripts/probe/nowcoder-modules.js 实测):
 //   - 简历编辑页: https://www.zhiyeapp.com/cv/edit?uuid=<UUID>
 //   - SSO 跨域: nowcoder.com cookies 在 zhiyeapp.com 域名下也生效
 //   - 使用 element-plus + inline edit: 点"编辑"按钮后 .module 卡片变可编辑状态(无 dialog 弹窗)
@@ -10,7 +10,7 @@
 //     .work.module / .project.module / .skill.module / .target.module
 //   - 字段 input 都是 el-input,placeholder 作 label(zhiyeapp 没有显式 form-item__label)
 //
-// selector 来源: test/probes/nowcoder.json(7 个模块共 ~52 字段)
+// selector 来源: test/probes/nowcoder.json(本地工作目录,公开仓库不含; 7 个模块共 ~52 字段)
 //
 // 待用户真站手测验证:模块整体流程 / 居住地 3 级联动 / 日期 picker / select 下拉点击
 //
@@ -75,7 +75,7 @@ export function getNotes() {
     'select/date picker 也是 input[placeholder], 写值后必须派发 input/change 事件',
     '日期精度: 教育经历 / 工作经历 / 项目经历 都是 YYYY-MM',
     '⚠️ achievements vs summary: zhiyeapp 的项目经历 / 工作经历 模块只有 1 个"详细内容" textarea, 没有独立的 achievements 输入框',
-    '字段结构来源: test/probes/nowcoder.json(7 模块 ~52 字段)',
+    '字段结构来源: test/probes/nowcoder.json(本地工作目录,公开仓库不含; 7 模块 ~52 字段)',
   ];
 }
 

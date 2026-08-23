@@ -4,8 +4,8 @@ const fs = require('fs');
 const path = require('path');
 
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
-const POPUP = path.join(__dirname, '../extension/popup/popup.html');
-const RESUME = path.join(__dirname, 'resume/resume-data.json');
+const POPUP = path.join(__dirname, '../../extension/popup/popup.html');
+const RESUME = path.join(__dirname, '../../test/resume/resume-data.json');
 
 async function run() {
   fs.writeFileSync('/tmp/cv-broken.json', '{ "profile": ');

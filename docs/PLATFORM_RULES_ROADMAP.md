@@ -61,7 +61,7 @@
 **目标**：按 SOP 完整走一遍新网站接入流程，作为新流程的首个案例。
 
 **具体工作**：
-1. ~~写 `test/probe-archive/probe-niuke.js`~~ → 改为 CDP 探针 `test/cdp-nowcoder-modules.js`（用户 Chrome 实例 + cookies 注入）
+1. ~~写 `test/probe-archive/probe-niuke.js`~~ → 改为 CDP 探针 `scripts/probe/nowcoder-modules.js`（用户 Chrome 实例 + cookies 注入,2026-08-23 迁自 `test/cdp-nowcoder-modules.js`）
 2. ~~`npm run suggest niuke`~~ → `node scripts/suggest-fields.js nowcoder --apply`（**踩坑**：suggest 只补 labels 不补 schema，对部分 key 如 `award.name` / `expectCities` / `expectSalary` 需要手动补 schema x-platforms；build-matrix.js / labels-json.test.js 也需加 nowcoder 到 known platform 列表）
 3. ✅ 写 `extension/content/platforms/nowcoder.js`（156 行，第七平台适配器）
 4. ✅ 更新 `extension/manifest.json` 增加 `zhiyeapp.com`
@@ -178,7 +178,7 @@ Boss 直聘 warlock 反爬 SDK 会把 Playwright 启动的浏览器实例直接�
 
 | 旧结论 | 来源 | 实测结论 | 依据 |
 |---|---|---|---|
-| "SGCC 后台标签页无法被常规扩展借用" | README.md L89 | ❌ **不成立**。SGCC 当前是单页应用,content script 注入、DOM 注入、长驻 timer 全部正常 | `test/verify-sgcc-extension-possible.js` (240 行 CDP 验证脚本) + `test/sgcc-extension-feasibility.json` |
+| "SGCC 后台标签页无法被常规扩展借用" | README.md L89 | ❌ **不成立**。SGCC 当前是单页应用,content script 注入、DOM 注入、长驻 timer 全部正常 | `scripts/probe/sgcc-feasibility.js` (240 行 CDP 验证脚本) + `test/sgcc-extension-feasibility.json`(本地工作目录) |
 | "无法直接用 Tampermonkey/MV3 扩展注入 content script" | 已删除的 `SGCC_ARCHITECTURE_GAP.md` §四(差异点 3) | ❌ **不成立**。技术层面完全可行 | 同上 |
 | "SGCC 是 archived 平台" | ROADMAP 旧版 | ⚠️ 表述模糊。SGCC 代码、数据、文档均活跃维护;只是当前不在 npm test / e2e 自动化回归范围(因 CDP 路径依赖用户已登录浏览器) | `git log -- scripts/fill-sgcc.js scripts/lib/value-setter.js` 显示 2026-08-20 仍在更新 |
 | "绕过引擎自己重写一套" | PLATFORM_RULES.md §1 | ⚠️ 隐含 SGCC 是"因为引擎不通用所以必须独立"的案例 | ❌ SGCC 业务模型(13 模块 88 字段、央企业务流程)与本项目核心目标("低成本接入私营招聘网站")**不在同一轨道**,这是工程权衡而非技术限制 |

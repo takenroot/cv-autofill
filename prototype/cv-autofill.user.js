@@ -23,7 +23,7 @@
   // 只在在线简历页展示扩展功能,同域名其它页面不注入按钮/不自动填充(2026-08-20 决策#4)
   // 第三阶段 Phase 4: 旧 RESUME_PAGE_RULES 数组从 user.js 删除;改为遍历非 generic 适配器收集
   // getPlatformInfo().resumePath。第一次调用时构建 + 缓存,后续路由切换命中缓存。
-  // URL 依据: test/probe-archive/ 各站 probe 脚本实测的简历页地址,见各平台 getPlatformInfo()。
+  // URL 依据: scripts/probe/archive/ 各站 probe 脚本实测的简历页地址,见各平台 getPlatformInfo()。
   let resumePageRulesCache = null;
   function collectResumePageRules() {
     if (resumePageRulesCache !== null) return resumePageRulesCache;
@@ -880,7 +880,7 @@
   }
 
   // 国聘(iguopin): 单页 SPA,共享 /resume 无 URL 参数。
-  // 真站实测(2026-08-20, test/dom/gp/): 不是弹层!点 添加/编辑 后表单是**模块内联展开**的
+  // 真站实测(2026-08-20, test/dom/gp/ — 本地工作目录,公开仓库不含): 不是弹层!点 添加/编辑 后表单是**模块内联展开**的
   // `.edit-section.<模块key>-edit-section`(如 work_experience-edit-section);
   // 页面上的 ant-modal 是"有内容未保存"确认框,没有输入框,绝不能当表单容器。
   // 只支持 教育/工作实习/项目 三个模块,其余(或无编辑区)返回 null。

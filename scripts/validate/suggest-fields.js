@@ -1,8 +1,11 @@
 // suggest-fields 夹具回归: 用已提交的 test/probes/boss.json(Boss 离线 DOM 转储)验证词典查表
 // boss 的字段数据已完整播种进 labels.json, 所以应全命中、零 ❓、零 🆕
 // 若 probe.js 转储格式变化或 labels.json 播种缺失, 此测试会变红
-// 用法: node test/suggest-fields.test.js
-const { suggest } = require('../scripts/suggest-fields.js');
+// 用法: node scripts/validate/suggest-fields.js
+//
+// 2026-08-23: 迁移自 test/suggest-fields.test.js。test/probes/ 是本地工作目录(公开仓库不含),
+// 本地用户需从历史 commit 恢复 test/probes/boss.json 才能跑。
+const { suggest } = require('../../scripts/suggest-fields.js');
 
 const r = suggest('boss', false);
 

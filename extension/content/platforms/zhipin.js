@@ -1,5 +1,6 @@
 // Boss直聘 (zhipin.com) 平台适配器
 // 基于 SingleFile 保存的真实编辑页 DOM 离线分析(test/dom/boss/,2026-08-12)
+// (test/dom/ 是本地工作目录,公开仓库不含 — 见 AGENTS.md §公开仓库 vs 本地工作目录)
 // ⚠️ warlock 反爬极严:自动化浏览器实例/CDP 驱动导航直接 about:blank,F12/Ctrl+S 杀标签。
 //    填充执行必须寄生在用户真实浏览器内(Tampermonkey / MV3 扩展 content script)。
 //
@@ -70,7 +71,7 @@ export function getNotes() {
     '至今 checkbox 在工作经历第二个日期框附近。',
     '反爬:warlock SDK 检测自动化实例/CDP 驱动导航 → about:blank;F12、Ctrl+S 均会杀标签。',
     'API 备用通道:/wapi/zpgeek/resume/{baseinfo,workexp,eduexp,projectexp}/{query,save}.json;baseinfo query 已用 curl+cookie 验证可读,其余 query 缺未知参数(200016),save 预计需 warlock 运行时签名。',
-    '离线 DOM 夹具:test/dom/boss/*.html(SingleFile 保存),本地 E2E: test/e2e-boss.test.js。',
+    '离线 DOM 夹具:test/dom/boss/*.html(SingleFile 保存,本地工作目录),本地 E2E: scripts/e2e/boss.js。',
   ];
 }
 

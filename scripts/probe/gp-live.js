@@ -3,13 +3,25 @@
 // 逐个点开 工作/实习经历、项目经历、教育经历 弹层, 跑填充引擎, 回读结果。
 // 安全红线: 绝不点 保存/确定/提交; 填完 Escape/取消 关闭弹层, 数据不落库。
 // 产物: test/dom/gp/<模块>.html(真实 DOM, gitignored) + test/gp-<模块>.png + test/gp-live-result.json
-// 用法: node test/verify-gp-live.js
+//
+// 用法:
+//   node scripts/probe/gp-live.js
+//
+// 注意:此脚本是本地真站验证工具,公开仓库不带 test/。本地用户需:
+//   1. 自己 export 真实 CV → test/resume/resume-data.json
+//   2. Chrome 启动带 --remote-debugging-port=9222
+//   3. 在浏览器里登录 https://c.iguopin.com/resume
+//   4. 运行本脚本
+//
+// 2026-08-23 迁移自 test/verify-gp-live.js,test/ 路径保留指向本地工作目录。
 const fs = require('fs');
 const path = require('path');
 
 const CDP_HTTP = process.env.GP_CDP_URL || 'http://localhost:9222';
-const ROOT = path.join(__dirname, '..');
+// ROOT 从 scripts/probe/ 上溯两级到仓库根
+const ROOT = path.join(__dirname, '..', '..');
 const USERSCRIPT = fs.readFileSync(path.join(ROOT, 'prototype/cv-autofill.user.js'), 'utf8');
+// test/ 是本地工作目录,公开仓库不含(见 AGENTS.md §公开仓库 vs 本地工作目录)
 const RESUME = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/resume/resume-data.json'), 'utf8'));
 const OUT_DOM = path.join(ROOT, 'test/dom/gp');
 

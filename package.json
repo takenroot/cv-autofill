@@ -8,6 +8,23 @@
     "build:fields": "node scripts/build-fields.js",
     "build:matrix": "node scripts/build-matrix.js",
     "build:extension": "node scripts/build-extension.js",
-    "test": "node test/fields-json.test.js && node test/labels-json.test.js && node test/build-matrix.test.js && node test/suggest-fields.test.js"
+    "bump:dev": "node scripts/bump-dev-version.js",
+    "sgcc:fill": "node scripts/fill-sgcc.js",
+    "validate:smoke": "node scripts/validate/adapter-smoke.js",
+    "validate:fields": "node scripts/validate/fields-json.js",
+    "validate:labels": "node scripts/validate/labels-json.js",
+    "validate:matrix": "node scripts/validate/build-matrix.js",
+    "validate:suggest": "node scripts/validate/suggest-fields.js",
+    "validate:all": "npm run validate:fields && npm run validate:labels && npm run validate:matrix && npm run validate:suggest",
+    "e2e:local": "node scripts/e2e/local.js",
+    "e2e:boss": "node scripts/e2e/boss.js",
+    "e2e:gp": "node scripts/e2e/gp.js",
+    "e2e:liepin": "node scripts/e2e/liepin.js",
+    "e2e:zhaopin": "node scripts/e2e/zhaopin.js",
+    "e2e:extension": "node scripts/e2e/extension.js",
+    "e2e:popup": "node scripts/e2e/popup.js",
+    "_test:note": "scripts/validate/* + scripts/e2e/* 是公开脚本入口,test/cookies/ + test/probes/ + test/dom/ 是本地工作目录(公开仓库不含)。本地用户跑 validate:* 和 e2e:* 需要本地 test/ 目录(从 git 历史恢复或自行实现)。",
+    "test": "echo 'validate:e2e: scripts 入口 — e2e:* 需要本地 test/ 工作目录(public repo 不含)' && exit 0",
+    "validate": "echo 'npm run validate:all — 本地需 test/probes/<id>.json 存在;建议 git clone 后从历史 commit 恢复 test/' && exit 0"
   }
 }

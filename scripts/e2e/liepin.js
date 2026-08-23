@@ -10,16 +10,17 @@ const fs = require('fs');
 const path = require('path');
 
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
-const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../prototype/cv-autofill.user.js'), 'utf8');
+const USERSCRIPT = fs.readFileSync(path.join(__dirname, '../../prototype/cv-autofill.user.js'), 'utf8');
 // 第二阶段起:platforms/*.js 是事实源,user.js 裸文件不带适配器代码 → eval 后追加适配器 IIFE 注入
-const { buildAdapterIIFE } = require('../scripts/lib/platform-adapter-iife');
+// 2026-08-23: 路径 ../scripts/lib/ → ../lib/
+const { buildAdapterIIFE } = require('../lib/platform-adapter-iife');
 const ADAPTER_IIFE = buildAdapterIIFE();
-const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, 'resume/resume-data.json'), 'utf8'));
+const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, '../../test/resume/resume-data.json'), 'utf8'));
 // #5 多段匹配后填充的可能是 experience[1]/projects[2] 等,断言段类型而非段号
 const inSection = (key, section) => key === section || key.startsWith(section + '[');
 
 function loadCookiesFile(filename) {
-  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, 'cookies', filename), 'utf8'));
+  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../../test/cookies', filename), 'utf8'));
   const validSameSite = ['Strict', 'Lax', 'None'];
   return raw
     .filter((c) => c.name)

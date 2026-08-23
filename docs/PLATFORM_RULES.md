@@ -14,7 +14,7 @@
 - 每加一个平台，要么改引擎，要么像 SGCC 那样保持独立技术栈。
 - chn / gkld 已经有 probe 输出和字段映射，但没有填充实现，因为不知道怎么低成本接入。
 
-> **SGCC 状态修订(2026-08-23)**: 旧版本此处写"绕过引擎自己重写一套",隐含 SGCC 是"因为引擎不通用所以必须独立"的代表案例。事实是 SGCC 是项目里**第一个按平台规则改造的标杆**(commit `6a40217` 同时落地 SGCC 整套 + PLATFORM_RULES 设计),也是目前**唯一**保持独立技术栈的平台——但原因不是引擎不可用,而是 SGCC 业务模型(13 模块 88 字段、央企业务流程)与本项目核心目标("低成本接入私营招聘网站")**不在同一轨道**。SGCC 接入扩展主路径的可行性已通过 `test/verify-sgcc-extension-possible.js` 验证,详见 `docs/SGCC_ADAPTER_PLAN.md`。
+> **SGCC 状态修订(2026-08-23)**: 旧版本此处写"绕过引擎自己重写一套",隐含 SGCC 是"因为引擎不通用所以必须独立"的代表案例。事实是 SGCC 是项目里**第一个按平台规则改造的标杆**(commit `6a40217` 同时落地 SGCC 整套 + PLATFORM_RULES 设计),也是目前**唯一**保持独立技术栈的平台——但原因不是引擎不可用,而是 SGCC 业务模型(13 模块 88 字段、央企业务流程)与本项目核心目标("低成本接入私营招聘网站")**不在同一轨道**。SGCC 接入扩展主路径的可行性已通过 `scripts/probe/sgcc-feasibility.js` 验证,详见 `docs/SGCC_ADAPTER_PLAN.md`。
 
 ## 2. 设计目标
 
@@ -268,12 +268,12 @@ type FieldTransformer = (cvValue: any, item: any) => string | string[];
 ## 7. 新网站接入 SOP
 
 1. **用户提供**：目标 URL、cookies 文件、反爬/交互说明。
-2. **字段探测**：写 `test/probe-archive/probe-<platform>.js`，输出 `test/probes/<platform>.json`。
+2. **字段探测**：写 `scripts/probe/archive/probe-<platform>.js`，输出 `test/probes/<platform>.json`(本地工作目录)。
 3. **字段映射**：`npm run suggest <platform>`，更新 `schema/labels.json`。
 4. **写适配器**：`extension/content/platforms/<platform>.js`，实现第 3 节接口。
 5. **本地测试**：
    - `npm test` 数据链通过。
-   - 写 `test/e2e-<platform>.test.js`，能采夹具采夹具，不能采用 Playwright + cookies。
+   - 写 `scripts/e2e/<platform>.js`，能采夹具采夹具，不能采用 Playwright + cookies。
 6. **用户真站验证**：收集填错/未填/需手动的字段，迭代 3-5 步。
 
 ## 8. 待执行案例：牛客网
@@ -281,10 +281,10 @@ type FieldTransformer = (cvValue: any, item: any) => string | string[];
 > 暂不实施，等本设计文档确认后再落地。
 
 - **目标页面**：`https://www.zhiyeapp.com/cv/edit?from=1&uuid=...`
-- **cookies**：`test/cookies/nowcoder.json`
+- **cookies**：`test/cookies/nowcoder.json`(本地工作目录)
 - **初步判断**：牛客网属于技术栈偏 antd/类antd 的表单站点，大概率可与国聘共用 antd 策略包。
 - **落地步骤**：
-  1. 用专用浏览器/CDP 或 Playwright 跑 probe，输出 `test/probes/niuke.json`。
+  1. 用专用浏览器/CDP 或 Playwright 跑 probe，输出 `test/probes/niuke.json`(本地工作目录)。
   2. suggest 映射字段，更新 schema。
   3. 写 `extension/content/platforms/niuke.js`，重点覆盖教育/工作/项目三模块。
   4. 用 Playwright + cookies 跑自动填充（不点保存），生成报告。
@@ -296,4 +296,4 @@ type FieldTransformer = (cvValue: any, item: any) => string | string[];
 2. ~~**第二步**：把现有 `extension/content/platforms/*.js` 按新接口重写，引擎侧做最小改动以消费新接口。~~ ✅ 已完成(Boss/猎聘/智联/国聘 4 平台迁移)
 3. ~~**第三步**：用 chn / gkld 验证"低成本接入"目标(只写适配器，不动引擎)。~~ ✅ 已完成(chn 雪藏,gkld 不做,见 ROADMAP §四)
 4. ~~**第四步**：按本 SOP 接入牛客网。~~ ✅ 已完成(2026-08-22,见 ROADMAP §五)
-5. **第五步**(新增): **SGCC 接入扩展主路径**。可行性已验证(`test/verify-sgcc-extension-possible.js`),详见 `docs/SGCC_ADAPTER_PLAN.md`。
+5. **第五步**(新增): **SGCC 接入扩展主路径**。可行性已验证(`scripts/probe/sgcc-feasibility.js`),详见 `docs/SGCC_ADAPTER_PLAN.md`。

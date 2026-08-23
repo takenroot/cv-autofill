@@ -1,11 +1,13 @@
+// 2026-08-23: 迁移自 test/e2e.test.js。所有相对路径从 test/ → scripts/e2e/ 需要上溯两级到仓库根。
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const EXT_DIR = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..', '..');
+// test/ 在仓库根下(本地工作目录,公开仓库不含 — 见 AGENTS.md)
 const TEST_PAGE = 'http://localhost:8765/test/test-form.html';
-const CV_PATH = path.join(EXT_DIR, '..', 'cv', 'site', 'data.json');
-const SCRIPT_PATH = path.join(EXT_DIR, 'prototype', 'cv-autofill.user.js');
+const CV_PATH = path.join(ROOT, 'cv', 'site', 'data.json');
+const SCRIPT_PATH = path.join(ROOT, 'prototype', 'cv-autofill.user.js');
 
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
 

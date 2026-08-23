@@ -4,9 +4,9 @@ const fs = require('fs');
 const path = require('path');
 
 const CHROME_PATH = process.env.CHROME_PATH || '/home/saltedfish/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
-const CONTENT_JS = fs.readFileSync(path.join(__dirname, '../extension/content/content.js'), 'utf8');
-const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, 'resume/resume-data.json'), 'utf8'));
-const DOM_FILE = path.join(__dirname, 'dom/boss/BOSS直聘_工作经历(2026_8_12 18：47：32).html');
+const CONTENT_JS = fs.readFileSync(path.join(__dirname, '../../extension/content/content.js'), 'utf8');
+const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, '../../test/resume/resume-data.json'), 'utf8'));
+const DOM_FILE = path.join(__dirname, '../../test/dom/boss/BOSS直聘_工作经历(2026_8_12 18：47：32).html');
 
 async function run() {
   const browser = await chromium.launch({

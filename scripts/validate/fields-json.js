@@ -1,12 +1,15 @@
 // fields.json 新鲜度测试:内存重新生成 vs 已提交文件,不一致即红
 // 防"手改 schema 忘跑 build-fields.js"——和 CV 侧 fields-sync.mjs 用同一条命名规则,两端同规则才抓得住分歧
+//
+// 2026-08-23 迁移自 test/fields-json.test.js。
+// 用法: node scripts/validate/fields-json.js
 const fs = require('fs');
 const path = require('path');
-const { buildFields, render } = require('../scripts/build-fields.js');
+const { buildFields, render } = require('../../scripts/build-fields.js');
 
-const SCHEMA_PATH = path.join(__dirname, '../schema/cv-superset.schema.json');
-const LABELS_PATH = path.join(__dirname, '../schema/labels.json');
-const FIELDS_PATH = path.join(__dirname, '../schema/fields.json');
+const SCHEMA_PATH = path.join(__dirname, '..', '..', 'schema', 'cv-superset.schema.json');
+const LABELS_PATH = path.join(__dirname, '..', '..', 'schema', 'labels.json');
+const FIELDS_PATH = path.join(__dirname, '..', '..', 'schema', 'fields.json');
 
 const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
 const labels = JSON.parse(fs.readFileSync(LABELS_PATH, 'utf8'));

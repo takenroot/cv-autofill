@@ -12,7 +12,7 @@
 
 ## 一、前置可行性验证(已完成)
 
-2026-08-23 通过 CDP 实测验证了"SGCC 后台标签页无法被常规扩展借用"这一旧结论**不成立**。详见 `test/verify-sgcc-extension-possible.js`(240 行) 和 `test/sgcc-extension-feasibility.json`。
+2026-08-23 通过 CDP 实测验证了"SGCC 后台标签页无法被常规扩展借用"这一旧结论**不成立**。详见 `scripts/probe/sgcc-feasibility.js`(240 行) 和 `test/sgcc-extension-feasibility.json`(本地工作目录)。
 
 ### 实测结论摘要
 
@@ -68,9 +68,9 @@
 |---|---|---|
 | `scripts/fill-sgcc.js` | 561 | CDP 客户端 + 自定义 fillEngine,可作为对照参考 |
 | `scripts/lib/value-setter.js` | 118 | 通用 DOM 值写入器,扩展主路径的引擎内已有等价实现;**两份重复代码可考虑统一** |
-| `test/probe-archive/probe-sgcc.js` | 309 | 标准格式 probe,可继续用 |
-| `test/probes/sgcc.json` | 889 | 88 字段结构,可作为适配器 override 数据源 |
-| `test/fixtures/cv-sample.json` | (部分) | SGCC 全模块示例数据,可作为测试输入 |
+| `scripts/probe/archive/probe-sgcc.js` | 309 | 标准格式 probe,可继续用 |
+| `test/probes/sgcc.json` | 889 | 88 字段结构(本地工作目录),可作为适配器 override 数据源 |
+| `test/fixtures/cv-sample.json` | (部分) | SGCC 全模块示例数据(本地工作目录),可作为测试输入 |
 
 ---
 
@@ -99,11 +99,11 @@
 2. 新建 `extension/content/platforms/sgcc.js` 骨架,导出 7 方法 + 占位实现
 3. `scripts/lib/platform-adapter-iife.js` 的 SLOTS 不需要改(7 方法已在白名单)
 4. `platforms.config.json` 加 sgcc 条目标注 `archived: false`(移除 archived 标记)
-5. `test/adapter-smoke.test.js` EXPECTED_PLATFORMS 加 sgcc
+5. `scripts/validate/adapter-smoke.js` EXPECTED_PLATFORMS 加 sgcc
 
 **验收**:
 - `npm test` 4/4 通过
-- `node test/adapter-smoke.test.js` 通过(7 方法接口契约 OK,detect 命中 www.zhaopin.sgcc.com.cn)
+- `node scripts/validate/adapter-smoke.js` 通过(7 方法接口契约 OK,detect 命中 www.zhaopin.sgcc.com.cn)
 - 加载扩展后,Chrome 扩展页面能看到 SGCC host 权限
 
 **风险**: 低。无运行时行为变化,纯注册。
@@ -253,7 +253,7 @@
 - 用户在简历页默认用扩展(悬浮按钮)填充
 - 高级用户/开发仍可用 `node scripts/fill-sgcc.js --cv=...` 走 CDP
 - `npm test` 全过
-- `node test/adapter-smoke.test.js` 全过
+- `node scripts/validate/adapter-smoke.js` 全过
 - 真站手测报告:13 模块 / 88 字段全部可填,无 P0/P1 问题
 
 **风险**: 取决于用户决策。选项 B 风险最低。
@@ -313,8 +313,8 @@
 ### 5.3 测试改动
 
 **预估**:
-- `test/adapter-smoke.test.js` 加 sgcc(5 行)
-- 新增 `test/e2e-sgcc-extension.test.js`(待评估:是否能采 SGCC 离线 DOM 夹具? SGCC 改版后夹具可能很快过期)
+- `scripts/validate/adapter-smoke.js` 加 sgcc(5 行)
+- 新增 `scripts/e2e/sgcc-extension.js`(待评估:是否能采 SGCC 离线 DOM 夹具? SGCC 改版后夹具可能很快过期)
 
 ---
 
@@ -357,14 +357,14 @@
 
 ### 7.1 已有 SGCC 数据
 
-- `test/probes/sgcc.json`(889 行,88 字段标准格式)
-- `test/probe-archive/probe-sgcc.js`(309 行 CDP 探针脚本)
+- `test/probes/sgcc.json`(889 行,本地工作目录,88 字段标准格式)
+- `scripts/probe/archive/probe-sgcc.js`(309 行 CDP 探针脚本)
 - `scripts/fill-sgcc.js`(561 行 CDP 填充脚本)
 - `scripts/lib/value-setter.js`(118 行通用值写入器)
 
 ### 7.2 验证脚本
 
-- `test/verify-sgcc-extension-possible.js`(240 行,CDP 实测"扩展可借用"假设)
+- `scripts/probe/sgcc-feasibility.js`(240 行,CDP 实测"扩展可借用"假设)
 - `test/sgcc-extension-feasibility.json`(24 行,实测输出)
 
 ### 7.3 类似平台参考
@@ -386,7 +386,7 @@
 阶段 6 完成后,SGCC 平台应满足:
 
 - ✅ `npm test` 4/4 通过
-- ✅ `node test/adapter-smoke.test.js` 全过
+- ✅ `node scripts/validate/adapter-smoke.js` 全过
 - ✅ SGCC 真站手测:13 模块 / 88 字段可填,无 P0/P1 错误
 - ✅ SGCC 真站手测:多段经历选段正常,占用保护正常,手动/自动模式正常
 - ✅ 日期 / select / radio 等特殊控件正常写入

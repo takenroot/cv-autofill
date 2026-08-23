@@ -42,29 +42,6 @@ project/cv-autofill/
 │   │       └── guopin.js               # 国聘（detectEditSection 整函数内置）
 ├── prototype/
 │   └── cv-autofill.user.js             # 引擎单一事实源（Tampermonkey 原型，引擎层无平台特例）
-├── scripts/                            # 构建与工具脚本
-│   ├── build-extension.js              # 从 userscript 生成 content.js（注入适配器 IIFE 块）
-│   ├── build-fields.js                 # 从 schema 生成 fields.json（tier 按规则计算）
-│   ├── build-matrix.js                 # 从 schema+labels.json 生成 PLATFORM_FIELDS.md 表格
-│   ├── probe.js                        # 通用平台字段转储（配置驱动）
-│   ├── suggest-fields.js               # 转储 → 词典查表 → 字段归纳报告
-│   ├── fill-sgcc.js                    # 国家电网招聘平台 CDP 一键填充
-│   └── lib/
-│       ├── value-setter.js             # 通用 DOM 值写入器（input/select/radio/checkbox/datepicker）
-│       └── platform-adapter-iife.js    # 适配器 ESM → IIFE 注入（build-extension 和 e2e 共用）
-├── schema/                             # 字段事实源
-│   ├── cv-superset.schema.json         # 六平台字段超集 JSON Schema（含 x-platforms 元数据）
-│   ├── labels.json                     # 别名词典 + 每平台事实（必填/备注/输入类型）
-│   └── fields.json                     # ⚠️ 生成物，勿手改
-├── platforms.config.json               # 各平台 probe 配置（模块 URL/cookies/夹具）
-├── docs/                               # 项目文档
-│   ├── README.md                       # docs/ 索引
-│   ├── PLATFORM_FIELDS.md              # 字段×平台矩阵（表格区为生成物）
-│   ├── PLATFORM_RULES.md               # 平台适配器接口规范（草案）
-│   ├── PLATFORM_RULES_ROADMAP.md       # 平台规则改造路线图（5 阶段进度）
-│   ├── KNOWN_ISSUES.md                 # 实测问题清单与修复状态
-│   ├── SGCC_ADAPTER_PLAN.md            # SGCC 接入扩展主路径计划（6 阶段）
-│   └── ...
 ├── scripts/                            # 构建 / 工具 / 测试脚本
 │   ├── build-extension.js              # 从 userscript 生成 content.js
 │   ├── build-fields.js                 # 从 schema 生成 fields.json
@@ -101,6 +78,19 @@ project/cv-autofill/
 │       └── archive/                    # 历史散装探针（原 test/probe-archive/）
 │           ├── README.md               # 历史说明
 │           └── probe-*.js              # 23 个老探针脚本
+├── schema/                             # 字段事实源
+│   ├── cv-superset.schema.json         # 七平台字段超集 JSON Schema（含 x-platforms 元数据）
+│   ├── labels.json                     # 别名词典 + 每平台事实（必填/备注/输入类型）
+│   └── fields.json                     # ⚠️ 生成物，勿手改
+├── platforms.config.json               # 各平台 probe 配置（模块 URL/cookies/夹具）
+├── docs/                               # 项目文档
+│   ├── README.md                       # docs/ 索引
+│   ├── PLATFORM_FIELDS.md              # 字段×平台矩阵（表格区为生成物）
+│   ├── PLATFORM_RULES.md               # 平台适配器接口规范（草案）
+│   ├── PLATFORM_RULES_ROADMAP.md       # 平台规则改造路线图（5 阶段进度）
+│   ├── KNOWN_ISSUES.md                 # 实测问题清单与修复状态
+│   ├── SGCC_ADAPTER_PLAN.md            # SGCC 接入扩展主路径计划（6 阶段）
+│   └── ...
 ├── test/                               # 测试 / 探针数据 / 夹具（gitignore,公开仓库不含）
 │   ├── fixtures/cv-sample.json         # 示例 CV
 │   ├── probes/                         # 通用 probe 输出（只含字段结构，可提交）

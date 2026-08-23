@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### 修订(SGCC 错误结论更正 + 接入扩展主路径计划, 2026-08-23)
+
+- **实测推翻"SGCC 后台标签页无法被常规扩展借用"**: 通过 CDP attach 到用户 Chrome 中已打开的 SGCC 简历页(`https://zhaopin.sgcc.com.cn/sgcchr/static/resumeWrite.html`)跑了 8 项实测(`test/verify-sgcc-extension-possible.js` 240 行 + `test/sgcc-extension-feasibility.json` 输出)。结论: **SGCC 当前是单页应用**(`window === window.top`,无 iframe 嵌套),content script 注入、DOM 注入、`<script>` 注入、DOM 修改 + input 事件、MutationObserver、长驻 timer(3 秒跑 5/6 次)全部正常,无 sandboxed iframe、无 opener 校验、无 CSP meta,URL 不会被切到 `about:blank`。**扩展技术层面完全可以借用 SGCC 后台标签页**。commit `22964f2`。
+- **文档修订**: `README.md` §目标平台 / §国家电网招聘平台(SGCC)、`docs/PLATFORM_RULES.md` §1 背景 / §9 升级计划、`docs/PLATFORM_RULES_ROADMAP.md` §SGCC 特殊实现 段、`AGENTS.md` §项目概述中关于 SGCC 的描述全部按实测结论修订;每处修订都加了"来源 / 实测 / 依据"三栏对照表,避免后续读者再被旧结论误导。
+- **新增 `docs/SGCC_ADAPTER_PLAN.md`**: SGCC 接入扩展主路径的完整计划文档——前置可行性验证、6 阶段实施路线图、风险与回滚方案、决策矩阵。计划把 SGCC 从"独立 CDP 脚本"逐步迁移到"通用引擎驱动的 7 方法适配器 + 主路径 UI",保留 CDP 路径作为可选入口。
+
 ### 新增(牛客网简历 zhiyeapp.com 支持, 第五阶段 — 3 个 commit + fillRichText 探索 7 个 commit)
 
 - **schema/labels/fields/matrix 加 nowcoder 平台**: 43 个 schema key 的 x-platforms 加 nowcoder,labels.json 补 43 条别名 + 新增 award.name "奖学金名称" 别名,profile.expectCities/expectSalary 新增 nowcoder 平台。`scripts/build-matrix.js` PLATFORMS 列表加 `['nowcoder', '牛客']`,docs/PLATFORM_FIELDS.md 7 个表格区间自动多出"牛客"列。`test/labels-json.test.js` KNOWN_PLATFORMS 加 nowcoder。`npm test` 4 个测试全绿。commit `f18e75b`。

@@ -157,27 +157,45 @@ Boss 直聘 warlock 反爬 SDK 会把 Playwright 启动的浏览器实例直接�
 
 > 2026-08-20 注：当前主力路径是 MV3 浏览器扩展，CDP 仍保留用于国聘等 SPA 内联编辑页的真站验证。
 
-### SGCC（国家电网招聘平台）特殊实现
+### SGCC（国家电网招聘平台）状态
 
-SGCC 是 archived 平台，通过独立 CDP 脚本 `scripts/fill-sgcc.js` 填充，不走 MV3 扩展路径。
+> **状态修订(2026-08-23)**: 此前此段对 SGCC 的描述有几个过时/不准确结论,本次一并修订。
 
-**架构差异**（与主引擎对比）：
-- 独立 CDP 脚本 + 自定义 `fillEngine`，未复用 userscript 通用引擎（`FIELD_RULES` / `normalizeCv` / 占用保护）
-- probe 输出自定义格式（已改造为标准格式）
-- 直接读原始 CV JSON，未复用 `normalizeCv()`
+**当前实现**: SGCC 通过独立 CDP 脚本 `scripts/fill-sgcc.js` 填充,不走 MV3 扩展路径。
+
+**与扩展主路径的架构差异**:
+- 独立 CDP 脚本 + 自定义 `fillEngine`,未复用 userscript 通用引擎(`FIELD_RULES` / `normalizeCv` / 占用保护)
+- probe 输出已改为标准格式
+- 直接读原始 CV JSON,未复用 `normalizeCv()`
 - 只填充每个模块的第一条经历
 
-**已完成的改造**：
-- probe 输出已改为标准格式，`suggest-fields.js sgcc` 已跑通（80 字段命中）
+**已完成的改造**:
+- probe 输出已改为标准格式,`suggest-fields.js sgcc` 已跑通(80 字段命中)
 - 提取 `scripts/lib/value-setter.js` 作为通用值写入器
 - schema/labels.json 已同步
 
-**待办**：
-- 多段经历循环填充
-- 本地 E2E 回归测试
-- FIELD_RULES / normalizeCv 抽成公共库供 CDP 脚本和扩展共同使用
+**修订前的错误结论 → 修订后的事实**:
 
-> 详细分析见 `docs/KNOWN_ISSUES.md`，archived 平台不在 `npm test` / e2e 回归范围。
+| 旧结论 | 来源 | 实测结论 | 依据 |
+|---|---|---|---|
+| "SGCC 后台标签页无法被常规扩展借用" | README.md L89 | ❌ **不成立**。SGCC 当前是单页应用,content script 注入、DOM 注入、长驻 timer 全部正常 | `test/verify-sgcc-extension-possible.js` (240 行 CDP 验证脚本) + `test/sgcc-extension-feasibility.json` |
+| "无法直接用 Tampermonkey/MV3 扩展注入 content script" | 已删除的 `SGCC_ARCHITECTURE_GAP.md` §四(差异点 3) | ❌ **不成立**。技术层面完全可行 | 同上 |
+| "SGCC 是 archived 平台" | ROADMAP 旧版 | ⚠️ 表述模糊。SGCC 代码、数据、文档均活跃维护;只是当前不在 npm test / e2e 自动化回归范围(因 CDP 路径依赖用户已登录浏览器) | `git log -- scripts/fill-sgcc.js scripts/lib/value-setter.js` 显示 2026-08-20 仍在更新 |
+| "绕过引擎自己重写一套" | PLATFORM_RULES.md §1 | ⚠️ 隐含 SGCC 是"因为引擎不通用所以必须独立"的案例 | ❌ SGCC 业务模型(13 模块 88 字段、央企业务流程)与本项目核心目标("低成本接入私营招聘网站")**不在同一轨道**,这是工程权衡而非技术限制 |
+
+**维持 CDP 路径的工程理由**(不是技术限制):
+1. **多步前置流程**: SGCC 简历填写前要先选招聘单位(北京市电力公司/国网信通等),不像 Boss/猎聘直接进入简历页;扩展主路径的 URL 过滤和按钮注入逻辑需要重写
+2. **88 字段 13 模块**: 远超其它平台(国聘 54、Boss 17),独立路径的 fillEngine 控制更精确
+3. **业务模型差异**: 央企校招有身份证/学籍验证码/高考成绩/学分/委培单位/科研论文等字段,跟私营招聘不通约
+4. **已有投入保护**: fill-sgcc.js (561 行) + value-setter.js (118 行) + probe-sgcc.js (309 行) + sgcc.json (889 行) 已成熟运转,重构风险大于收益
+
+**待办**:
+- ~~接入扩展主路径~~ ⏸ **暂缓**: 见 `docs/SGCC_ADAPTER_PLAN.md` 第六阶段决策表
+- 多段经历循环填充(只填每模块第一条)
+- 本地 E2E 回归测试
+- FIELD_RULES / normalizeCv 抽成公共库供 CDP 脚本和扩展共同使用(选项 C 的工程化版本)
+
+> 详细分析见 `docs/SGCC_ADAPTER_PLAN.md`,archived 平台不在 `npm test` / e2e 回归范围。
 
 ---
 

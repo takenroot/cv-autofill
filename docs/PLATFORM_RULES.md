@@ -11,8 +11,10 @@
 当前 `extension/content/platforms/*.js` 只暴露 `getOverrides()` 返回选择器覆盖，表达能力不足。结果：
 
 - 国聘的 antd 弹层/内联编辑特例、智联的 hover 编辑按钮、Boss 的内联编辑快照逻辑，都直接侵入了 `prototype/cv-autofill.user.js` 引擎。
-- 每加一个平台，要么改引擎，要么像 SGCC 一样绕过引擎自己重写一套。
+- 每加一个平台，要么改引擎，要么像 SGCC 那样保持独立技术栈。
 - chn / gkld 已经有 probe 输出和字段映射，但没有填充实现，因为不知道怎么低成本接入。
+
+> **SGCC 状态修订(2026-08-23)**: 旧版本此处写"绕过引擎自己重写一套",隐含 SGCC 是"因为引擎不通用所以必须独立"的代表案例。事实是 SGCC 是项目里**第一个按平台规则改造的标杆**(commit `6a40217` 同时落地 SGCC 整套 + PLATFORM_RULES 设计),也是目前**唯一**保持独立技术栈的平台——但原因不是引擎不可用,而是 SGCC 业务模型(13 模块 88 字段、央企业务流程)与本项目核心目标("低成本接入私营招聘网站")**不在同一轨道**。SGCC 接入扩展主路径的可行性已通过 `test/verify-sgcc-extension-possible.js` 验证,详见 `docs/SGCC_ADAPTER_PLAN.md`。
 
 ## 2. 设计目标
 
@@ -290,8 +292,8 @@ type FieldTransformer = (cvValue: any, item: any) => string | string[];
 
 ## 9. 升级计划
 
-1. **第一步**：确认本设计文档接口规范。
-2. **第二步**：把现有 `extension/content/platforms/*.js` 按新接口重写，引擎侧做最小改动以消费新接口。
-3. **第三步**：用 chn / gkld 验证"低成本接入"目标（只写适配器，不动引擎）。
-4. **第四步**：按本 SOP 接入牛客网。
-5. **第五步**：SGCC 可考虑用同一套规则包装成 CDP 脚本，但扩展仍是默认形态。
+1. ~~**第一步**：确认本设计文档接口规范。~~ ✅ 已完成(第二阶段落地)
+2. ~~**第二步**：把现有 `extension/content/platforms/*.js` 按新接口重写，引擎侧做最小改动以消费新接口。~~ ✅ 已完成(Boss/猎聘/智联/国聘 4 平台迁移)
+3. ~~**第三步**：用 chn / gkld 验证"低成本接入"目标(只写适配器，不动引擎)。~~ ✅ 已完成(chn 雪藏,gkld 不做,见 ROADMAP §四)
+4. ~~**第四步**：按本 SOP 接入牛客网。~~ ✅ 已完成(2026-08-22,见 ROADMAP §五)
+5. **第五步**(新增): **SGCC 接入扩展主路径**。可行性已验证(`test/verify-sgcc-extension-possible.js`),详见 `docs/SGCC_ADAPTER_PLAN.md`。

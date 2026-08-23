@@ -81,12 +81,18 @@ npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待�
 
 ## 目标平台
 
-填充支持(扩展 host 权限): Boss 直聘(主力) / 猎聘 / 智联招聘 / 国聘(iguopin.com,仅 教育/工作实习/项目 三个弹层) / 国家电网招聘平台(zhaopin.sgcc.com.cn,CDP 脚本填充)。
-字段超集另覆盖: 公考雷达(gongkaoleida.com) / 国家能源集团招聘(zhaopin.chnenergy.com.cn) —— 已采集未接填充。
+填充支持(扩展 host 权限): Boss 直聘(主力) / 猎聘 / 智联招聘 / 国聘(iguopin.com,仅 教育/工作实习/项目 三个弹层) / **国家电网招聘平台(zhaopin.sgcc.com.cn,当前走 CDP 脚本路径,接入扩展主路径的计划见 `docs/SGCC_ADAPTER_PLAN.md`)** / **牛客网简历(zhiyeapp.com)**。
+字段超集另覆盖: 公考雷达(gongkaoleida.com) / 国家能源集团招聘(zhaopin.chnenergy.com.cn) —— 已采集未接填充(chn 雪藏,见 AGENTS.md 注意事项)。
 
 ## 国家电网招聘平台(SGCC)
 
-SGCC 招聘平台结构特殊(13 个模块/88 个字段),且后台标签页无法通过常规扩展借用,因此使用**CDP 直连专用浏览器**方案。但它仍然走项目标准字段工作流：probe 输出标准格式 → suggest-fields 查表 → schema/labels 同步 → fill 脚本按字段翻译层填充。
+> **修订说明(2026-08-23)**: 旧文档"SGCC 后台标签页无法被常规扩展借用"的说法来自 2026-08-20 决策时点,经 CDP 实地验证(`test/verify-sgcc-extension-possible.js` + `test/sgcc-extension-feasibility.json`)**已被推翻**:SGCC 当前已是单页应用(`window === window.top`,无 iframe 嵌套),content script 注入、DOM 注入、长驻 timer 全部正常,无 sandboxed iframe / opener 校验 / CSP meta,URL 不会被切到 `about:blank`。**扩展技术层面完全可以借用 SGCC 后台标签页**。
+>
+> SGCC 仍维持 CDP 脚本路径的原因从"技术不可行"改为"工程权衡":13 模块 88 字段、央企业务模型跟私营招聘差异大、需要先选单位再填简历的多步前置流程。详见 `docs/SGCC_ADAPTER_PLAN.md`(2026-08-23 新增,6 阶段路线图)。
+
+SGCC 招聘平台结构特殊(13 个模块/88 个字段),与私营招聘平台的业务模型差异较大(基本信息含身份证/学籍验证码/健康状况/参军情况,教育含高考成绩/学分/委培单位等)。它走项目标准字段工作流:probe 输出标准格式 → suggest-fields 查表 → schema/labels 同步 → fill 脚本按字段翻译层填充。
+
+**当前使用方式**(CDP 路径):
 
 ```bash
 # 1. 在专用浏览器登录并打开简历页
@@ -101,6 +107,8 @@ node scripts/suggest-fields.js sgcc
 # 4. 一键填充(不自动保存/提交,最后一步留给人)
 node scripts/fill-sgcc.js --cv=test/fixtures/cv-sample.json
 ```
+
+**未来**(按 `docs/SGCC_ADAPTER_PLAN.md` 推进): 扩展主路径接入,默认用悬浮按钮(跟 Boss/猎聘/智联/国聘/牛客网一致)。CDP 路径作为 e2e 回归工具保留。
 
 当前 SGCC 填充覆盖:
 - ✅ 基本信息(姓名/身份证/预计毕业时间/出生日期/身高/体重/学籍验证码/健康状况/参军情况)

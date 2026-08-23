@@ -58,7 +58,7 @@ cv-autofill/
 └── package.json
 ```
 
-> `test/` 目录不在公开仓库中,详见顶部说明 + `AGENTS.md §公开仓库 vs 本地工作目录`。
+> `test/` 目录不在公开仓库中,详见顶部说明 + `AGENTS.md §公开仓库 vs 本地工作目录 (2026-08-23)`。
 
 ## 快速开始(扩展)
 
@@ -182,4 +182,4 @@ npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待�
 
 ## 贡献
 
-公开仓库(takenroot/cv-autofill)的 `test/` 目录有意 gitignore。本地开发请自行拉回测试套件或实现 e2e 测试,详见 `AGENTS.md §公开仓库 vs 本地工作目录`。
+公开仓库(takenroot/cv-autofill)的 `test/` 目录有意 gitignore。本地开发请自行拉回测试套件或实现 e2e 测试,详见 `AGENTS.md §公开仓库 vs 本地工作目录 (2026-08-23)`。

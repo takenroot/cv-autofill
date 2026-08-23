@@ -17,7 +17,7 @@
 | SGCC | 独立 CDP 脚本 (`scripts/fill-sgcc.js`),见 §三 |
 | 字段事实源 | schema v2: 178 字段,跨 7 平台(Boss / 猎聘 / 智联 / 国聘 / 国能 / 牛客 / SGCC) |
 | 数据链测试 | 4/4 通过(fields/labels/matrix/suggest) |
-| 文档 | docs/ 6 篇(README + PLATFORM_FIELDS + PLATFORM_RULES + PLATFORM_RULES_ROADMAP + KNOWN_ISSUES + SGCC_ADAPTER_PLAN)+ CHANGELOG + README + AGENTS + ROADMAP(本文) |
+| 文档 | docs/ 6 篇(docs/README.md + PLATFORM_FIELDS + PLATFORM_RULES + PLATFORM_RULES_ROADMAP + KNOWN_ISSUES + SGCC_ADAPTER_PLAN)+ CHANGELOG + README + AGENTS + ROADMAP(本文) |
 | 公开范围 | 代码 + docs + schema + manifest(无 key) + scripts/{validate,e2e,probe}/ 脚本代码,test/ 数据 gitignore |
 
 ## 二、已完成的工作(回望)

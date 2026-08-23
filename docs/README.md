@@ -23,7 +23,7 @@ ROADMAP.md         ← 项目路线图(本文档的 source of truth)
 CHANGELOG.md       ← 变更日志(本文档的历史依据)
 docs/
 ├── README.md      ← docs/ 索引(本文件)
-└── *.md           ← 6 篇专项文档(本目录其它 5 个 + 本 README.md)
+└── *.md           ← 6 个 markdown 文档(本 README.md + 5 篇专项)
 ```
 
 ## 文档更新规则

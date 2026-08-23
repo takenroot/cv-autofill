@@ -17,7 +17,6 @@ logs/
 # 公开仓库用 extension/manifest.json (无 key 字段,Chrome 自动生成临时 ID)
 # 本地开发用 extension/manifest.local.json (含 RSA key,固定 Chrome 扩展 ID)
 # 两份必须 host_permissions + content_scripts.matches 同步。
-extension/manifest.json
 extension/manifest.key
 extension/manifest.local.json
 

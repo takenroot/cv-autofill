@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "CV Auto-Fill",
+  "version": "0.5.0",
+  "version_name": "dev-public",
+  "version_dev_note": "Public release manifest — no fixed extension ID (key field omitted for privacy). Local development copy with fixed ID is at extension/manifest.local.json (gitignored).",
+  "description": "用结构化 CV JSON 自动填充招聘网站简历表单(Boss直聘/猎聘/智联/国聘/牛客网),不自动提交。",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.zhipin.com/*",
+    "https://*.liepin.com/*",
+    "https://*.zhaopin.com/*",
+    "https://*.iguopin.com/*",
+    "https://zhaopin.chnenergy.com.cn/*",
+    "https://www.zhiyeapp.com/*"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "CV Auto-Fill"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhipin.com/*",
+        "https://*.liepin.com/*",
+        "https://*.zhaopin.com/*",
+        "https://*.iguopin.com/*",
+        "https://zhaopin.chnenergy.com.cn/*",
+        "https://www.zhiyeapp.com/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

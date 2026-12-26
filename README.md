@@ -183,3 +183,10 @@ npm run suggest <平台>    # 词典查表: ✅已知 / 🆕新平台 / ❓待�
 ## 贡献
 
 公开仓库(takenroot/cv-autofill)的 `test/` 目录有意 gitignore。本地开发请自行拉回测试套件或实现 e2e 测试,详见 `AGENTS.md §公开仓库 vs 本地工作目录 (2026-08-23)`。
+
+## 许可证
+
+本项目采用 [MITNC-1.1](LICENSE)（MIT + No Capture；属于 source-available，不是 OSI 定义的开源许可证）：
+
+- 除许可证第 2 条界定的 Excluded Party（特定 AI 实验室集团及其关联实体）外，个人、公司与研究者对代码的使用、复制、修改、分发、商用、fork 和转售权限与 MIT 一致；
+- 对 Excluded Party 保留全部权利，包括文本与数据挖掘（TDM）权利（含欧盟指令 2019/790 Art. 4(3)）。
